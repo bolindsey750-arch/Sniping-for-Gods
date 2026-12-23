@@ -1,0 +1,52 @@
+# Secrets and local environment
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+credentials.json
+*-credentials.json
+secrets/
+.secrets/
+
+# Private AI conversation histories and local agent state
+*.conversation.json
+*.chat.json
+chat-history/
+conversations/
+.claude/settings.local.json
+.claude/memory/
+CLAUDE.local.md
+.cursor/*.log
+.grok/local/
+.codex/local/
+.agents/local/
+
+# OS
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Editors
+.idea/
+.vscode/*
+!.vscode/extensions.json
+*.swp
+*.swo
+
+# Dependencies and build output
+node_modules/
+dist/
+build/
+coverage/
+.venv/
+venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+target/
+*.log
