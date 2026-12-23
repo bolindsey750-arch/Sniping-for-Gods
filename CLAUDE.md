@@ -1,0 +1,24 @@
+# CLAUDE.md
+
+Claude Code instructions for Sniping-for-Gods.
+
+@AGENTS.md
+
+## Shared memory
+
+`AGENTS.md` and `docs/` are the project memory for every agent, including Claude Code. Do not keep a Claude-only project history in auto memory, local notes, or chat transcripts.
+
+If Claude Code auto memory disagrees with the repository docs, the repository docs win. Update the docs when a durable fact changes.
+
+## Session workflow
+
+- Start: follow `docs/workflows/start-session.md` or run `/start-session`
+- End: follow `docs/workflows/end-session.md` or run `/end-session`
+
+Project skills live in `.claude/skills/`. They call the same platform-independent workflows used by Grok Build, Cursor, and Codex.
+
+## Claude-specific notes
+
+- Read `CLAUDE.md` together with the imported `AGENTS.md`.
+- Put personal, uncommitted preferences in `CLAUDE.local.md`. That file is gitignored.
+- Do not commit Claude conversation history, local settings, or credentials.
