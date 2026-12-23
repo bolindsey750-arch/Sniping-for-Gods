@@ -1,0 +1,20 @@
+{
+  "name": "sniping-for-gods-preview",
+  "private": true,
+  "type": "module",
+  "description": "Draws the gods, the island and every screen without Roblox Studio. Developer tool only, not part of the game.",
+  "scripts": {
+    "bundle": "esbuild gods.js world.js ui.js --bundle --outdir=dist --log-level=warning",
+    "dump": "cd ../../tests && lune run gods_dump.luau && lune run client.luau dump && lune run client.luau dump touch && lune run world_dump.luau",
+    "gods": "npm run bundle && node gods.mjs",
+    "world": "npm run bundle && node world.mjs",
+    "ui": "npm run bundle && node ui.mjs desk",
+    "ui:touch": "npm run bundle && node ui.mjs touch"
+  },
+  "dependencies": {
+    "@fontsource/fredoka-one": "^5.3.1",
+    "esbuild": "^0.28.2",
+    "playwright": "^1.50.0",
+    "three": "^0.188.0"
+  }
+}

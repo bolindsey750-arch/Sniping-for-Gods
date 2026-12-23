@@ -6,7 +6,7 @@ Claude Code instructions for Sniping-for-Gods.
 
 ## Shared memory
 
-`AGENTS.md` and `docs/` are the project memory for every agent, including Claude Code. Do not keep a Claude-only project history in auto memory, local notes, or chat transcripts.
+`AGENTS.md` and `docs/` are the project memory for every agent, including Claude Code. Do not keep a Claude-only project history in auto memory, local notes, or chat transcripts. The GitHub repository is the only official copy of the project.
 
 If Claude Code auto memory disagrees with the repository docs, the repository docs win. Update the docs when a durable fact changes.
 

@@ -12,7 +12,9 @@ What changed and why.
 
 ## Testing
 
-What was run, or why testing was not possible.
+What was run, or why testing was not possible. Say what was checked in Roblox Studio and what was not.
+
+- [ ] `tests/run_all.sh` passes
 
 ## Notes for reviewers
 

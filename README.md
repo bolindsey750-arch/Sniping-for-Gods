@@ -1,10 +1,30 @@
-# Sniping-for-Gods
+# Sniping for Gods
 
-Collaborative repository with a Git-synchronized shared memory system for AI-assisted development.
+A Roblox incremental collection game. Explore an island, capture mythology gods with sniper rifles, show them off in your base, and hunt for rarer ones.
 
-Any developer can open this repo in Grok Build, Claude Code, Cursor, or Codex and read the same project state. Do not rely on private AI chat history.
+**Status:** complete first version. Automated tests pass, but it is only partly playtested in Roblox Studio and is not published. See [`docs/PROGRESS.md`](docs/PROGRESS.md).
 
-## Start here
+## Build and play
+
+1. Install [Rokit](https://github.com/rojo-rbx/rokit), then run `rokit install` in this folder.
+2. Run `mkdir -p build && rojo build default.project.json -o build/SnipingForGods.rbxl`.
+3. Open that file in Roblox Studio and press **Play**. The world looks empty until you do.
+
+Run all tests with `tests/run_all.sh` (use Git Bash on Windows). No secrets or environment variables are needed.
+
+## Guides
+
+| Guide | For |
+| --- | --- |
+| [`docs/SETUP_GUIDE.md`](docs/SETUP_GUIDE.md) | Studio, Robux items, and publishing |
+| [`docs/CONTENT_GUIDE.md`](docs/CONTENT_GUIDE.md) | Adding gods, rifles, zones, and events |
+| [`docs/TESTING.md`](docs/TESTING.md) | Tests and the playtest checklist |
+
+## Working together
+
+This repository is the only official copy of the project, with a Git-synchronized shared memory system for AI-assisted development. Any developer can open this repo in Grok Build, Claude Code, Cursor, or Codex and read the same project state. Do not rely on private AI chat history.
+
+### Start here
 
 1. Read [`AGENTS.md`](AGENTS.md).
 2. Read [`docs/PROJECT.md`](docs/PROJECT.md), [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md), [`docs/DECISIONS.md`](docs/DECISIONS.md), and [`docs/PROGRESS.md`](docs/PROGRESS.md).
@@ -26,8 +46,6 @@ Any developer can open this repo in Grok Build, Claude Code, Cursor, or Codex an
 
 ## Collaboration
 
-- Use feature branches and pull requests.
+- Use feature branches and pull requests. Push each meaningful change right away.
 - Keep shared memory accurate and committed with the work it describes.
 - Never commit credentials, API keys, secrets, or private AI conversation histories.
-
-Product goals and the technical stack are not defined yet. Record them in `docs/PROJECT.md` and `docs/DECISIONS.md` when they are decided.
