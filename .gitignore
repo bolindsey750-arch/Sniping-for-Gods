@@ -50,3 +50,15 @@ __pycache__/
 .ruff_cache/
 target/
 *.log
+
+# Roblox place files (build with: rojo build default.project.json -o build/SnipingForGods.rbxl)
+*.rbxl
+*.rbxlx
+*.rbxl.lock
+*.rbxlx.lock
+sourcemap.json
+
+# Test and preview output
+/tests/out/
+/tests/.types/
+/tools/preview/out/
