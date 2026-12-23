@@ -6,6 +6,12 @@ Add new entries at the top of the matching section. Don't delete old entries: ma
 
 ## Collaboration
 
+### 2026-12-23 — Direct collaboration on `main`
+
+**Decision:** `main` is the primary shared development branch. Authorized developers and their AI coding agents may commit and push directly to `main`. Feature branches and pull requests are optional. Agents must fetch and synchronize with the latest remote branch before starting work and before every push, commit and push meaningful completed changes, preserve other developers' work, and never force-push or overwrite Git history.
+
+**Reason:** Several developers and agents need the latest shared state on GitHub without waiting for a required review path. Optional branches remain available when isolation or review is useful.
+
 ### 2026-12-23 — This repository replaces the original standalone project
 
 **Decision:** The game was built in a standalone folder and imported here. GitHub is now the only official copy. The old folder is retired.
@@ -31,6 +37,8 @@ Add new entries at the top of the matching section. Don't delete old entries: ma
 **Reason:** Separate files reduce merge conflicts when several developers finish work at the same time.
 
 ### 2026-12-23 — Feature branches and pull requests
+
+**Replaced by:** Direct collaboration on `main`.
 
 **Decision:** Work lands on feature branches and merges to `main` through pull requests. Direct commits to `main` are not the normal path.
 
@@ -173,7 +181,6 @@ Minimum zoom is 5 and Shift Lock is off.
 
 ## Open questions
 
-- Should the team add a `dev` integration branch, or keep merging to `main`?
 - Which Roblox account or group will own the published game? This decides who is an admin.
 - Final Robux prices. The numbers in `Config/Store.luau` are suggestions and none are live.
 - Where will proper sound effects and music come from?

@@ -39,13 +39,13 @@ This repository is the only official copy of the project. Every developer and ev
 
 - Do not develop in the original standalone project folder, a Studio-only place file, or any other independent copy.
 - Never leave important changes or knowledge only on one computer or inside an AI conversation.
-- The **integration branch** is `dev` if it exists on GitHub, otherwise `main`.
+- The primary shared development branch is `main`.
 
 ## Before starting a coding session
 
 Follow `docs/workflows/start-session.md`.
 
-1. Fetch, and synchronize with the latest integration branch.
+1. Fetch, and synchronize with the latest `origin/main`.
 2. Read `AGENTS.md` and the relevant files under `docs/`.
 3. Check recent Git commits, open branches, and pull requests.
 4. Read the latest files in `docs/handoffs/`.
@@ -54,8 +54,9 @@ Follow `docs/workflows/start-session.md`.
 
 ## During a session
 
-- Work on a dedicated feature branch. Never commit directly to `main` or `dev`.
-- After each meaningful set of changes: update the shared memory it affects, commit, and push right away. Do not wait for the end of a long session.
+- Authorized developers and their AI coding agents may commit and push directly to `main`.
+- Feature branches and pull requests are optional. Use them when a change needs isolation or review.
+- After each meaningful set of changes: update the shared memory it affects, commit, fetch and synchronize with the latest remote branch, then push right away. Do not wait for the end of a long session.
 - Fetch regularly. When others have changed the same area, merge their work and preserve it.
 - Run `tests/run_all.sh` before pushing. If something fails and you still need to push, say so in the commit message.
 - Keep changes scoped to the current task.
@@ -79,17 +80,19 @@ Follow `docs/workflows/end-session.md`.
 1. Write a session handoff in `docs/handoffs/` using `docs/handoffs/TEMPLATE.md`.
 2. Update the relevant project docs (`PROGRESS.md`, and `PROJECT.md`, `ARCHITECTURE.md`, or `DECISIONS.md` when those facts changed).
 3. Commit the code and the memory updates together when they belong to the same change.
-4. Push the feature branch and open or update a pull request.
+4. Fetch and synchronize with the latest remote branch, then push. Open or update a pull request only when using an optional feature branch.
 
 A session handoff must include: summary of changes, decisions, modified files, testing results, unresolved issues, and recommended next steps.
 
 ## Git collaboration
 
-- Default branch: `main`. Pull requests target `dev` if it exists, otherwise `main`.
-- Never force-push, and never rewrite shared history.
-- Create a feature branch for each unit of work.
-- Open or update a pull request when a feature is ready. Changes reach `main` only through reviewed pull requests.
-- Bring in the latest integration branch before starting and before opening a pull request. Once your branch is pushed, merge instead of rebasing, because a rebase would need a force-push.
+- Default and primary shared development branch: `main`.
+- Authorized developers and their agents may commit and push directly to `main`.
+- Feature branches and pull requests are optional.
+- Fetch and synchronize with the latest remote branch before starting work and again before every push.
+- If the remote moved, merge the latest changes and preserve other developers' work. Resolve conflicts carefully.
+- Never force-push, never rewrite shared history, and never overwrite another developer's commits.
+- Once a branch is pushed, merge instead of rebasing when a rebase would need a force-push.
 - One session writes one new handoff file. Do not edit another session's handoff except to fix a factual error.
 - Avoid drive-by edits to unrelated shared docs. If two agents must update `docs/PROGRESS.md`, keep the edit small and merge both versions if Git reports a conflict.
 - Resolve conflicts in shared memory by preserving both sides' facts, then rewriting the file so it is accurate and concise.

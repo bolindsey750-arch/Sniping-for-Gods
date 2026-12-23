@@ -7,4 +7,4 @@ description: Start a Sniping-for-Gods coding session by reading shared Git memor
 
 Follow `docs/workflows/start-session.md` and `AGENTS.md`. `CLAUDE.md` imports the same shared rules.
 
-Do not rely on Claude auto memory or prior chat history for project state. Use the repository docs and Git history.
+Fetch and synchronize with the latest `origin/main` before coding. Direct work on `main` is allowed. Do not rely on Claude auto memory or prior chat history for project state. Use the repository docs and Git history.

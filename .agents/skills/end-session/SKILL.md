@@ -11,6 +11,6 @@ Follow the canonical procedure in `docs/workflows/end-session.md`.
 2. Write a new handoff from `docs/handoffs/TEMPLATE.md`.
 3. Confirm the handoff covers changes, decisions, modified files, testing, unresolved issues, and next steps.
 4. Scan for secrets and private conversation logs before committing.
-5. Commit, push the feature branch, and open or update a pull request.
+5. Fetch and synchronize with the latest remote branch, then commit and push. Direct pushes to `main` are allowed. A pull request is optional.
 
 If `docs/workflows/end-session.md` and this skill ever differ, follow the workflow file and update this skill to match.

@@ -1,6 +1,6 @@
 ## Summary
 
-What changed and why.
+What changed and why. Pull requests are optional; direct commits to `main` are allowed.
 
 ## Shared memory
 

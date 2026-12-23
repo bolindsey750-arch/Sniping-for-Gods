@@ -7,4 +7,4 @@ description: Start a Sniping-for-Gods coding session by reading shared Git memor
 
 Follow `docs/workflows/start-session.md` and `AGENTS.md`.
 
-Read recent commits and the newest files in `docs/handoffs/` before changing code. Do not duplicate work already recorded in shared memory.
+Fetch and synchronize with the latest `origin/main` before coding. Read recent commits and the newest files in `docs/handoffs/`. Direct work on `main` is allowed. Do not duplicate work already recorded in shared memory.

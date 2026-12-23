@@ -8,6 +8,7 @@ Last updated: 2026-12-23
 
 - Shared AI memory for Grok Build, Claude Code, Cursor and Codex: `AGENTS.md`, `CLAUDE.md`, `docs/`, session workflows, handoffs, and native skills, commands and rules.
 - Import of the complete game, its tests, developer tools and documentation.
+- Collaboration rules updated so authorized developers and agents may commit and push directly to `main`. Feature branches and pull requests are optional. Agents must synchronize before starting and before pushing, preserve others' work, and never force-push.
 - The game systems in the next table.
 
 ## Implemented game systems
@@ -38,7 +39,7 @@ Last updated: 2026-12-23
 
 ## In progress
 
-Nothing. Claim work by opening a branch and adding a line here.
+Nothing. Claim work by adding a line here, then fetch and synchronize with `origin/main` before editing.
 
 ## Needs checking in Studio first
 
@@ -83,4 +84,4 @@ These fixes are in the code, but weren't confirmed in Studio:
 
 ## Notes for the next session
 
-Read the newest file in `docs/handoffs/` before starting. Say clearly whether something was checked in the simulated tests or in real Roblox Studio.
+Read the newest file in `docs/handoffs/` before starting. Fetch and synchronize with the latest `origin/main` first. Say clearly whether something was checked in the simulated tests or in real Roblox Studio.

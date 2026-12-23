@@ -14,6 +14,10 @@ If Claude Code auto memory disagrees with the repository docs, the repository do
 
 - Start: follow `docs/workflows/start-session.md` or run `/start-session`
 - End: follow `docs/workflows/end-session.md` or run `/end-session`
+- Fetch and synchronize with the latest `origin/main` before starting and before pushing
+- Direct commits and pushes to `main` are allowed. Feature branches and pull requests are optional
+- Commit and push each meaningful completed change, including shared memory updates
+- Never force-push or overwrite another developer's history
 
 Project skills live in `.claude/skills/`. They call the same platform-independent workflows used by Grok Build, Cursor, and Codex.
 

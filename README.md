@@ -46,6 +46,10 @@ This repository is the only official copy of the project, with a Git-synchronize
 
 ## Collaboration
 
-- Use feature branches and pull requests. Push each meaningful change right away.
+- `main` is the primary shared development branch. Authorized developers and their AI agents may commit and push directly to `main`.
+- Feature branches and pull requests are optional.
+- Fetch and synchronize with the latest `origin/main` before starting work and before pushing.
+- Commit and push each meaningful change right away. Preserve other developers' work and resolve merge conflicts carefully.
+- Never force-push or overwrite Git history.
 - Keep shared memory accurate and committed with the work it describes.
 - Never commit credentials, API keys, secrets, or private AI conversation histories.

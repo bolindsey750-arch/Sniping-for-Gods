@@ -203,4 +203,4 @@ Project knowledge lives in Git, not in any agent's private conversation store.
 
 ## How to update this file
 
-When structure, dependencies, network messages, saved data or setup steps change, update this file in the same pull request.
+When structure, dependencies, network messages, saved data or setup steps change, update this file in the same change.

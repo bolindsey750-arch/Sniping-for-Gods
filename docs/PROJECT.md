@@ -119,4 +119,4 @@ Nothing is in development right now. Priorities are in [PROGRESS.md](PROGRESS.md
 
 ## How to update this file
 
-When goals or requirements change, edit this file in the same pull request as the work that depends on them. Keep statements factual. If something is proposed but not accepted, put it in `docs/DECISIONS.md` as an open question instead of listing it here as a requirement.
+When goals or requirements change, edit this file in the same change as the work that depends on them. Keep statements factual. If something is proposed but not accepted, put it in `docs/DECISIONS.md` as an open question instead of listing it here as a requirement.
