@@ -4,10 +4,12 @@ Platform-independent procedure. Every supported agent must follow this after sig
 
 Significant work includes a completed feature, a bug fix, a documentation or architecture change, or any session another developer would need context to continue.
 
+Do not save commits and pushes for this procedure. Push each meaningful change as soon as it is ready, and use these steps to close the session.
+
 ## Steps
 
 1. Re-read `docs/PROGRESS.md` and the latest handoffs so the close-out notes match current shared memory.
-2. Run the relevant tests or checks. If none exist yet, say so in the handoff.
+2. Run `tests/run_all.sh`. Note in the handoff what was run, what was checked in Roblox Studio, and what was not checked.
 3. Update shared docs so they match the repository:
    - `docs/PROGRESS.md` for status, bugs, and next tasks
    - `docs/PROJECT.md` if goals or requirements changed
@@ -25,7 +27,9 @@ Significant work includes a completed feature, a bug fix, a documentation or arc
    - Unresolved issues
    - Recommended next steps
 6. Scan the diff for secrets, `.env` files, credentials, and private conversation logs. Remove any that appear.
-7. Commit the work and the memory updates. Push the feature branch. Open or update a pull request.
+7. Merge the latest integration branch (`dev` if it exists, otherwise `main`) into your feature branch, and preserve other developers' work.
+8. Commit the work and the memory updates. Push the feature branch without force. Open or update a pull request to the integration branch.
+9. Confirm nothing important exists only on your computer or in the conversation.
 
 ## Keep memory accurate
 
