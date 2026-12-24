@@ -134,7 +134,9 @@ function Walkers.start(list)
 				if frame % 2 == id % 2 or w.zone == "beach" then GodModel.walk(view.model, clock + id, (now - w.t) * w.v) end
 				if view.beam then view.beam.CFrame = CFrame.new(pos + Vector3.new(0, 200, 0)) * CFrame.Angles(0, 0, math.pi / 2) end
 				local aimed = Walkers.target == view
-				view.plate.Enabled = not State.revealing and (aimed or view.info.tier >= 3)
+				-- names: the god in the crosshair, good ones in reach, and the great ones from anywhere on the balcony
+				local tier = view.info.tier
+				view.plate.Enabled = not State.revealing and (aimed or (tier >= (if w.zone == "beach" then 3 elseif Zones.Info[w.zone].distance < 500 then 5 else 6) and Walkers.status(view) == "ok") or (tier >= 6 and workspace.CurrentCamera.CFrame.Z < 40))
 				if aimed ~= view.aimed then
 					view.aimed = aimed
 					view.note.Visible = aimed

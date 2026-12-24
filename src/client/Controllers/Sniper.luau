@@ -48,6 +48,14 @@ end
 local blockers = {}
 function Sniper.blockScopeWhile(check: () -> boolean) table.insert(blockers, check) end
 
+-- the mouse wheel zooms between a third and all of the rifle's magnification; the choice is remembered
+local wheel = 1
+local function look(on: boolean)
+	local zoom = if on then math.max(1.8, State.sniper().zoom * wheel) else 1
+	UserInputService.MouseDeltaSensitivity = if on then math.clamp(1.3 / zoom, 0.1, 1) else 1
+	Effects.tween(workspace.CurrentCamera, 0.16, { FieldOfView = BASE_FOV / zoom })
+end
+
 function Sniper.setScope(on: boolean)
 	if on == Sniper.scoped then return end
 	if on then
@@ -56,7 +64,6 @@ function Sniper.setScope(on: boolean)
 	if on and (not player.Character or not player.Character:FindFirstChildOfClass("Tool")) then return end
 	Sniper.scoped = on
 	Sounds.play("scope", if on then 1 else 0.8)
-	local info = State.sniper()
 	player.CameraMode = if on then Enum.CameraMode.LockFirstPerson else Enum.CameraMode.Classic
 	if not on then
 		local tool = player.Character and player.Character:FindFirstChildOfClass("Tool")
@@ -68,8 +75,7 @@ function Sniper.setScope(on: boolean)
 	else
 		player.CameraMinZoomDistance = 0.5
 	end
-	UserInputService.MouseDeltaSensitivity = if on then math.clamp(1.3 / info.zoom, 0.1, 1) else 1
-	Effects.tween(workspace.CurrentCamera, 0.16, { FieldOfView = if on then BASE_FOV / info.zoom else BASE_FOV })
+	look(on)
 	State.emit("scope")
 end
 function Sniper.toggleScope() Sniper.setScope(not Sniper.scoped) end
@@ -145,6 +151,12 @@ function Sniper.start()
 			local moved = (Vector2.new(input.Position.X, input.Position.Y) - rightPos).Magnitude
 			if os.clock() - rightDown < 0.25 and moved < 8 then Sniper.toggleScope() end
 			rightDown = 0
+		end
+	end)
+	UserInputService.InputChanged:Connect(function(input)
+		if Sniper.scoped and input.UserInputType == Enum.UserInputType.MouseWheel then
+			wheel = math.clamp(wheel * 1.18 ^ input.Position.Z, 0.33, 1)
+			look(true)
 		end
 	end)
 	-- GAMEPAD: right trigger = shoot, left trigger = scope

@@ -1,6 +1,15 @@
 --!nonstrict
 local P = require(script.Parent.Common)
 local Kit, C, State, label = P.Kit, P.C, P.State, P.label
+-- turns the camera towards the pedestals once the character has arrived
+local function faceTemple()
+	task.wait(0.25)
+	local root = game:GetService("Players").LocalPlayer.Character and game:GetService("Players").LocalPlayer.Character.PrimaryPart
+	if not root or not State.plot then return end
+	local middle = P.Layout.plot(State.plot).Position
+	local away = (root.Position - middle).Unit
+	workspace.CurrentCamera.CFrame = CFrame.lookAt(root.Position + away * 12 + Vector3.new(0, 6, 0), middle)
+end
 return { title = "🏛️ My Temple", color = C.blue, w = 780, h = 520, build = function(body, ctx)
 	local top = Kit.card({ parent = body, size = UDim2.new(1, 0, 0, 76) })
 	local grid = Kit.scroller({ parent = body, size = UDim2.new(1, 0, 1, -86), pos = UDim2.fromOffset(0, 86) })
@@ -24,7 +33,7 @@ return { title = "🏛️ My Temple", color = C.blue, w = 780, h = 520, build = 
 			end })
 			b.setEnabled(d.glory >= nextLevel.price)
 		end
-		Kit.button({ parent = top, text = "Go there", size = UDim2.fromOffset(136, 52), pos = UDim2.new(1, -150, 0, 12), color = C.blue, textSize = 18, onClick = function() if State.act("go", "temple") then ctx.close() end end })
+		Kit.button({ parent = top, text = "Go there", size = UDim2.fromOffset(136, 52), pos = UDim2.new(1, -150, 0, 12), color = C.blue, textSize = 18, onClick = function() if State.act("go", "temple") then ctx.close() faceTemple() end end })
 		for i = 1, level.slots do
 			local uid = d.placed[tostring(i)]
 			local e = uid and d.gods[uid]

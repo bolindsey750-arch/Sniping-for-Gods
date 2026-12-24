@@ -9,11 +9,10 @@
 | Test runner | [Lune](https://github.com/lune-org/lune) | 0.11.2 |
 | Type checker | [luau-lsp](https://github.com/JohnnyMorganz/luau-lsp) | 1.71.0 |
 | Tool installer | [Rokit](https://github.com/rojo-rbx/rokit), reads `rokit.toml` | any recent |
-| Preview pictures (optional) | Node, three.js, Playwright | `tools/preview/package.json` |
 
-The game has **no third-party Luau packages and no uploaded assets**. Models are built from parts in code, and sounds are Roblox's built-in files. It needs **no environment variables or secrets**, so there is no `.env.example`.
+The game has **no third-party Luau packages and no uploaded assets**. Gods wear official Roblox catalog characters loaded at run time, everything else is built from parts in code, and sounds are Roblox's built-in files. It needs **no environment variables or secrets**, so there is no `.env.example`.
 
-Optional variables for developer tools only: `ROBLOX_TYPES` (your own type definitions file for `tests/check.sh`) and `CHROME_PATH` (a browser for the preview tools).
+Optional variable for developers: `ROBLOX_TYPES` (your own type definitions file for `tests/check.sh`).
 
 ## Install, run, build, test
 
@@ -36,160 +35,107 @@ To play: open `build/SnipingForGods.rbxl` in Roblox Studio and press **Play**. F
 ## Directory map
 
 ```text
-default.project.json   Rojo project: where each folder lands in Roblox, plus Lighting, streaming and chat settings
-rokit.toml             pinned tool versions
-src/shared/            -> ReplicatedStorage.Shared (used by server and client)
-  Config/              all game data and balance numbers; most content changes happen here
-  Formulas.luau        odds, stats, prices, income
-  GodPath.luau         where a god is at any moment
-  Heightmap.luau       the island's shape as a function
-  BaseLayout.luau      positions of plots, floors and pedestals
-  GodForge.luau        builds a god's model from its recipe
-  SniperForge.luau     builds rifle models
-  PartKit.luau, NumberFormat.luau, Net.luau
+default.project.json   Rojo project: where each folder lands in Roblox, plus lighting and chat settings
+src/shared/            -> ReplicatedStorage.Shared (server and client)
+  GodModels/           one file per god: character look, part recipe, lore. Never delete one
+  GodRegistry.luau     the central list: id, name, model, zone, rarity, spawn chance, income
+  Config/              every balance number: Rarities (threads, sizes, variants), Zones, Snipers, Balance
+  Odds.luau            the rolls, and the true chance of every result; income and selling price
+  Walk.luau            where a walking god is at any moment
+  Layout.luau          where the balcony, temples and pedestals stand
+  GodModel.luau        builds a god: real Roblox character parts, dressed from the look
+  GodRig.luau          poses, held gear, walk cycle, variant looks
+  GodForge.luau        part-built version of every god, used while a character loads or if it can't
+  SniperForge, PartKit, NumberFormat, Net
 src/server/            -> ServerScriptService.Server
-  Main.server.luau     entry point: builds the world, starts services
-  World/               Terrain, Scenery (landmarks, characters, boards), Plots (bases)
-  Services/            one module per system
+  Main.server.luau     builds the world, starts the services, answers `hello`
+  World/               Passage (zones, portals), Balcony (shops, avenue), Temples, Props, Gear
+  Services/            one module per system, below
 src/client/            -> StarterPlayerScripts.Client
-  Main.client.luau     entry point: loading screen, controllers, interface
-  Controllers/         State, Sniper, GodView, BaseView, Effects, Sounds, Ambience
+  Controllers/         State, Walkers, Sniper, Stage, TempleView, Veils, Effects, Sounds
 src/gui/               -> StarterGui.Interface.UI
-  Kit.luau             shared look: buttons, cards, bars, windows, 3D icons
-  Hud, Notices, Tutorial, Pad
-  Panels/              one module per window
+  Kit.luau             the shared look: buttons, cards, windows, 3D icons
+  Hud, Reveal, Panels/ (one module per window)
 tests/                 simulated Roblox engine and test suites
-tools/preview/         draws gods, island and screens without Studio
-tools/build_api_json.py  refreshes the Roblox API list used by the tests
-docs/                  shared project memory, session workflows and handoffs
-AGENTS.md              rules for every AI agent; CLAUDE.md imports it
-.agents/ .claude/ .cursor/ .grok/   thin adapters for each AI tool, all pointing to AGENTS.md and docs/
+docs/                  shared project memory, workflows and handoffs
+AGENTS.md              rules for every AI agent; the tool folders (.agents .claude .cursor .grok) point to it
 ```
 
-## How the server starts
+## Server services
 
-`Main.server.luau`:
-
-1. Builds terrain and scenery (about two seconds) and sets `workspace.WorldReady`.
-2. Requires every service in `ORDER`, calls `init(S)` on each, where `S` is the table of all services.
-3. Turns on character spawning. `Players.CharacterAutoLoads` is false in the project file on purpose.
-4. Calls `start()` on each service, with **Data last**, so players only load when everything is listening.
-5. Sets `ReplicatedStorage.ServerReady`. Clients wait for it.
-
-In Studio, `_G.SFG` holds the services for the command bar.
-
-### Services
+`Main` puts all services in one table `S`, calls every `init(S)`, then every `start()`.
 
 | Service | Job |
 |---|---|
-| `Actions` | Single gateway for client requests: type checks, cooldowns, error catching |
-| `Data` | Saves, session lock, autosave, passive income, sending changes to clients |
-| `Sightings` | Which gods appear, where and for whom |
-| `Capture` | Checks shots, applies damage, rolls captures |
-| `Base` | Plots, pedestals, themes, decorations, likes, inspecting |
-| `Progress` | Upgrades, rifles, zones, travel, selling, Ascending, charms, potions, settings, relics, tutorial |
-| `Quests` | Daily, weekly and seasonal quests, achievements |
-| `Rewards` | Daily streak, playtime gifts, offline income, treasures |
-| `Season` | Which season is on, tokens, event shop, look of the island |
-| `Events` | Automatic and admin events, server-wide multipliers |
-| `Trade` | Trading and its crash-safe ledger |
-| `Store` | Game passes, products, receipts, regional policy |
-| `Admin` | Permissions, commands and logging |
-| `Board` | Global leaderboards |
+| `Data` | loads, saves and locks profiles; Glory and god inventory; sends changed keys to the client; pays income |
+| `Actions` | the only door for requests: checks argument types and cooldowns |
+| `Hunt` | sends gods across the Passage, checks shots, rolls and hands out rewards |
+| `Temple` | placing, selling, expanding |
+| `Rifle` | the rifle in hand, buying rifles and zones, travel, settings, tutorial |
+| `Fame` | announcements of very rare finds, today's best and the all-time board |
+| `Admin` | test tools; everyone in Studio, otherwise the owner and `Balance.Admins` |
 
-### Client modules
+## Client modules
 
 | Module | Job |
 |---|---|
-| `State` | Read-only copy of the save; `State.on(key, fn)`, `State.act(name, ...)`, `State.message(name, fn)` |
-| `Sniper` | Aiming, firing, scope, sway and recoil for mouse, touch and gamepad |
-| `GodView` | Draws sightings, keeps name plates from covering each other, and answers "what am I aiming at?" |
-| `BaseView` | Draws gods in nearby bases only |
-| `Effects` | Tracers, bursts, capture bubble, damage numbers, camera shake |
-| `Ambience` | Zone lighting, weather, treasures, world prompts |
-| `Sounds` | Plays entries from `Config/Sounds` |
+| `State` | the client's copy of the save, plus messages from the server |
+| `Walkers` | draws the walking gods; `pick` answers what is under the crosshair |
+| `Sniper` | shooting, scope, zoom, touch and gamepad |
+| `gui/Reveal` + `Stage` | the reward show in the Loom, a small 3D room far away from the map |
+| `TempleView`, `Veils` | gods on pedestals; the veil in front of locked zones and the shop prompts |
 
 ## Client and server messages
 
-`Net.luau` creates four remotes in `ReplicatedStorage.Remotes`:
-
 | Remote | Direction | Use |
 |---|---|---|
-| `Action` (RemoteFunction) | client asks server | every request; returns `ok, result` |
-| `Shot` (RemoteEvent) | client to server | `sightingId, origin, direction, time` |
+| `Action` (RemoteFunction) | client to server | every request, answered with `ok, result` |
+| `Shot` (RemoteEvent) | client to server | walker id, origin, direction, time |
 | `Event` (RemoteEvent) | server to client | named messages |
 | `Fx` (UnreliableRemoteEvent) | server to client | other players' tracers |
 
-**Actions:** `hello`, `place`, `unplace`, `placeBest`, `upgradeBase`, `theme`, `buyDecor`, `setDecor`, `like`, `inspect`, `upgrade`, `starUpgrade`, `buySniper`, `equipSniper`, `equipSkin`, `buyZone`, `travel`, `visit`, `lift`, `sell`, `lock`, `rebirth`, `charm`, `potion`, `setting`, `relic`, `claimQuest`, `claimAch`, `claimDaily`, `claimPlay`, `claimOffline`, `treasure`, `meteor`, `seasonBuy`, `buyRobux`, `tradeRequest`, `tradeAnswer`, `tradeOffer`, `tradeReady`, `tradeCancel`. Admin only: `adminEvent`, `adminSeason`, `adminStop`, `adminSay`, `adminLog`.
+**Actions:** `hello`, `place`, `placeBest`, `sell`, `expand`, `buySniper`, `equipSniper`, `unlockZone`, `go`, `setting`, `tutorial`. Admin only: `adminSend`, `adminGlory`, `adminUnlock`, `adminLuck`, `adminCatch`.
 
-**Event names:** `state`, `gods`, `sight`, `gone`, `hit`, `shield`, `captured`, `slipped`, `base`, `events`, `season`, `zone`, `meteor`, `announce`, `toast`, `reward`, `arrived`, `trade`, `tradeAsk`, `tradeDone`, `tradeEnd`.
+**Event names:** `state`, `gods`, `walk`, `omen`, `reveal`, `shot`, `feat`, `temple`, `toast`.
 
-### Adding a request
+Adding a request:
 
 ```lua
 S.Actions.on("myAction", { "id", "int?" }, function(p, id, count)
-	-- p is the player's profile. Look up prices and rules here, never trust them from the client.
+	-- p is the player's profile. Look up prices and rules here, never trust the client.
 	return true, "Done!"
 end, 0.3) -- cooldown in seconds
 ```
 
-Argument types: `string`, `id`, `int`, `bool`, `ids`; a trailing `?` makes one optional. On the client: `local ok, result = State.act("myAction", id, count)`. When `ok` is false and the result is text, the player sees it automatically.
+On the client: `local ok, result = State.act("myAction", id, count)`. A refusal with a text is shown to the player automatically.
 
-### Changing saved data
+## From walking god to reward
 
-Change `p.data`, then call `S.Data.touch(p, "keyName")`. Changed keys are sent to the client five times a second. Gods use `Data.addGod`, `Data.removeGod` and `Data.touchGod`. Money uses `Data.addGlory` and `Data.spend`.
-
-## How a shot works
-
-1. The client finds the target with `GodView.pick`, plays effects at once, and sends the shot.
-2. `Capture.shoot` checks the reload time. `Capture.check` then checks origin (within 14 studs of the character), direction, time (0.9 s in the past to 0.15 s ahead), range, aim against the god's position **at that time**, and walls.
-3. The server rolls criticals, damage and the capture, then sends the result.
-
-God positions are never sent over the network. `GodPath.position(s, time)` gives the same answer on server and client from a seed, so **both must use `workspace:GetServerTimeNow()`** and any change to `GodPath` must stay a pure function of its inputs.
-
-Rejected shots are counted by reason in `Capture.Rejects`, which is useful when shots feel wrong.
+1. `Hunt.send` draws a god with `GodRegistry.pick(zone, r)` and tells every client its start time, lane and speed. Positions are never sent: `Walk.position` gives the same answer everywhere, so both sides use `workspace:GetServerTimeNow()` and `Walk` stays a pure function.
+2. All players see the same gods. Everyone can catch each of them once.
+3. The client picks the target, plays effects and sends the shot. `Hunt.shoot` checks reload, origin, direction, time, zone, range and aim against the god's position **at that time**.
+4. `Odds.roll` spins the Thread of Fate (a luck multiplier), then size and variant. Luck = rifle x index x 2 for a head shot x thread.
+5. The displayed odds are `1 / (spawn chance in this zone x chance of this size and variant at the player's luck)`, over all threads. They are stored with the god.
+6. The client plays `Reveal`: a card for ordinary results, the Loom for first finds and anything from 1 in 60. The show grows with every power of ten.
 
 ## Saved data
 
-Roblox DataStores used:
-
 | Store | Key | Contents |
 |---|---|---|
-| `SFG_Players_v1` | `u_<userId>` | `{ data, lock = { job, t } }` |
-| `SFG_Trades_v1` | `p_<userId>`, `t_<tradeId>` | trades still being settled |
-| `SFG_AdminLog` | `day_<day number>` | up to 500 admin commands per day |
-| `SFG_Top_glory`, `_captures`, `_rebirths` | `<userId>` | ordered stores for the boards |
+| `SFG_Passage_v1` | `u_<userId>` | `{ data, lock = { job, t } }` |
 
-MessagingService topics: `SFG_Admin` (events for all servers), `SFG_Secret` (a SECRET capture elsewhere).
-
-- The full save shape is `TEMPLATE` in `Data.luau`. New fields added there are filled in for old saves automatically.
-- An owned god is `{ id, b = blessing?, z = zone (seasonal only), k = locked?, p = caught with paid luck?, t = time }`, stored under a unique 16-character id.
-- `Data.clean` removes gods that no longer exist in the config. **Renaming a god's id deletes it from every save.** Never rename or reuse ids.
-- **Session lock:** a server claims a save for 10 minutes and renews it on each save (every 150 s). Another server waits up to about a minute, then asks the player to rejoin.
-- **Leaderboard Glory** is stored as a logarithm, because the real values are too large for ordered stores.
-
-## Trading safety
-
-1. Both players are ready, the 5 second countdown ends, and every god is checked again.
-2. A pointer for each player, then one trade record, are written to `SFG_Trades_v1`. **The trade is real once the record exists.**
-3. The gods are swapped in memory without yielding, and both saves are written.
-4. If both saves succeed, the record is removed.
-5. If a server dies in between, `Trade.recover` finishes the trade when each player next joins. `data.trades` remembers finished ids so nothing is applied twice.
-
-Read `Trade.luau` and the "Trade crash safety" tests before changing any of this.
-
-## Purchases
-
-`Store.receipt` grants a product once per purchase id and answers "granted" only after the save succeeds. Passes are checked at join and after a purchase prompt. `PolicyService` decides whether paid luck is offered and whether gods caught during paid luck can be traded. If the policy can't be read in a live server, the careful answer is used.
+- The shape is `TEMPLATE` in `Data.luau`. New fields are filled in for old saves.
+- An owned god is `{ g = id, s = size, v = variant, o = odds, t = time }` under a unique id.
+- **Session lock:** a server claims a save and renews the claim at each save, so two servers never write the same player.
+- Never play on a save that failed to load.
+- The island game used `SFG_Players_v1`. The rebuild neither reads nor changes it.
+- Change `p.data`, then call `S.Data.touch(p, "key")`. Gods and Glory go through `Data.addGod`, `removeGod`, `addGlory`, `spend`.
 
 ## Performance choices
 
-- StreamingEnabled (256 minimum, 900 target).
-- Gods are drawn only on each client, with less detail on phones or when the low graphics setting is on.
-- Distant gods update every third frame.
-- Bases draw at most 70 nearby gods (24 on phones or low graphics).
-- Terrain is written in thin bands, about two seconds at server start.
-- Scenery is about 4,600 parts in total, spread over the island and streamed. (`npm run dump` prints part counts by zone.)
+- No streaming: the whole Passage has to be visible from the balcony.
+- Gods exist only on the clients. Phones and "Simple graphics" use less detail, and far zones animate every second frame.
+- Measured in Studio on Finn's PC on 2026-12-23: 60 FPS (Studio's cap), about 5 ms of work per frame, 970 draw calls.
 
 ## Shared memory architecture
 

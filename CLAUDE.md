@@ -15,7 +15,7 @@ If Claude Code auto memory disagrees with the repository docs, the repository do
 - Start: follow `docs/workflows/start-session.md` or run `/start-session`
 - End: follow `docs/workflows/end-session.md` or run `/end-session`
 - Fetch and synchronize with the latest `origin/main` before starting and before pushing
-- Direct commits and pushes to `main` are allowed. Feature branches and pull requests are optional
+- Work on your developer's own branch (`finn`, `bo` or `ted`), never directly on `main`. Changes reach `main` only through a pull request the group has approved.
 - Commit and push each meaningful completed change, including shared memory updates
 - Never force-push or overwrite another developer's history
 

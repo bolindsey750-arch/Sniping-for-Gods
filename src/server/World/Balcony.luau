@@ -24,9 +24,10 @@ function Balcony.build()
 	Props.disc(m, CF(0, Y + 0.13, 24), 12.8, 0.14, hex("F7F1E1"), "Marble")
 	for i = 0, 11 do Props.deco(m, V(1.6, 0.1, 6.5), CF(0, Y + 0.22, 24) * A(0, i / 12 * 2 * pi, 0) * CF(0, 0, -8.4), if i % 2 == 0 then Props.Gold else hex("2A2550"), "SmoothPlastic") end
 	-- balustrade: low enough to shoot over
-	Props.solid(m, V(b.half * 2 + 12, 0.7, 1.8), CF(0, Y + 3, b.front + 1.4), hex("FBF7EA"), "Marble")
+	Props.solid(m, V(b.half * 2 + 12, 0.35, 0.8), CF(0, Y + 2.3, b.front + 1.4), hex("FBF7EA"), "Marble")
 	Props.solid(m, V(b.half * 2 + 12, 0.6, 1.8), CF(0, Y + 0.3, b.front + 1.4), hex("FBF7EA"), "Marble")
-	for i = -24, 24 do Props.disc(m, CF(i * 3.1, Y + 1.6, b.front + 1.4), 0.42, 2.4, hex("F1ECDD"), "Marble") end
+	Props.deco(m, V(b.half * 2 + 12, 1.7, 0.2), CF(0, Y + 1.4, b.front + 1.4), hex("BFE9FF"), "Glass", { alpha = 0.7 })
+	for i = -9, 9 do Props.disc(m, CF(i * 8, Y + 1.4, b.front + 1.4), 0.4, 1.8, Props.Gold, "SmoothPlastic") end
 	local stop = Props.solid(m, V(b.half * 2 + 40, 30, 1), CF(0, Y + 15, b.front + 0.4), Props.Ink, nil, { alpha = 1, shadow = false })
 	stop.CanQuery = false -- shots pass, people don't
 	for _, s in ipairs({ -1, 1 }) do
@@ -47,10 +48,10 @@ function Balcony.build()
 		Props.solid(s, V(15, 0.5, 4), cf * CF(0, 12.4, -3.4) * A(rad(20), 0, 0), color:Lerp(Color3.new(1, 1, 1), 0.25), "Fabric")
 		Props.person(s, cf * CF(0, 0.6, 0.4), who, title, panel)
 	end
-	stall(-44, 26, -90, "Remy the Gunsmith", "🎯 Rifles", "Snipers", hex("C23B4E"))
-	stall(44, 26, 90, "Oracle Pythia", "📖 God Index", "Index", hex("5B3FA8"))
-	stall(-30, 44, -40, "Fortuna", "🗺️ Zones", "Zones", hex("2F9A6B"))
-	stall(30, 44, 40, "Chiron", "❔ How to play", "Help", hex("D08A2E"))
+	stall(-50, 16, -80, "Remy the Gunsmith", "🎯 Rifles", "Snipers", hex("C23B4E"))
+	stall(50, 16, 80, "Oracle Pythia", "📖 God Index", "Index", hex("5B3FA8"))
+	stall(-34, 43, -50, "Fortuna", "🗺️ Zones", "Zones", hex("2F9A6B"))
+	stall(34, 43, 50, "Chiron", "❔ How to play", "Help", hex("D08A2E"))
 
 	-- Hall of Fame
 	for i, which in ipairs({ "today", "ever" }) do
@@ -85,7 +86,7 @@ function Balcony.build()
 	Props.solid(a, V(190, 22, 6), CF(0, Y + 11, z1 + 3), hex("DDD4BD"), "Marble")
 
 	local spawn = Instance.new("SpawnLocation")
-	spawn.Size, spawn.CFrame, spawn.Transparency = V(16, 1, 10), CF(0, Y - 0.4, 26), 1
+	spawn.Size, spawn.CFrame, spawn.Transparency = V(16, 1, 10), CF(0, Y - 0.4, 3), 1
 	spawn.Anchored, spawn.CanCollide, spawn.Neutral, spawn.Duration = true, false, true, 0
 	spawn.Parent = world
 end

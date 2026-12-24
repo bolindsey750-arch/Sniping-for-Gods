@@ -123,10 +123,11 @@ function Props.person(m, cf: CFrame, who: string, title: string, panel: string)
 	p:SetAttribute("Panel", panel)
 	p.Parent = spot
 	local bb = Instance.new("BillboardGui")
-	bb.Size, bb.StudsOffset, bb.MaxDistance, bb.LightInfluence = UDim2.fromOffset(220, 54), V(0, 5, 0), 120, 0
+	bb.Size, bb.StudsOffset, bb.MaxDistance, bb.LightInfluence = UDim2.fromScale(11, 2.7), V(0, 5.6, 0), 130, 0
 	local l = Instance.new("TextLabel")
 	l.Size, l.BackgroundTransparency, l.RichText = UDim2.fromScale(1, 1), 1, true
-	l.Text = string.format('<font size="24">%s</font>\n<font size="16" color="#FFE27A">%s</font>', title, who)
+	l.Text = string.format('%s\n<font color="#FFE27A">%s</font>', title, who)
+	l.TextScaled = true
 	l.Font, l.TextColor3, l.TextStrokeTransparency = Enum.Font.FredokaOne, Color3.new(1, 1, 1), 0.3
 	l.Parent = bb
 	bb.Parent = spot

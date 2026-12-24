@@ -22,7 +22,7 @@ function Layout.slot(plot: number, slot: number): CFrame
 	return Layout.plot(plot) * CFrame.new(x, 1.4 + row * 1.5, -15 + row * 6.6)
 end
 function Layout.spawn(): CFrame
-	return CFrame.lookAt(Vector3.new(math.random(-14, 14), Y + 4, 26), Vector3.new(0, Y + 4, -100))
+	return CFrame.lookAt(Vector3.new(math.random(-14, 14), Y + 4, 1.5), Vector3.new(0, Y + 4, -100))
 end
 assert(Balance.Plots <= 8, "Layout has room for eight temples")
 return Layout

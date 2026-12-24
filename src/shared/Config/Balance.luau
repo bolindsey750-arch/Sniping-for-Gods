@@ -2,8 +2,8 @@
 -- Every other number of the game. Rarities, sizes and variants: Rarities.luau. Zones: Zones.luau. Rifles: Snipers.luau.
 return {
 	-- shooting
-	BodyRadius = 3.1, -- of a god of scale 1, for hits
-	HeadRadius = 1.35,
+	BodyRadius = 2.7, -- of a god of scale 1, for hits
+	HeadRadius = 1.2,
 	HeadLuck = 2, -- a head shot doubles the luck of that catch
 	LagAllowance = 0.7, -- seconds a shot may be old when it reaches the server
 	AimTolerance = 1.6, -- extra studs the server forgives

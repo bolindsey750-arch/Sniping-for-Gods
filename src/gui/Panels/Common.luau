@@ -8,6 +8,7 @@ local P: any = { Kit = Kit, C = Kit.C, make = Kit.make, label = Kit.label, Cente
 P.State = require(Client.Controllers.State)
 P.Sounds = require(Client.Controllers.Sounds)
 P.Odds, P.Registry, P.N = require(Shared.Odds), require(Shared.GodRegistry), require(Shared.NumberFormat)
+P.Layout = require(Shared.Layout)
 P.Rarities, P.Zones, P.Snipers, P.Balance = require(Shared.Config.Rarities), require(Shared.Config.Zones), require(Shared.Config.Snipers), require(Shared.Config.Balance)
 local C, label = P.C, P.label
 

@@ -136,7 +136,7 @@ function Passage.build()
 		for _, s in ipairs({ -1, 1 }) do
 			Props.solid(m, V(10, 74 + i * 6, len), CF(s * (W + 14), info.floor + 27 + i * 3, mid), wall, if z == "frozen" then "Glacier" else "Marble")
 			Props.deco(m, V(12, 3, len), CF(s * (W + 13.6), info.floor + 65 + i * 6, mid), Props.Gold, "SmoothPlastic", { reflect = 0.06 })
-			local n = math.max(2, math.floor(len / 34))
+			local n = math.max(2, math.floor(len / 30))
 			for k = 0, n - 1 do
 				local cz = front - (k + 0.5) * len / n
 				if math.abs(cz + info.distance) > Zones.Lanes + 14 + info.scale * 4 then
@@ -144,6 +144,19 @@ function Passage.build()
 				end
 			end
 			Props.statue(m, CF(s * (W - 12), info.floor, -info.distance + Zones.Lanes + 14 + info.scale * 3) * A(0, pi + s * rad(24), 0), STATUE[z], 1.1 + info.scale * 0.35, lite(info.groundColor, 0.25), if z == "frozen" then "Ice" elseif z == "underworld" then "Basalt" else "Marble")
+			-- tapestries hang between the pillars
+			for k = 0, n - 2 do
+				local cz = front - (k + 1) * len / n
+				if math.abs(cz + info.distance) > Zones.Lanes + 12 + info.scale * 3 then
+					local at = CF(s * (W + 8.4), info.floor + 34 + i * 2, cz) * A(0, s * pi / 2, 0)
+					local wide, tall = 13 + i, 34 + i * 2
+					Props.deco(m, V(wide, tall, 0.5), at, dark(info.color, 0.55), "Fabric")
+					Props.deco(m, V(wide + 3, 1.2, 1.2), at * CF(0, tall / 2, -0.2), Props.Gold, "SmoothPlastic", { reflect = 0.1 })
+					Props.deco(m, V(wide, 1.4, 0.7), at * CF(0, -tall / 2 + 2, 0), Props.Gold, "SmoothPlastic")
+					Props.deco(m, V(wide * 0.62, wide * 0.62, 0.8), at * CF(0, 3, 0), Props.Gold, "SmoothPlastic", { shape = "Ellipsoid" })
+					Props.deco(m, V(wide * 0.4, wide * 0.4, 1), at * CF(0, 3, 0), info.color, "Neon", { shape = "Ellipsoid" })
+				end
+			end
 			portal(m, z, s)
 		end
 		Decor[z](m, function(x, behind) return CF(x, info.floor, -info.distance - behind) end)

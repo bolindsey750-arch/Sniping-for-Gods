@@ -12,6 +12,7 @@ local Veils = {}
 local veils = {}
 
 local function refresh()
+	local nextOne = true
 	for i, id in ipairs(Zones.Order) do
 		local v = veils[id]
 		if v and State.data.zones[id] then
@@ -20,6 +21,9 @@ local function refresh()
 			Sounds.play("big")
 			TweenService:Create(v.part, TweenInfo.new(1.4, Enum.EasingStyle.Quad), { Transparency = 1, CFrame = v.part.CFrame + Vector3.new(0, 60, 0) }):Play()
 			task.delay(1.5, function() v.part:Destroy() end)
+		elseif v then
+			v.label.Enabled = nextOne -- only the next zone shows its price
+			nextOne = false
 		end
 	end
 end
@@ -44,6 +48,7 @@ function Veils.start(open)
 			veils[id] = { part = part, label = bb }
 		end
 	end
+	refresh()
 	State.on("zones", refresh)
 	ProximityPromptService.PromptTriggered:Connect(function(prompt)
 		local panel = prompt:GetAttribute("Panel")

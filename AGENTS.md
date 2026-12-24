@@ -7,9 +7,9 @@ This file is the shared source of truth for agent behavior. Platform-specific fi
 ## Project snapshot
 
 - **Name:** Sniping for Gods (repository: Sniping-for-Gods)
-- **What it is:** A Roblox incremental collection game. Players capture mythology gods with sniper rifles and display them in a personal base.
+- **What it is:** A Roblox RNG sniping and collecting game. Mythology gods walk across a long hall, the Passage. Players shoot them from a balcony, every hit rolls luck, size and variant with true odds, and the gods earn Glory in a personal temple.
 - **Stack:** Luau, built with Rojo, tested with Lune. No uploaded assets and no secrets needed.
-- **State:** Complete first version. Automated tests pass. Only partly playtested in Roblox Studio, and not published. See `docs/PROGRESS.md`.
+- **State:** Rebuilt from scratch on 2026-12-23. Automated tests pass, checked in Roblox Studio by one player, not published. The earlier island game lives only in Git history: see `docs/ARCHIVE.md`. See `docs/PROGRESS.md`.
 - **Shared memory:** Git-tracked Markdown in this repo. Read it at the start of every session.
 
 ## Shared memory map
@@ -24,8 +24,9 @@ Read these files before coding:
 | `docs/ARCHITECTURE.md` | Architecture, dependencies, codebase structure |
 | `docs/DECISIONS.md` | Technical decisions and reasoning |
 | `docs/PROGRESS.md` | Completed work, current status, bugs, next tasks |
-| `docs/TESTING.md` | Automated tests, previews, and the Studio playtest checklist |
-| `docs/CONTENT_GUIDE.md` | How to add gods, rifles, zones, events, and windows |
+| `docs/TESTING.md` | Automated tests and the Studio playtest checklist |
+| `docs/CONTENT_GUIDE.md` | How to add gods, rifles, zones, and windows |
+| `docs/ARCHIVE.md` | Where the old island game and its features are in Git history |
 | `docs/SETUP_GUIDE.md` | Roblox Studio and publishing steps |
 | `docs/handoffs/` | Per-session summaries |
 | `docs/workflows/start-session.md` | Session start procedure |
@@ -39,7 +40,7 @@ This repository is the only official copy of the project. Every developer and ev
 
 - Do not develop in the original standalone project folder, a Studio-only place file, or any other independent copy.
 - Never leave important changes or knowledge only on one computer or inside an AI conversation.
-- The primary shared development branch is `main`.
+- `main` holds only what the group has approved. Each developer works on their own branch. See "Branches and approval".
 
 ## Before starting a coding session
 
@@ -54,9 +55,8 @@ Follow `docs/workflows/start-session.md`.
 
 ## During a session
 
-- Authorized developers and their AI coding agents may commit and push directly to `main`.
-- Feature branches and pull requests are optional. Use them when a change needs isolation or review.
-- After each meaningful set of changes: update the shared memory it affects, commit, fetch and synchronize with the latest remote branch, then push right away. Do not wait for the end of a long session.
+- Work on the branch of the developer you are helping: `finn`, `bo` or `ted`. If you do not know which developer that is, ask. Never commit or push to `main`.
+- After each meaningful set of changes: update the shared memory it affects, commit, fetch and synchronize with the latest remote branch, then push to that developer's branch right away. Do not wait for the end of a long session.
 - Fetch regularly. When others have changed the same area, merge their work and preserve it.
 - Run `tests/run_all.sh` before pushing. If something fails and you still need to push, say so in the commit message.
 - Keep changes scoped to the current task.
@@ -68,9 +68,11 @@ Follow `docs/workflows/start-session.md`.
 ## Rules specific to this game
 
 - Edit files in `src/`. Script changes made only inside Roblox Studio are lost at the next build.
-- The server decides prices, odds, luck, captures, trades, and purchases. Never trust the client for these.
-- Never rename or reuse an id in `src/shared/Config`. Player saves refer to ids, so players would lose items.
-- Read the matching section of `docs/ARCHITECTURE.md` before changing saving, trading, or purchases, and keep the crash-safety tests passing.
+- The server decides spawns, prices, odds, luck, catches, rewards, inventory and Glory. Never trust the client for these.
+- Never delete a god model. All 117 live in `src/shared/GodModels`, one file each, and are listed in `src/shared/GodRegistry.luau`.
+- Odds shown to players must be the odds the server rolls with. Both come from `src/shared/Odds.luau` and `GodRegistry`. Never write a chance by hand.
+- Never rename or reuse the id of a god, rifle or zone. Player saves refer to ids, so players would lose items. Sizes and variants are saved by position, so add new ones only at the end.
+- Read the matching section of `docs/ARCHITECTURE.md` before changing saving, and keep the saving tests passing.
 - Passing tests does not prove something works in Roblox. Say which of the two you checked. Changes to input, camera, looks, or sound need a Studio playtest.
 
 ## After completing significant work
@@ -80,15 +82,33 @@ Follow `docs/workflows/end-session.md`.
 1. Write a session handoff in `docs/handoffs/` using `docs/handoffs/TEMPLATE.md`.
 2. Update the relevant project docs (`PROGRESS.md`, and `PROJECT.md`, `ARCHITECTURE.md`, or `DECISIONS.md` when those facts changed).
 3. Commit the code and the memory updates together when they belong to the same change.
-4. Fetch and synchronize with the latest remote branch, then push. Open or update a pull request only when using an optional feature branch.
+4. Fetch and synchronize with the latest remote branch, then push. When the work is ready for the group, open or update a pull request to `main`.
 
 A session handoff must include: summary of changes, decisions, modified files, testing results, unresolved issues, and recommended next steps.
 
+## Branches and approval
+
+| Branch | Who works on it |
+| --- | --- |
+| `main` | Nobody directly. The approved version of the game |
+| `finn` | Finn and their agents |
+| `bo` | Bo and their agents |
+| `ted` | Ted and their agents |
+
+1. Before starting, merge the latest `origin/main` into your branch.
+2. Commit and push to your branch as often as you like. The approved game does not change.
+3. When something is ready, open a pull request from your branch to `main`. Say what changed, how it was tested, and what was not tested.
+4. **Both other developers approve it on GitHub.** An AI agent must not approve a pull request, and must not merge one until both approvals are there and its developer asks for the merge.
+5. Merge with **Create a merge commit**. Do not squash or rebase, and do not delete the branch, because personal branches are reused.
+6. After any merge, everyone brings the new `main` into their own branch.
+
+A pull request contains everything on its branch that is not in `main` yet, including later pushes. Finish and merge one topic before starting the next. To work on two things at once, create a separate branch such as `feature/sandstorm`.
+
+Do not push to another developer's branch unless they ask.
+
 ## Git collaboration
 
-- Default and primary shared development branch: `main`.
-- Authorized developers and their agents may commit and push directly to `main`.
-- Feature branches and pull requests are optional.
+- Default branch: `main`. It changes only through approved pull requests.
 - Fetch and synchronize with the latest remote branch before starting work and again before every push.
 - If the remote moved, merge the latest changes and preserve other developers' work. Resolve conflicts carefully.
 - Never force-push, never rewrite shared history, and never overwrite another developer's commits.

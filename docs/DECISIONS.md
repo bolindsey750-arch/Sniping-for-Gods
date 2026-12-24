@@ -6,7 +6,17 @@ Add new entries at the top of the matching section. Don't delete old entries: ma
 
 ## Collaboration
 
+### 2026-12-23 — Personal branches and group approval
+
+**Decision:** Each developer works on their own branch: `finn`, `bo` or `ted`. Changes reach `main` only through a pull request that both other developers approve. The steps are under "Branches and approval" in `AGENTS.md`.
+
+**Reason:** Everyone can change the game freely without changing the shared version until the group agrees.
+
+**Cost:** Work waits for two approvals, and each branch must bring in `main` regularly to avoid conflicts.
+
 ### 2026-12-23 — Direct collaboration on `main`
+
+**Replaced by:** Personal branches and group approval.
 
 **Decision:** `main` is the primary shared development branch. Authorized developers and their AI coding agents may commit and push directly to `main`. Feature branches and pull requests are optional. Agents must fetch and synchronize with the latest remote branch before starting work and before every push, commit and push meaningful completed changes, preserve other developers' work, and never force-push or overwrite Git history.
 
@@ -49,6 +59,39 @@ Add new entries at the top of the matching section. Don't delete old entries: ma
 **Decision:** Credentials, API keys, `.env` files, private keys, and private AI conversation histories are never committed.
 
 **Reason:** The repository is the shared team memory. Private or secret material does not belong there.
+
+## The rebuild (2026-12-23)
+
+These replace every entry under "Game decisions", "Gameplay systems" and "Money and policy" below that describes the island, shields, capture chance, sightings, Ascending, trading, seasons, events or Robux items. Those entries stay as history.
+
+### Rebuild around the Passage
+**Decision:** gods cross one long hall from portal to portal, and players snipe them from a shared balcony. Requested by Finn.
+**Why:** one clear picture on the first screen, one simple action, and a random reward after every hit.
+
+### One hit catches; the roll decides how good it is
+Rarity comes from who walks out of the portal. A hit then rolls luck, size and variant. There is no failed capture.
+**Why:** missing should be the player's fault, and luck should only ever add something.
+
+### The Thread of Fate
+Each catch first spins a luck multiplier (x1 to x30), then size and variant are rolled with that luck. It is our own mythological take on the genre, not a copy of another game's dice or wheel.
+
+### Odds are computed, never written
+Shown odds use the same functions as the roll. The tests compare them with real draws.
+
+### Everyone sees the same gods, everyone can catch them
+**Why:** friends can point at the same Secret god, and nobody steals from anybody.
+
+### Head shots double luck
+This keeps the team's earlier decision that head shots matter. Gods still have no halos.
+
+### Gods are real Roblox characters
+Each look in `GodModels` uses an official Roblox catalog outfit plus accessories and gear, loaded at run time. The part-built recipe is the fallback. The Humanoid stays in the model with `EvaluateStateMachine = false`, because removing it breaks skin, faces and clothes.
+
+### New save store
+`SFG_Passage_v1`, because old saves have no meaning in the new game. The old store is untouched.
+
+### Left out on purpose
+Trading, seasons, admin events, lair bosses, quests, Ascending, base themes and the Robux shop. They can return on top of the new loop. `docs/ARCHIVE.md` says where the old code is.
 
 ## Game decisions
 
@@ -181,12 +224,13 @@ Minimum zoom is 5 and Shift Lock is off.
 ## Known trade-offs
 
 - Seasons and daily resets use UTC, not the player's local time.
-- Terrain is generated on every server start, which adds about two seconds.
-- Each player has their own sightings, so friends standing together see different ordinary gods.
-- Each server supports 12 bases. A 13th player can play but has no base.
+- Each server supports 8 temples. Set the server size to 8 on the Roblox website.
+- God characters load from the Roblox catalog, so a god can appear in its simple part-built form for a moment.
 
 ## Open questions
 
+- One branch or personal branches? Finn's rebuild brief asked for a single `main` with old branches removed. The same evening the group's approval rule was merged. The approval rule stands until the group decides otherwise. All old branches are safely in the history of `finn` (see `docs/ARCHIVE.md`), so they can be deleted if everybody agrees.
+- Which of the left-out systems should return first?
 - Which Roblox account or group will own the published game? This decides who is an admin.
 - Final Robux prices. The numbers in `Config/Store.luau` are suggestions and none are live.
 - Where will proper sound effects and music come from?

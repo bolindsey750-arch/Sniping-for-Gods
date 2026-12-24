@@ -9,7 +9,7 @@ return { title = "❔ How to play", color = C.orange, w = 620, h = 470, build = 
 		{ "🧵", "Every hit spins a Thread of Fate. It multiplies your luck and decides the god's size and variant." },
 		{ "🎯", "A head shot doubles your luck for that catch." },
 		{ "🏛️", "Put gods on display in your temple. They earn Glory every second, even a little while you are away." },
-		{ "🔭", "Better rifles shoot further and bring more luck. Further zones hold stronger gods." },
+		{ "🔭", "The mouse wheel zooms your scope. Better rifles shoot further and bring more luck. Further zones hold stronger gods." },
 		{ "📖", "Fill the Index: finished zones bring luck, and every ten gods bring more income." },
 		{ "✨", "Very rare finds are announced to everybody and may enter the Hall of Fame on the balcony." },
 	}) do
