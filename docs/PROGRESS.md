@@ -20,7 +20,7 @@ Last updated: 2026-12-23
 | Island, zones, landmarks | builds without errors | Spawn Beach and plaza only |
 | Gods appear, move, flee | yes | yes |
 | Shooting, halo, capture, blessings | yes | yes |
-| Scope | yes | opens and closes; see "Needs checking" |
+| Scope | yes | yes, including menus afterwards |
 | Collection, index, selling, locking | yes | no |
 | Upgrades, rifles, zones, travel | yes | upgrades only |
 | Base, pedestals, themes, decorations | yes | placing gods only |
@@ -55,7 +55,7 @@ To claim anything else, add a line here, then fetch and synchronize with `origin
 
 These fixes are in the code, but weren't confirmed in Studio:
 
-1. **Pointer after scoping.** Press Q twice **by hand**, then click Shop. The pointer must move freely and the window must open. In Studio, Roblox reports the mouse as unlocked (`MouseBehavior` Default, `CameraMode` Classic, third person), but a remote-controlled pointer stays stuck in the middle, so this needs a real mouse. The other half is confirmed in Studio on the `finn` branch: with the Shop open, Q and right-click no longer open the scope.
+1. **Pointer after scoping: confirmed in Studio on 2026-12-23** by Finn with a real mouse, on the `finn` branch. With a menu open, Q and right-click no longer open the scope. Note for AI agents: a remote-controlled pointer stays stuck in the middle after scoping even though Roblox reports it unlocked, so check this by hand.
 2. **Chat box.** It should sit bottom left on PC and never cover the menu.
 3. **Tutorial pointing hand.** It must not cover the tutorial card.
 4. **Sounds.** The load error is gone, but nobody has listened to the new sounds. They were chosen without hearing them.
