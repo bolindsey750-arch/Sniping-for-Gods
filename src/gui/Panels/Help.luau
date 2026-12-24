@@ -6,7 +6,7 @@ return { title = "🎓 Chiron's Guide", color = C.teal, w = 780, h = 520, build 
 	Kit.list(area, 8)
 	for i, r in ipairs({
 		{ "🎯", "Shoot gods", "Every hit breaks some of their shield. Break it all and you get a chance to capture them. Your chance is shown under the god." },
-		{ "😇", "Aim for the halo", "Hit the gold ring above a god's head for double damage. Hits in a row and long shots pay extra Glory." },
+		{ "😇", "Aim for the head", "Hit a god's head for double damage. Hits in a row and long shots pay extra Glory." },
 		{ "🏠", "Fill your base", "Gods on pedestals earn Glory every second, even while you're away." },
 		{ "🍀", "Get luckier", "Luck decides which gods show up for you. Tap the luck counter to see your exact odds." },
 		{ "👑", "Share the big ones", "Divine and better gods appear for everyone on the server. Work together!" },

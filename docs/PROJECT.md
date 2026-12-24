@@ -22,7 +22,7 @@ Nobody gets hurt in the game: gods are "captured", never killed. Keep that tone.
 ## The core loop
 
 1. Spawn beside your base. Gods appear nearby, chosen by the zone and your luck.
-2. Shoot to break a god's shield. Hitting the gold **halo** above its head does double damage.
+2. Shoot to break a god's shield. Hitting its head does double damage.
 3. When the shield breaks, a capture roll happens. The chance is shown under the god. A failed roll makes the next try easier.
 4. The god joins your collection, sometimes with a **Blessing** (Gilded x2, Astral x5, Prismatic x15 income).
 5. Place gods on pedestals. They earn Glory every second, and at half rate while you are away.

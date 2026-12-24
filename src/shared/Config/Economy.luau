@@ -6,7 +6,7 @@ return {
 	SellSeconds = 60, -- selling pays this many seconds of income
 
 	-- shooting
-	HaloMultiplier = 2, -- hitting the halo
+	HaloMultiplier = 2, -- hitting the head
 	CritMultiplier = 5,
 	LongshotStart = 110, -- studs; past this, captures pay extra
 	LongshotPerStud = 0.0012,
@@ -14,7 +14,7 @@ return {
 	StreakPer = 0.02, -- each hit in a row without missing
 	StreakMax = 15,
 	BodyRadius = 3.4,
-	HaloRadius = 2,
+	HaloRadius = 1.4, -- head hit radius; kept under the old name
 	FailedBindBonus = 0.12, -- added to the next try on the same god
 	FailedBindShield = 0.35, -- shield a god gets back when it slips free
 

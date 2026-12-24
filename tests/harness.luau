@@ -49,7 +49,7 @@ function H.shoot(player, s, how)
 	local root = player.Character.HumanoidRootPart
 	local t = S.Sightings.now()
 	local target = S.Sightings.position(s, t)
-	if how == "halo" then target += S.GodPath.HaloOffset * s.scale end
+	if how == "halo" or how == "head" then target += S.GodPath.HeadOffset * s.scale end
 	local origin = root.Position + M.game.Workspace.CurrentCamera.CFrame.Position * 0
 	local V = getmetatable(origin)
 	local dir = (target - origin).Unit

@@ -1186,11 +1186,6 @@ local function assemble(recipe, detail)
 	b.group = "body"
 	if recipe.wings then Wings[recipe.wings](b) end
 	if recipe.seat then Seats[recipe.seat](b) end
-	if recipe.halo then
-		b.group = "halo"
-		Halos[recipe.halo](b)
-		b.group = "body"
-	end
 	for _, x in ipairs(recipe.x or {}) do Extras[x](b) end
 	return b
 end

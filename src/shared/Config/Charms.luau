@@ -4,7 +4,7 @@ return {
 	Order = { "clover", "eagle", "hourglass", "idol", "comet", "crown", "snowglobe", "conch", "jack", "carrot" },
 	Info = {
 		clover = { name = "Four-Leaf Clover", icon = "🍀", stat = "luck", mult = 1.25, desc = "x1.25 luck", how = "Find all 6 hidden relics" },
-		eagle = { name = "Eagle Eye", icon = "🦅", stat = "power", mult = 1.3, desc = "x1.3 sniper power", how = "Land 500 halo shots" },
+		eagle = { name = "Eagle Eye", icon = "🦅", stat = "power", mult = 1.3, desc = "x1.3 sniper power", how = "Land 500 head shots" },
 		hourglass = { name = "Sands of Time", icon = "⌛", stat = "speed", mult = 1.15, desc = "x1.15 shooting speed", how = "Play for 5 hours" },
 		idol = { name = "Golden Idol", icon = "🗿", stat = "glory", mult = 1.3, desc = "x1.3 capture Glory", how = "Collect 25 different gods" },
 		comet = { name = "Falling Comet", icon = "☄️", stat = "crit", add = 0.05, desc = "+5% critical chance", how = "Capture a Mythical god" },

@@ -35,7 +35,7 @@ function Capture.check(p, s, origin, dir, t, now): (string?, number?, boolean?)
 	local bodyR, haloR = S.Sightings.radius(s)
 	local dist = (pos - origin).Magnitude
 	if dist > S.Data.stats(p).range * 1.06 + 4 then return reject("range") end
-	local halo = GodPath.rayDistance(origin, dir, pos + GodPath.HaloOffset * s.scale) <= haloR + 0.5
+	local halo = GodPath.rayDistance(origin, dir, pos + GodPath.HeadOffset * s.scale) <= haloR + 0.5
 	local body = GodPath.rayDistance(origin, dir, pos) <= bodyR + 1.2
 	if not halo and not body then return reject("miss") end
 	if S.Sightings.blocked(origin, pos, bodyR + 3) then return reject("wall") end

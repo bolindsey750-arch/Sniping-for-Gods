@@ -52,7 +52,8 @@ function GodPath.rayDistance(origin: Vector3, dir: Vector3, point: Vector3): (nu
 	return (origin + dir * along - point).Magnitude, along
 end
 
--- Halo (weak spot) sits above the head.
-GodPath.HaloOffset = Vector3.new(0, 4.1, 0)
+-- Head (weak spot) sits on the god's head. HaloOffset stays as the old name for the same point.
+GodPath.HeadOffset = Vector3.new(0, 2.05, 0)
+GodPath.HaloOffset = GodPath.HeadOffset
 
 return GodPath

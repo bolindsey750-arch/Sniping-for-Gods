@@ -47,12 +47,14 @@ probe.Parent = me.PlayerScripts
 local G = M.run(probe, false)
 
 H.section("Shooting through the real client")
-local fired = 0
+local fired, sawGod, marked = 0, false, false
 while p.data.stat.captures < 6 and fired < 400 do
 	local target
 	for _, v in pairs(G.GodView.views) do target = target or v end
 	if target then
-		look(S.Sightings.position(target.s, S.Sightings.now()) + (if fired % 2 == 0 then S.GodPath.HaloOffset * target.s.scale else rbx.Vector3.zero))
+		sawGod = true
+		if target.halo or (target.model and (target.model:FindFirstChild("Halo") or target.model:FindFirstChild("halo"))) then marked = true end
+		look(S.Sightings.position(target.s, S.Sightings.now()) + (if fired % 2 == 0 then S.GodPath.HeadOffset * target.s.scale else rbx.Vector3.zero))
 		G.Sniper.fire()
 		fired += 1
 	end
@@ -60,7 +62,8 @@ while p.data.stat.captures < 6 and fired < 400 do
 end
 H.errors("shooting")
 ok(p.data.stat.captures >= 6, "client shots are accepted (" .. fired .. " shots, " .. p.data.stat.captures .. " captures, " .. p.data.stat.halos .. " halos)")
-ok(p.data.stat.halos > 0, "client can land halo shots")
+ok(p.data.stat.halos > 0, "client can land head shots")
+ok(sawGod and not marked, "gods have no halo above their heads")
 print("  rejected:", serde.encode("json", S.Capture.Rejects))
 look() M.advance(0.3) dump("hud_play")
 G.Sniper.setScope(true) M.advance(0.5) dump("scope") G.Sniper.setScope(false) M.advance(0.5)

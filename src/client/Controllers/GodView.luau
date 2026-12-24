@@ -54,30 +54,6 @@ local function targetModel(kind)
 	return m
 end
 
-local function ringGui(parent, scale)
-	-- the halo: a perfect circle drawn with a rounded frame
-	local bb = Instance.new("BillboardGui")
-	bb.Name = "Halo"
-	bb.Size = UDim2.fromScale(2.6 * math.sqrt(scale), 2.6 * math.sqrt(scale))
-	bb.StudsOffsetWorldSpace = GodPath.HaloOffset * scale
-	bb.LightInfluence = 0
-	bb.AlwaysOnTop = false
-	bb.MaxDistance = 900
-	local f = Instance.new("Frame")
-	f.AnchorPoint, f.Position, f.Size = Vector2.new(0.5, 0.5), UDim2.fromScale(0.5, 0.5), UDim2.fromScale(0.72, 0.72)
-	f.BackgroundTransparency = 0.75
-	f.BackgroundColor3 = hex("FFF3A6")
-	local c = Instance.new("UICorner")
-	c.CornerRadius = UDim.new(1, 0)
-	c.Parent = f
-	local s = Instance.new("UIStroke")
-	s.Thickness, s.Color = 4, hex("FFD23F")
-	s.Parent = f
-	f.Parent = bb
-	bb.Parent = parent
-	return bb, s
-end
-
 local function plate(parent, s, info, name)
 	local bb = Instance.new("BillboardGui")
 	bb.Name = "Plate"
@@ -244,8 +220,6 @@ local function add(s)
 		name = if s.boss then "👹 GIANT " .. string.upper(Gods.Info[s.god].short) else Gods.Info[s.god].short
 	end
 	local view = { s = s, model = model, root = model.PrimaryPart, info = info, scale = s.scale, born = os.clock() }
-	view.halo, view.haloStroke = ringGui(view.root, s.scale)
-	view.halo.Enabled = s.kind ~= "target"
 	view.plate = plate(view.root, s, info, name)
 	view.plate.chance.Text = chanceText(s)
 	view.plate.fill.Size = UDim2.fromScale(math.clamp(s.left / s.max, 0, 1), 1)
@@ -270,7 +244,7 @@ local function drop(id, reason)
 	GodView.views[id] = nil
 	if GodView.target == view then GodView.target = nil end
 	if view.beam then view.beam:Destroy() end
-	view.halo.Enabled, view.plate.gui.Enabled = false, false
+	view.plate.gui.Enabled = false
 	if reason == "captured" and not view.lost then
 		Effects.capture(view.model, view.info.color, view.info.tier)
 	else
@@ -292,7 +266,7 @@ local function setShield(view, left)
 end
 
 -- What is under this ray? `assist` widens the target for thumbs and sticks.
--- Returns view, aim point, hit the halo?
+-- Returns view, aim point, hit the head?
 function GodView.pick(origin: Vector3, dir: Vector3, range: number, assist: number)
 	local best, bestScore, bestPoint, bestHalo = nil, math.huge, nil, false
 	local now = State.now()
@@ -303,13 +277,13 @@ function GodView.pick(origin: Vector3, dir: Vector3, range: number, assist: numb
 		if dist <= range + 30 then
 			local bodyR = Economy.BodyRadius * s.scale
 			local haloR = Economy.HaloRadius * math.sqrt(s.scale)
-			local haloPos = pos + GodPath.HaloOffset * s.scale
+			local headPos = pos + GodPath.HeadOffset * s.scale
 			local bonus = dist * assist
-			local dHalo = GodPath.rayDistance(origin, dir, haloPos)
+			local dHead = GodPath.rayDistance(origin, dir, headPos)
 			local dBody = GodPath.rayDistance(origin, dir, pos)
 			local score, point, halo
-			if s.kind ~= "target" and dHalo <= haloR + bonus * 0.35 then
-				score, point, halo = dHalo, haloPos, true
+			if s.kind ~= "target" and dHead <= haloR + bonus * 0.35 then
+				score, point, halo = dHead, headPos, true
 			elseif dBody <= bodyR + bonus then
 				score, point, halo = dBody, pos, false
 			end
@@ -348,7 +322,7 @@ function GodView.start()
 				Effects.number(view.pos, "CRIT " .. text, hex("FF7AE0"), 40)
 				Sounds.play("crit")
 			elseif m.halo then
-				Effects.number(view.pos, "HALO " .. text, hex("FFD23F"), 34)
+				Effects.number(view.pos, "HEAD " .. text, hex("FFD23F"), 34)
 			else
 				Effects.number(view.pos, text, Color3.new(1, 1, 1), 26)
 			end
@@ -393,7 +367,6 @@ function GodView.start()
 			local aimed = GodView.target == view
 			view.plate.gui.Enabled = aimed or view.touched or view.info.tier >= 5 or dist < 140
 			view.plate.chance.Visible = aimed or view.touched == true
-			view.haloStroke.Thickness = if aimed then 6 else 4
 			-- blink when about to leave
 			local left = s.ends - now
 			if left < 4 and left > 0 then view.plate.gui.Enabled = math.floor(clock * 6) % 2 == 0 end

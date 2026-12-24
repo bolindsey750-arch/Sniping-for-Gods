@@ -52,6 +52,12 @@ Add new entries at the top of the matching section. Don't delete old entries: ma
 
 ## Game decisions
 
+### 2026-12-23 — Head shots replace the halo weak spot
+
+**Decision:** Gods no longer show a halo. Double damage comes from hitting the head. Saved halo stats, quest ids and the internal `halo` event name stay the same so existing saves keep working. Player-facing text says head shots.
+
+**Reason:** The gold ring above each god was removed, and the weak spot should sit on the visible head.
+
 Everything from here to "Open questions" dates from the first build on 2026-12-23.
 
 ## Foundations

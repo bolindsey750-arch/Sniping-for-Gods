@@ -47,6 +47,14 @@ local pos = S.Sightings.position(x, now)
 local dir = (pos - root.Position).Unit
 local function why(o, d, t) return (S.Capture.check(p, x, o, d, t or now, now)) end
 ok(why(root.Position, dir) == nil, "honest shot accepted")
+do
+	local headDir = ((pos + S.GodPath.HeadOffset * x.scale) - root.Position).Unit
+	local _, _, headHit = S.Capture.check(p, x, root.Position, headDir, now, now)
+	ok(headHit == true, "head shot is a weak spot")
+	local oldHalo = pos + V3.new(0, 4.1, 0) * x.scale
+	local _, _, oldHit = S.Capture.check(p, x, root.Position, (oldHalo - root.Position).Unit, now, now)
+	ok(oldHit ~= true, "the old halo point is not a head shot")
+end
 ok(why(root.Position + V3.new(60, 0, 0), dir) == "origin", "shot from far away rejected")
 ok(why(root.Position, -dir) == "miss", "shot in the wrong direction rejected")
 ok(why(root.Position, dir * 5) == "direction", "fake direction rejected")

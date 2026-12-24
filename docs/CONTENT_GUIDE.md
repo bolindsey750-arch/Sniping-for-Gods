@@ -17,7 +17,7 @@ g("pan", "Pan", "beach", "Common", "Greek", "Plays the flute badly, but with gre
 Order: id, name, zone id, rarity, mythology, one-line description, recipe. All recipe words are listed at the top of the file. `GodForge` builds the model, `Kit.godIcon` makes the icon, and the index, odds and income update by themselves.
 
 - Seasonal gods use `sg("winter", ...)` near the end of the file.
-- Give rare gods more: `scale`, `halo`, `wings`, `seat` and `x` extras. Stay under about 180 parts.
+- Give rare gods more: `scale`, `wings`, `seat` and `x` extras. Stay under about 180 parts. Recipe `halo` values are kept for the configs, but models no longer draw a halo.
 - Each zone has one SECRET god, named in `Zones.luau` as `secret`. Boss and invasion events use it.
 - If the number of gods changes, review the top tier (72) in `Quests.Milestones` and in the "index" achievement.
 - Preview it with `npm run gods` in `tools/preview`.

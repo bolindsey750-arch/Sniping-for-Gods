@@ -19,7 +19,7 @@ Last updated: 2026-12-23
 |---|---|---|
 | Island, zones, landmarks | builds without errors | Spawn Beach and plaza only |
 | Gods appear, move, flee | yes | yes |
-| Shooting, halo, capture, blessings | yes | yes |
+| Shooting, head shots, capture, blessings | yes | head shots replace halo weak spot in code; confirm in Studio |
 | Scope | yes | opens and closes; see "Needs checking" |
 | Collection, index, selling, locking | yes | no |
 | Upgrades, rifles, zones, travel | yes | upgrades only |
@@ -47,7 +47,7 @@ Work is split into three sections. Each issue lists its tasks and main files. As
 | World, gods and events | Bo | [#5](https://github.com/bolindsey750-arch/Sniping-for-Gods/issues/5) |
 | Menus, sound and phones | Ted | [#6](https://github.com/bolindsey750-arch/Sniping-for-Gods/issues/6) |
 
-Ted's menu work is on branch `ted` in [pull request #8](https://github.com/bolindsey750-arch/Sniping-for-Gods/pull/8). Name plates, controller menus, god search and the SECRET reveal are in that code. They still need a Studio playtest before the issue boxes are ticked.
+Ted's menu work, halo removal and head shots are on `main`. Name plates, controller menus, god search, the SECRET reveal and head shots still need a Studio playtest before the issue boxes are ticked.
 
 The full playtest steps are in [#3](https://github.com/bolindsey750-arch/Sniping-for-Gods/issues/3).
 
@@ -65,7 +65,8 @@ These fixes are in the code, but weren't confirmed in Studio:
 6. **Controller menus.** D-pad should move through buttons, A selects, B closes.
 7. **God search and rarity filter.** Open Gods and filter the collection.
 8. **SECRET reveal.** Capture a SECRET god and watch the longer reveal.
-9. **Phone and store art.** A real phone playtest, music with rights, and the game icon and thumbnails are still open on issue #6.
+9. **Head shots.** Gods should have no halo. Hitting the head should show HEAD and do double damage.
+10. **Phone and store art.** A real phone playtest, music with rights, and the game icon and thumbnails are still open on issue #6.
 
 ## Known bugs and unfinished parts
 
