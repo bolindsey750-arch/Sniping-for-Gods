@@ -55,7 +55,7 @@ To claim anything else, add a line here, then fetch and synchronize with `origin
 
 These fixes are in the code, but weren't confirmed in Studio:
 
-1. **Pointer after scoping.** Press Q twice, then click Shop. The pointer must move freely and the window must open. Then press Q and right-click with the Shop open: the scope must stay closed. (The second part was fixed on the `finn` branch on 2026-12-23. Tests pass.)
+1. **Pointer after scoping.** Press Q twice **by hand**, then click Shop. The pointer must move freely and the window must open. In Studio, Roblox reports the mouse as unlocked (`MouseBehavior` Default, `CameraMode` Classic, third person), but a remote-controlled pointer stays stuck in the middle, so this needs a real mouse. The other half is confirmed in Studio on the `finn` branch: with the Shop open, Q and right-click no longer open the scope.
 2. **Chat box.** It should sit bottom left on PC and never cover the menu.
 3. **Tutorial pointing hand.** It must not cover the tutorial card.
 4. **Sounds.** The load error is gone, but nobody has listened to the new sounds. They were chosen without hearing them.
@@ -71,6 +71,7 @@ These fixes are in the code, but weren't confirmed in Studio:
 | `tests/check.sh` prints about 25 messages | test tool | Known noise; see [TESTING.md](TESTING.md) |
 | Economy simulator prints "index n/72" | `tests/simulate.luau` | Fixed text; there are 74 permanent gods |
 | Performance is unmeasured | whole game | Never profiled on a phone or with 12 players |
+| Window close buttons look blank | `Kit.luau` | Roblox's font has no "✕" symbol. The button still works. The hit marker in `Hud.luau` uses the same symbol |
 | Name plates may overlap | `GodView.luau` | Made smaller, but close gods can still overlap |
 
 ## Recommended next steps
