@@ -9,7 +9,7 @@ local function s(id, name, icon, price, power, range, delay, zoom, sway, luck, b
 end
 
 local list = {
-	s("wooden", "Wooden Sniper", "🪵", 0, 5, 220, 1.05, 2.2, 1.1, 1, 0, { body = c("9B6A3F"), trim = c("5E3B1E"), glow = c("FFE0A3"), mat = "Wood", barrel = 3.4, shape = "plain" }),
+	s("wooden", "Wooden Sniper", "🌲", 0, 5, 220, 1.05, 2.2, 1.1, 1, 0, { body = c("9B6A3F"), trim = c("5E3B1E"), glow = c("FFE0A3"), mat = "Wood", barrel = 3.4, shape = "plain" }),
 	s("basic", "Basic Sniper", "🔫", 400, 12, 260, 1, 2.6, 0.95, 1.1, 0, { body = c("4C6A8A"), trim = c("20303F"), glow = c("8FD3FF"), mat = "SmoothPlastic", barrel = 3.8, shape = "plain" }),
 	s("military", "Military Sniper", "🎖️", 12000, 32, 310, 0.95, 3, 0.8, 1.25, 0.01, { body = c("5B6B3A"), trim = c("2C331F"), glow = c("C7FF6B"), mat = "Metal", barrel = 4.4, shape = "tactical" }),
 	s("golden", "Golden Sniper", "👑", 180000, 90, 350, 0.9, 3.2, 0.72, 1.5, 0.02, { body = c("FFC83D"), trim = c("A86A00"), glow = c("FFF0A8"), mat = "SmoothPlastic", barrel = 4.4, shape = "royal" }),

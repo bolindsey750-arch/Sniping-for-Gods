@@ -99,7 +99,11 @@ function Bosses.wake(lair)
 	local list = present(lair, inLair)
 	local hits = Cfg.HitsBase + Cfg.HitsPerExtra * math.max(0, #list - 1)
 	local joined = {}
-	for _, p in ipairs(list) do joined[p.userId] = true end
+	for _, p in ipairs(list) do
+		joined[p.userId] = true
+		-- ordinary gods get out of the way
+		for _, s in pairs(p.sights) do S.Sightings.remove(s, "fled", p) end
+	end
 	local anchor = lair.center + Vector3.new(0, (info.feet or 3.15) * info.scale + 1, 0)
 	lair.seen, lair.nextStrike = now(), now() + 4
 	local boss

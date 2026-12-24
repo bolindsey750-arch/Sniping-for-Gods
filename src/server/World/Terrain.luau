@@ -2,6 +2,7 @@
 -- Turns Heightmap into Roblox terrain. Runs once when a server starts (about two seconds).
 local Shared = game:GetService("ReplicatedStorage"):WaitForChild("Shared")
 local Heightmap = require(Shared.Heightmap)
+local Places = require(Shared.Config.Places)
 local M = Enum.Material
 local AIR, WATER = M.Air, M.Water
 local RES, CHUNK = 4, 32
@@ -38,7 +39,10 @@ function Terrain.build()
 			for ix = 1, CHUNK do
 				local hRow, mRow = table.create(CHUNK), table.create(CHUNK)
 				for iz = 1, CHUNK do
-					local h, m = Heightmap.sample(x0 + (ix - 0.5) * RES, z0 + (iz - 0.5) * RES)
+					local x, z = x0 + (ix - 0.5) * RES, z0 + (iz - 0.5) * RES
+					local h, m = Heightmap.sample(x, z)
+					local dig = Places.digAt(x, z)
+					if dig > 0 then h = math.max(1, h - dig) end
 					hRow[iz], mRow[iz] = h, M[m]
 					if h > top then top = h end
 					if h < low then low = h end

@@ -17,10 +17,19 @@ g("pan", "Pan", "beach", "Common", "Greek", "Plays the flute badly, but with gre
 Order: id, name, zone id, rarity, mythology, one-line description, recipe. All recipe words are listed at the top of the file. `GodForge` builds the model, `Kit.godIcon` makes the icon, and the index, odds and income update by themselves.
 
 - Seasonal gods use `sg("winter", ...)` near the end of the file.
-- Give rare gods more: `scale`, `halo`, `wings`, `seat` and `x` extras. Stay under about 180 parts.
+- Give rare gods more: `scale`, `halo`, `wings`, `seat` and `x` extras. Stay under about 220 parts.
 - Each zone has one SECRET god, named in `Zones.luau` as `secret`. Boss and invasion events use it.
-- If the number of gods changes, review the top tier (72) in `Quests.Milestones` and in the "index" achievement.
+- If the number of gods changes, review the top tiers (72 and 90) in `Quests.Milestones` and in the "index" achievement.
+- Give every zone at least two gods of each common rarity, or players will see repeats.
 - Preview it with `npm run gods` in `tools/preview`.
+
+## A boss: `Bosses.luau`
+
+One per zone. `strikes` lists its attacks in the order it uses them; the kinds are explained at the top of the file. `recipe` works like a god's, with the boss bodies `beast4`, `kraken`, `typhon` and `wyrm`. Its lair is a building in `Places.luau` with an `arena` and a `door`.
+
+## A building: `Places.luau` and `Structures.luau`
+
+Add its position to `Places.luau`, write a builder in `Structures.luau`, and call it for its zone. Then run the walk check in [TESTING.md](TESTING.md).
 
 ## A new rifle: `Snipers.luau`
 
@@ -38,7 +47,7 @@ This needs code as well as data:
 
 ## Quests, achievements and rewards: `Quests.luau`
 
-A quest's `event` must be one that a service reports with `S.Quests.report(p, event, amount)`. Events in use: `capture`, `rarePlus`, `epicPlus`, `legendaryPlus`, `halo`, `longshot`, `discover`, `seasonal`, `target`, `upgrade`, `treasure`, `sell`, `like`, `token`, `dailyDone`.
+A quest's `event` must be one that a service reports with `S.Quests.report(p, event, amount)`. Events in use: `capture`, `rarePlus`, `epicPlus`, `legendaryPlus`, `halo`, `longshot`, `discover`, `seasonal`, `target`, `upgrade`, `treasure`, `sell`, `like`, `token`, `dailyDone`, `boss`.
 
 Rewards everywhere use the same fields: `minutes` (of the player's own income), `glory`, `stars`, `luckPotions`, `gloryPotions`, `tokens`.
 

@@ -127,7 +127,7 @@ function GodView.info(s) return if s.kind == "target" then TARGET_INFO else Rari
 local function chanceText(s)
 	if s.boss then return "Everyone shoot!" end
 	if s.kind == "target" then return "Pop it for bonus tokens!" end
-	return string.format("🫧 %d%% capture", math.floor((s.chance or 1) * 100 + 0.5))
+	return string.format("🎯 %d%% capture", math.floor((s.chance or 1) * 100 + 0.5))
 end
 
 local function add(s)
@@ -167,7 +167,7 @@ local function add(s)
 	model:PivotTo(CFrame.new(view.pos))
 	model.Parent = folder
 	GodView.views[s.id] = view
-	if info.tier >= 5 then
+	if info.tier >= 5 and not s.lair then
 		Sounds.play("spawn", 1.3 - info.tier * 0.08)
 		Effects.pillar(s.anchor, info.color, 1.6, 4 + info.tier)
 	end

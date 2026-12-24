@@ -48,11 +48,26 @@ Six zones, each with its own look, gods, price and one hidden relic:
 Also: a central plaza, 12 player bases along an avenue, shop stands, guide characters, three global leaderboards, lifts to the summit and the sky, and treasures to pick up.
 
 ### Gods
-- 87 gods: 74 permanent and 13 seasonal, each with its own code-built 3D model.
+- 111 gods: 98 permanent and 13 seasonal, each with its own code-built 3D model.
+- The same god isn't shown twice while another of its rarity is free. Later zones add extra luck for Uncommon to Legendary gods.
 - 9 rarities: Common, Uncommon, Rare, Epic, Legendary, Mythical, Divine, Celestial, SECRET.
 - Divine and better gods appear to the **whole server**, and everyone who helps gets their own capture roll.
 - The Destiny Meter gives one x10-luck sighting after every 60 captures.
 - Collection index with luck milestones, and +25% income for completing a zone's set.
+
+### Buildings and bosses
+Every zone has buildings to walk into, each with a treasure inside, and one boss in its own lair:
+
+| Zone | Lair | Boss | Other buildings |
+|---|---|---|---|
+| Spawn Beach | Temple of the Tides | The Kraken | Wrecked Galleon, Lighthouse |
+| Ancient Desert | Pyramid of the Sun | Ammit the Devourer | Forgotten Tomb |
+| Frozen Kingdom | Castle of the Frost King | Fenrir | three igloos |
+| Underworld | Skull of Erebus | Cerberus | Hall of Judgement, two crypts, Tower of Nyx |
+| Olympus Mountain | Titan Colosseum | Typhon | the summit temple |
+| Celestial Island | Moonlight Observatory | Bakunawa | Library of Stars |
+
+A boss wakes when somebody steps into its arena. It takes a number of hits, not damage, so new players can help. Red marks on the floor show where it will strike. Being knocked out costs nothing. The first win of the day against each boss pays 2 stars, a luck potion and Glory; later wins pay a little Glory.
 
 ### Rifles and upgrades
 - 12 regular rifles from Wooden to Infinity, plus 4 seasonal rifles that always match your best regular rifle x1.1 power.
@@ -66,7 +81,7 @@ Also: a central plaza, 12 player bases along an avenue, shop stands, guide chara
 Two-sided trade window, up to 8 gods each, both players must be ready, then a 5 second countdown that any change cancels. Locked gods can't be sold or traded. Placed and locked gods can't be sold.
 
 ### Retention
-Five-step tutorial, daily and weekly quests, 13 achievement lines, 7-day streak (a missed day costs one step, not everything), playtime gifts, offline income, relics.
+Five-step tutorial, daily and weekly quests, 14 achievement lines, 7-day streak (a missed day costs one step, not everything), playtime gifts, offline income, relics.
 
 ### Live events
 - **Seasons, by date (UTC):** Winter Dec 1 to Feb 28, Christmas Dec 14 to Jan 4 (on top of Winter), Easter Mar 20 to Apr 28, Summer Jun 1 to Aug 31, Halloween Oct 10 to Nov 3. Each brings gods, tokens, quests, targets, a shop and decorations.

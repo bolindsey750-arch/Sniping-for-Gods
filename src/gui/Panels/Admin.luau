@@ -39,7 +39,16 @@ return { title = "🛠️ Admin Events", color = P.hex("4B3A86"), w = 900, h = 5
 			Kit.button({ parent = gifts, text = "💎 +" .. P.short(amount), size = UDim2.fromOffset(150, 42), order = i, color = C.green, textSize = 18, onClick = function() P.buy("adminGlory", i) end })
 		end
 		label({ Text = "Studio only", TextSize = 15, TextColor3 = C.soft, Size = UDim2.fromOffset(110, 42), LayoutOrder = 9, Parent = gifts })
-		logTop = 386
+		label({ Text = "Go to boss", TextSize = 18, Size = UDim2.fromOffset(120, 40), Position = UDim2.fromOffset(6, 390), Parent = body })
+		local lairs = make("Frame", { BackgroundTransparency = 1, Size = UDim2.new(1, -130, 0, 44), Position = UDim2.fromOffset(124, 388), Parent = body })
+		Kit.list(lairs, 6, Enum.FillDirection.Horizontal)
+		for i, id in ipairs(P.Bosses.Order) do
+			Kit.button({ parent = lairs, text = P.Bosses.Info[id].icon .. " " .. P.Bosses.Info[id].tag, size = UDim2.fromOffset(116, 42), order = i, color = C.red, textSize = 15, onClick = function()
+				ctx.close()
+				P.buy("adminLair", i)
+			end })
+		end
+		logTop = 438
 	end
 	label({ Text = "Log (also saved)", TextSize = 16, TextColor3 = C.soft, Size = UDim2.fromOffset(300, 22), Position = UDim2.fromOffset(6, logTop), Parent = body })
 	local logArea = Kit.scroller({ parent = body, size = UDim2.new(1, 0, 1, -logTop - 26), pos = UDim2.fromOffset(0, logTop + 24) })

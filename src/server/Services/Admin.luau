@@ -7,6 +7,7 @@ local Shared = game:GetService("ReplicatedStorage"):WaitForChild("Shared")
 local Net = require(Shared.Net)
 local Admins = require(Shared.Config.Admins)
 local EventsCfg = require(Shared.Config.Events)
+local Bosses = require(Shared.Config.Bosses)
 local Seasons = require(Shared.Config.Seasons)
 local NumberFormat = require(Shared.NumberFormat)
 local Admin = {}
@@ -112,6 +113,18 @@ function Admin.start()
 		p.data.glory = math.min(p.data.glory + amount, 1e36)
 		S.Data.touch(p, "glory")
 		return true, "+" .. NumberFormat.short(amount) .. " Glory for testing!"
+	end)
+	-- For testing: go straight to a boss lair, unlocking its zone for this session if needed.
+	guard("adminLair", { "int" }, function(p, choice)
+		if not RunService:IsStudio() then return false, "Only works in Studio" end
+		local lair = S.Bosses.lairs[Bosses.Order[choice]]
+		if not lair then return false, "Unknown lair" end
+		if not p.data.zones[lair.info.zone] then
+			p.data.zones[lair.info.zone] = true
+			S.Data.touch(p, "zones")
+		end
+		S.Progress.teleport(p, lair.door)
+		return true, lair.info.icon .. " " .. lair.info.short .. " is right ahead!"
 	end)
 	guard("adminLog", {}, function() return true, log end)
 	task.spawn(function()

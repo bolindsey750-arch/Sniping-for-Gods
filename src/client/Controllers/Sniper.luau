@@ -180,6 +180,16 @@ function Sniper.start()
 		return Enum.ContextActionResult.Sink
 	end, false, Enum.KeyCode.ButtonL2)
 
+	-- after travelling, look where the character looks, so W walks toward the place you came to see
+	State.message("arrived", function()
+		RunService.Heartbeat:Wait()
+		local root = player.Character and player.Character:FindFirstChild("HumanoidRootPart")
+		if not root or Sniper.scoped then return end
+		local look = root.CFrame.LookVector
+		offset = CFrame.new()
+		workspace.CurrentCamera.CFrame = CFrame.lookAt(root.Position - look * 13 + Vector3.new(0, 6, 0), root.Position + look * 12 + Vector3.new(0, 2, 0))
+	end)
+
 	-- Sway and recoil nudge the camera. The nudge is removed before the camera script runs so it never drifts.
 	RunService:BindToRenderStep("SFG_Before", Enum.RenderPriority.Camera.Value - 1, function()
 		local cam = workspace.CurrentCamera

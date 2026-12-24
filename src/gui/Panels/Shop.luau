@@ -29,7 +29,7 @@ return { title = "🛒 Shop", color = C.red, w = 900, h = 560, build = function(
 			local icon = Kit.sniperIcon(pic, id, if d.sniper == id then d.skin else nil, UDim2.fromScale(1, 1))
 			if locked then icon.Ambient, icon.LightColor, icon.ImageColor3 = Color3.fromRGB(70, 60, 100), Color3.fromRGB(70, 60, 100), Color3.fromRGB(120, 110, 150) end
 			label({ Text = info.icon .. " " .. info.name, TextSize = 24, Size = UDim2.fromOffset(380, 28), Position = UDim2.fromOffset(242, 8), Parent = f })
-			label({ Text = if info.attuned then "Always matches your best rifle, plus 10% power" else string.format("🍀 x%.2f luck   ⏱️ %.2fs reload   🫧 +%d%% capture", s.luck, s.delay, s.bind * 100), TextSize = 15, TextColor3 = C.soft, Size = UDim2.fromOffset(420, 18), Position = UDim2.fromOffset(242, 36), Parent = f })
+			label({ Text = if info.attuned then "Always matches your best rifle, plus 10% power" else string.format("🍀 x%.2f luck   ⏱️ %.2fs reload   🎯 +%d%% capture", s.luck, s.delay, s.bind * 100), TextSize = 15, TextColor3 = C.soft, Size = UDim2.fromOffset(420, 18), Position = UDim2.fromOffset(242, 36), Parent = f })
 			stat(f, 242, 62, "💥", "Power", short(s.power), math.log10(s.power) / maxPower, C.red)
 			stat(f, 242, 84, "🔭", "Range", s.range .. " studs", s.range / 740, C.blue)
 			label({ Text = "🎯 Aim", TextSize = 14, TextColor3 = C.soft, Size = UDim2.fromOffset(60, 16), Position = UDim2.fromOffset(494, 62), Parent = f })

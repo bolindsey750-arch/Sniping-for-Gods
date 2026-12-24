@@ -49,9 +49,11 @@ function Tutorial.start(gui, hud)
 		local v = workspace.CurrentCamera.ViewportSize
 		scale.Scale = math.clamp(math.min(v.X / 1280, v.Y / 720), 0.6, 1.4)
 		if goal then goal.Visible = false end
-		f.Visible = Panels.current == nil and not Sniper.scoped
+		local fight = gui:FindFirstChild("BossBar")
+		f.Visible = Panels.current == nil and not Sniper.scoped and not (fight and fight.Visible)
 		local s = STEPS[State.data.tut]
 		if not s then return end
+		if fight and fight.Visible then arrow.Visible = false return end
 		local bob = math.sin(os.clock() * 6) * 8
 		if s[3] == "god" then
 			-- hover the pointer over the nearest god

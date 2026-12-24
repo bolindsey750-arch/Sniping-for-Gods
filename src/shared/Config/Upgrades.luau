@@ -16,7 +16,7 @@ Upgrades.Info = {
 	power = { name = "Sniper Power", icon = "💥", desc = "Break a god's shield faster", max = 100, base = 45, growth = 1.36, value = function(l) return 1 + 0.12 * l end, show = mult },
 	glory = { name = "Glory Bonus", icon = "💎", desc = "More Glory from captures", max = 80, base = 90, growth = 1.42, value = function(l) return 1 + 0.1 * l end, show = mult },
 	passive = { name = "Shrine Income", icon = "🏛️", desc = "More Glory from gods in your base", max = 80, base = 120, growth = 1.45, value = function(l) return 1 + 0.1 * l end, show = mult },
-	bind = { name = "Capture Chance", icon = "🫧", desc = "Added to every capture chance", max = 25, base = 400, growth = 2.4, value = function(l) return 0.008 * l end, show = pct },
+	bind = { name = "Capture Chance", icon = "🎯", desc = "Added to every capture chance", max = 25, base = 400, growth = 2.4, value = function(l) return 0.008 * l end, show = pct },
 	speed = { name = "Shooting Speed", icon = "⏱️", desc = "Reload faster between shots", max = 30, base = 300, growth = 2.1, value = function(l) return 1 + 0.03 * l end, show = mult },
 	crit = { name = "Critical Capture", icon = "✨", desc = "Chance for a x5 hit that always captures on a break", max = 40, base = 500, growth = 1.85, value = function(l) return 0.03 + 0.005 * l end, show = pct },
 	range = { name = "Range", icon = "🔭", desc = "Shoot gods from further away", max = 25, base = 200, growth = 1.8, value = function(l) return 1 + 0.03 * l end, show = mult },

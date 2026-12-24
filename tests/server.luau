@@ -23,7 +23,12 @@ M.advance(3)
 local function first(q) for _, s in pairs(q.sights) do return s end end
 local s = first(p)
 ok(s ~= nil, "a god appears")
-ok(s and s.god == "pan", "first sighting is scripted")
+ok(s and (s.god == "pan" or s.god == "flora"), "first sighting is scripted")
+do
+	local seen, twice = {}, false
+	for _, x in pairs(p.sights) do if seen[x.god] then twice = true end seen[x.god] = true end
+	ok(seen.pan and not twice, "a new player's first two gods are different")
+end
 local guard = 0
 while p.data.stat.captures < 5 and guard < 600 do
 	guard += 1
@@ -242,6 +247,11 @@ do
 	ok(H.act(kai, "adminGlory", 2) and p.data.glory >= glory + 1e9, "Studio admin can add test Glory")
 	ok(p.data.totalGlory < total + 1e9, "test Glory doesn't count toward lifetime Glory")
 	glory = p.data.glory
+	for i, id in ipairs(S.BossCfg.Order) do
+		ok(H.act(kai, "adminLair", i) and (kai.Character.HumanoidRootPart.Position - S.Bosses.lairs[id].door.Position).Magnitude < 3 and p.data.zones[S.BossCfg.Info[id].zone], "Studio admin can go to " .. id)
+	end
+	ok(H.act(kai, "adminLair", 7) == false, "unknown lair refused")
+	kai.Character:PivotTo(CF.new(0, 30, 700))
 	for _, bad in ipairs({ 0, 99, -1 }) do ok(H.act(kai, "adminGlory", bad) == false, "unknown test amount refused: " .. bad) end
 	ok(p.data.glory < glory + 1e5, "refused amounts give nothing")
 end
@@ -364,6 +374,7 @@ local bob = H.join("Bob", 404)
 do
 	local b = S.Data.get(bob)
 	local glory = b.data.glory
+	ok(H.act(bob, "adminLair", 1) == false and H.act(kai, "adminLair", 6) == false, "outside Studio, nobody can jump to a lair")
 	ok(H.act(bob, "adminGlory", 3) == false and b.data.glory < glory + 1e5, "outside Studio, players get no test Glory")
 	glory = p.data.glory
 	ok(H.act(kai, "adminGlory", 3) == false and p.data.glory < glory + 1e16, "outside Studio, even an admin gets no test Glory")

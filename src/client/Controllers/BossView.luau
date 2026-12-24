@@ -56,7 +56,7 @@ local function strike(m)
 		table.insert(all, f)
 		table.insert(fills, { f, Vector3.new(0.3, shape.radius * 2, shape.radius * 2) })
 		for _, s in ipairs(shape.safe) do
-			table.insert(all, disc(s[1], s[2], s[3], s[4], GREEN, 0.15, 0.6))
+			table.insert(all, disc(s[1], s[2], s[3], s[4], GREEN, 0, 1))
 			table.insert(all, PartKit.disc(folder, CFrame.new(s[1], s[2] + 9, s[3]), s[4], 18, { color = GREEN, mat = "ForceField", alpha = 0.4, name = "Warning" }))
 		end
 	end

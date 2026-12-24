@@ -35,11 +35,12 @@ for name in ([a for a in sys.argv[1:] if a != '-v'] or GOALS):
     n = int(2 * R / S) + 1; g = np.linspace(-R, R, n); gx, gz = np.meshgrid(g, g, indexing='ij')
     wx, wz = X + gx * c + gz * s, Z - gx * s + gz * c
     # ground: the height map (building sites are level; the sky islands are flat discs)
-    if Y > 300: ground = np.full((n, n), float(Y))
+    if Y > 300: ground = np.full((n, n), float(Y) - 1.5)
     else:
         hs = np.array(W['h']).reshape(W['n'], W['n']); fx, fz = (wx + 1000) / 8, (wz + 1000) / 8
         i, j = np.floor(fx).astype(int), np.floor(fz).astype(int); a, b = fx - i, fz - j
         ground = hs[i, j] * (1 - a) * (1 - b) + hs[i + 1, j] * a * (1 - b) + hs[i, j + 1] * (1 - a) * b + hs[i + 1, j + 1] * a * b
+    ground += 0.6  # Roblox draws terrain a little above its height map
     spans = [[[] for _ in range(n)] for _ in range(n)]
     near = np.where((np.hypot(pos[:, 0] - X, pos[:, 2] - Z) < R * 1.5 + np.linalg.norm(size, axis=1)))[0]
     for k in near:

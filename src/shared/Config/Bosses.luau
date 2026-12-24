@@ -73,6 +73,7 @@ Bosses.ByZone = {}
 for _, id in ipairs(Bosses.Order) do
 	local b = Bosses.Info[id]
 	b.id, b.boss = id, true
+	b.tag = string.match(string.gsub(b.name, "^The ", ""), "^%a+") -- one word, for small buttons
 	b.short = string.match(b.name, "^[^,]+")
 	Bosses.ByZone[b.zone] = id
 end

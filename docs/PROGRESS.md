@@ -31,7 +31,11 @@ Last updated: 2026-12-23
 | Trading | yes | works between two players (Finn, 2026-12-23, Server & Clients). Cancel, changed offer and leaving halfway not confirmed yet |
 | Trade crash recovery | yes, simulated DataStore | no, saving was off |
 | Automatic and admin events | yes | no |
-| Studio-only "Give Glory" buttons (`finn` branch) | yes | no |
+| Studio-only "Give Glory" and "Go to boss" buttons (`finn` branch) | yes | yes |
+| Zone bosses and lairs (`finn` branch) | yes, all six beaten | all six wake, move and strike; one hit landed; a full win not seen yet |
+| Enterable buildings (`finn` branch) | walk check reaches every floor | the six lairs entered; stairs, towers and the smaller buildings not walked |
+| New god models, 24 new gods (`finn` branch) | yes | seen in game |
+| No repeats, luck refresh, zone favor (`finn` branch) | yes | seen on Spawn Beach |
 | Seasons | yes | Christmas and Winter were active; not checked in detail |
 | Global leaderboards | runs in tests | board shows current players; saved scores not tested |
 | Robux shop | yes | no, and items have no ids yet |
@@ -71,7 +75,7 @@ These fixes are in the code, but weren't confirmed in Studio:
 | Sounds are basic | `Config/Sounds.luau` | Only 6 built-in files are used, at varied pitch |
 | Server size | Roblox website | Must be set to 12, because there are 12 bases |
 | `tests/check.sh` prints about 25 messages | test tool | Known noise; see [TESTING.md](TESTING.md) |
-| Economy simulator prints "index n/72" | `tests/simulate.luau` | Fixed text; there are 74 permanent gods |
+| Part count nearly doubled | `Structures.luau` | About 8,700 parts, streamed. Not profiled on a phone |
 | Performance is unmeasured | whole game | Never profiled on a phone or with 12 players |
 | Name plates may overlap | `GodView.luau` | Made smaller, but close gods can still overlap |
 

@@ -49,14 +49,14 @@ src/shared/            -> ReplicatedStorage.Shared (used by server and client)
   PartKit.luau, NumberFormat.luau, Net.luau
 src/server/            -> ServerScriptService.Server
   Main.server.luau     entry point: builds the world, starts services
-  World/               Terrain, Scenery (landmarks, characters, boards), Plots (bases)
+  World/               Terrain, Scenery (landmarks, characters, boards), Structures (buildings you can enter), Plots (bases)
   Services/            one module per system
 src/client/            -> StarterPlayerScripts.Client
   Main.client.luau     entry point: loading screen, controllers, interface
-  Controllers/         State, Sniper, GodView, BaseView, Effects, Sounds, Ambience
+  Controllers/         State, Sniper, GodView, BossView, BaseView, Effects, Sounds, Ambience
 src/gui/               -> StarterGui.Interface.UI
   Kit.luau             shared look: buttons, cards, bars, windows, 3D icons
-  Hud, Notices, Tutorial
+  Hud, BossBar, Notices, Tutorial
   Panels/              one module per window
 tests/                 simulated Roblox engine and test suites
 tools/preview/         draws gods, island and screens without Studio
@@ -85,6 +85,7 @@ In Studio, `_G.SFG` holds the services for the command bar.
 | `Actions` | Single gateway for client requests: type checks, cooldowns, error catching |
 | `Data` | Saves, session lock, autosave, passive income, sending changes to clients |
 | `Sightings` | Which gods appear, where and for whom |
+| `Bosses` | Zone bosses: waking, strikes, knock-outs, rewards, rest times |
 | `Capture` | Checks shots, applies damage, rolls captures |
 | `Base` | Plots, pedestals, themes, decorations, likes, inspecting |
 | `Progress` | Upgrades, rifles, zones, travel, selling, Ascending, charms, potions, settings, relics, tutorial |
@@ -104,6 +105,7 @@ In Studio, `_G.SFG` holds the services for the command bar.
 | `State` | Read-only copy of the save; `State.on(key, fn)`, `State.act(name, ...)`, `State.message(name, fn)` |
 | `Sniper` | Aiming, firing, scope, sway and recoil for mouse, touch and gamepad |
 | `GodView` | Draws sightings and answers "what am I aiming at?" |
+| `BossView` | Red strike warnings, impacts, signs over the lairs |
 | `BaseView` | Draws gods in nearby bases only |
 | `Effects` | Tracers, bursts, capture bubble, damage numbers, camera shake |
 | `Ambience` | Zone lighting, weather, treasures, world prompts |
@@ -120,9 +122,9 @@ In Studio, `_G.SFG` holds the services for the command bar.
 | `Event` (RemoteEvent) | server to client | named messages |
 | `Fx` (UnreliableRemoteEvent) | server to client | other players' tracers |
 
-**Actions:** `hello`, `place`, `unplace`, `placeBest`, `upgradeBase`, `theme`, `buyDecor`, `setDecor`, `like`, `inspect`, `upgrade`, `starUpgrade`, `buySniper`, `equipSniper`, `equipSkin`, `buyZone`, `travel`, `visit`, `lift`, `sell`, `lock`, `rebirth`, `charm`, `potion`, `setting`, `relic`, `claimQuest`, `claimAch`, `claimDaily`, `claimPlay`, `claimOffline`, `treasure`, `meteor`, `seasonBuy`, `buyRobux`, `tradeRequest`, `tradeAnswer`, `tradeOffer`, `tradeReady`, `tradeCancel`. Admin only: `adminEvent`, `adminSeason`, `adminStop`, `adminSay`, `adminLog`, `adminGlory` (test Glory, refused outside Studio).
+**Actions:** `hello`, `place`, `unplace`, `placeBest`, `upgradeBase`, `theme`, `buyDecor`, `setDecor`, `like`, `inspect`, `upgrade`, `starUpgrade`, `buySniper`, `equipSniper`, `equipSkin`, `buyZone`, `travel`, `visit`, `lift`, `sell`, `lock`, `rebirth`, `charm`, `potion`, `setting`, `relic`, `claimQuest`, `claimAch`, `claimDaily`, `claimPlay`, `claimOffline`, `treasure`, `meteor`, `seasonBuy`, `buyRobux`, `tradeRequest`, `tradeAnswer`, `tradeOffer`, `tradeReady`, `tradeCancel`. Admin only: `adminEvent`, `adminSeason`, `adminStop`, `adminSay`, `adminLog`, `adminGlory` (test Glory) and `adminLair` (jump to a boss), both refused outside Studio.
 
-**Event names:** `state`, `gods`, `sight`, `gone`, `hit`, `shield`, `captured`, `slipped`, `base`, `events`, `season`, `zone`, `meteor`, `announce`, `toast`, `reward`, `arrived`, `trade`, `tradeAsk`, `tradeDone`, `tradeEnd`.
+**Event names:** `state`, `gods`, `sight`, `gone`, `hit`, `shield`, `captured`, `slipped`, `base`, `events`, `season`, `zone`, `meteor`, `announce`, `toast`, `reward`, `arrived`, `trade`, `tradeAsk`, `tradeDone`, `tradeEnd`, `bosses` (state of every lair), `strike` (a warning shape and when it lands), `struck` (you were hit).
 
 ### Adding a request
 
@@ -148,6 +150,23 @@ Change `p.data`, then call `S.Data.touch(p, "keyName")`. Changed keys are sent t
 God positions are never sent over the network. `GodPath.position(s, time)` gives the same answer on server and client from a seed, so **both must use `workspace:GetServerTimeNow()`** and any change to `GodPath` must stay a pure function of its inputs.
 
 Rejected shots are counted by reason in `Capture.Rejects`, which is useful when shots feel wrong.
+
+## Which god appears
+
+`Formulas.sightingOdds(zone, luck, seasons, near)` is the only source of odds. The server rolls with it and the Luck & Odds window shows it.
+
+- Each zone has a `favor` that multiplies luck for Uncommon to Legendary gods. Mythical and rarer gods use only the player's own luck.
+- `near` lists the gods already in view. They are skipped while another god of the same rarity is free, so **the chance of each rarity never changes**. The window passes the same list, so its numbers stay exact.
+- If most rolls would repeat a god (`Economy.MaxRepeatChance`), the spawner waits. It decides this before rolling, so it doesn't bend the odds either.
+- When a player's luck jumps, gods nobody has hit yet are replaced, so an upgrade shows at once.
+
+## Buildings and bosses
+
+`Config/Places.luau` lists every building: position, direction, levelled ground, treasure, boss arena and door. The terrain, scenery, spawner and bosses all read it, so **move a building only there**. `Structures.luau` builds them in local space with the front door at -Z.
+
+Smooth terrain is drawn up to two studs above the height it is given. Buildings therefore stand on `Places.Lift`, and `Places.digAt` scoops out the ground under their floors. Without both, terrain covers the floors in Roblox even though previews look right.
+
+`Bosses.luau` runs each lair: asleep, awake, resting. A boss is a shared sighting with `lair` set, counted in hits. Strikes are plain numbers (circles, strips, safe circles). The server plans them, sends them with a landing time, then checks `Bosses.isHit` against player positions itself. The client only draws them. A knock-out refills health and moves the player to the door, so nobody dies or loses anything. Bosses can be looked up in `Gods.Info` for their model, but are not in `Gods.Order`, so they never enter the collection, trades or normal odds.
 
 ## Saved data
 
@@ -189,7 +208,7 @@ Read `Trade.luau` and the "Trade crash safety" tests before changing any of this
 - Distant gods update every third frame.
 - Bases draw at most 70 nearby gods (24 on phones or low graphics).
 - Terrain is written in thin bands, about two seconds at server start.
-- Scenery is about 4,600 parts in total, spread over the island and streamed. (`npm run dump` prints part counts by zone.)
+- Scenery is about 8,700 parts in total, spread over the island and streamed. (`npm run dump` prints part counts by zone.)
 
 ## Shared memory architecture
 

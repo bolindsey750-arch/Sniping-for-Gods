@@ -21,5 +21,5 @@ print("parts", #parts, serde.encode("json", by))
 local hs, ms, n = {}, {}, 251
 for i = 0, n - 1 do for j = 0, n - 1 do local h, m = x.H.sample(-1000 + i * 8, -1000 + j * 8) table.insert(hs, math.floor(h * 10) / 10) table.insert(ms, m) end end
 local places = {}
-for _, id in ipairs(x.P.Order) do local p = x.P.Info[id] places[id] = { p.x, p.y, p.z, p.turn } end
+for _, id in ipairs(x.P.Order) do local p = x.P.Info[id] places[id] = { p.x, p.y + x.P.Lift, p.z, p.turn } end
 fs.writeFile("out/world.json", serde.encode("json", { parts = parts, h = hs, m = ms, n = n, sky = x.H.SkyIslands, places = places }))

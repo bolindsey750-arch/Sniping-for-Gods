@@ -122,7 +122,7 @@ end
 
 local function lamp(m, cf, color, range)
 	local p = deco(m, V(1, 1, 1), cf, color, nil, { alpha = 1 })
-	PartKit.light(p, color, range or 40, 1.3)
+	PartKit.light(p, color, range or 40, 0.8)
 end
 local function torch(m, cf, flame)
 	-- sticks out of a wall; -Z points into the room
@@ -529,7 +529,7 @@ local function castle()
 			deco(m, V(4.8, 0.5, 0.5), c, GOLD, "SmoothPlastic")
 			deco(m, V(0.9, 2.6, 0.9), c * CF(0, -1.4, 0), hex("BDF1FF"), "Neon", { shape = "Ellipsoid" })
 		end
-		lamp(m, f * CF(0, 24, z), hex("BDEBFF"), 56)
+		lamp(m, f * CF(0, 24, z), hex("8FC9F0"), 44)
 	end
 	-- roof: you can reach it from the balcony by the spiral stair in the corner
 	solid(m, V(68, 1.6, 63), f * CF(-7.5, KH + 0.8, 18), hex("A8DDF5"), "Ice")
@@ -723,6 +723,7 @@ local function colosseum()
 	end
 	for _, s in ipairs({ 0, pi }) do
 		local g = b * A(0, s, 0)
+		for i = 0, 2 do solid(m, V(14, 2, 2.4), g * CF(0, -0.6 - i * 1.2, -51.6 - i * 2), CREAM, "Marble") end
 		for _, x in ipairs({ -1, 1 }) do
 			solid(m, V(1.6, 13, 15), g * CF(x * 6.4, 7, -37.5), CREAM, "Marble")
 			K.brazier(m, g * CF(x * 9, 0.4, -53), hex("FFD45E"))

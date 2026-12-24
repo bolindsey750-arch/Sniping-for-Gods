@@ -192,7 +192,10 @@ function Sightings.spawnFor(p)
 	local godId, odds
 	local scripted = novice(p, #FIRST) and zoneId == "beach"
 	if scripted then
-		godId = FIRST[captures + 1]
+		-- the next one on the list that isn't already here
+		local near = Sightings.near(p, zoneId)
+		for i = captures + 1, #FIRST do if not near[FIRST[i]] then godId = FIRST[i] break end end
+		godId = godId or FIRST[captures + 1]
 	else
 		local near = Sightings.near(p, zoneId)
 		-- Wait for a free spot when most rolls would repeat a god that is already here.
@@ -290,7 +293,7 @@ function Sightings.start()
 						local luck = S.Data.stats(p).luck
 						if p.luckSeen and luck >= p.luckSeen * Economy.LuckRefresh then
 							for _, s in pairs(p.sights) do
-								if s.kind == "god" and s.odds and s.left >= s.max then
+								if s.kind == "god" and s.left >= s.max then
 									Sightings.remove(s, "fled", p)
 									count -= 1
 								end

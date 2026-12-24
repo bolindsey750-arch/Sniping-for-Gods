@@ -158,12 +158,22 @@ Minimum zoom is 5 and Shift Lock is off.
 ### Chat sits bottom left on PC and top left on touch screens
 **Why:** at the top it covered the Shop and Gods buttons on PC. On phones the bottom left belongs to the thumbstick.
 
+### Repeats are avoided without touching rarity odds
+**Why:** players saw the same god several times at once. Rerolling repeats would have quietly changed the odds, and paid luck must be honest. Skipping gods in view within the same rarity keeps every rarity's chance exact, and the odds window shows the same numbers.
+
+### Later zones have their own luck bonus
+**Why:** Ascending resets luck to about x1, so Olympus was 81% Uncommon on arrival. The bonus stops at Legendary, so SECRET gods stay as rare as before. Total pace is roughly 20% faster than before (see TESTING.md).
+
+### Zone bosses count hits and never kill
+**Why:** power differs by factors of billions between players. Hits keep a fight fair for everyone, and a knock-out that only moves you to the door suits young players.
+
 ## Tried and abandoned
 
 | Tried | What went wrong | Now |
 |---|---|---|
 | Classic Roblox sound files such as `Rubber band sling shot.wav` | Current Studio doesn't ship them, so they failed to load | Six of the 11 files that do ship, at different pitches and volumes, sometimes layered |
 | `WoodPlanks` and `Cobblestone` terrain for paths | Turned into a blocky trench where it met sand | Smooth `Ground` with a sandy colour |
+| Building floors 1 stud above the terrain height | Terrain covered them in Roblox, although previews looked fine | Buildings are lifted 1.5 studs and the ground under them is scooped out |
 | Terrain grass decoration | Looked like thick blue-grey fur in winter, and costs performance | Off |
 | `Metal` material for gold | Looked muddy olive | `SmoothPlastic` |
 | Large tutorial card in the upper middle | Hid gods and signs | Smaller card in the goal bar's place |

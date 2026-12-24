@@ -329,7 +329,7 @@ function Hud.build(gui, openPanel)
 		local size = cam.ViewportSize
 		local used = {}
 		for id, v in pairs(GodView.views) do
-			if v.info.tier >= 5 and v.pos then
+			if v.info.tier >= 5 and v.pos and not v.s.lair then
 				local p = cam:WorldToViewportPoint(v.pos)
 				local off = p.Z < 0 or p.X < 40 or p.X > size.X - 40 or p.Y < 40 or p.Y > size.Y - 40
 				if off then
