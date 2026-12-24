@@ -54,7 +54,7 @@ Follow `docs/workflows/start-session.md`.
 
 ## During a session
 
-- Work on the branch of the developer you are helping: `isaac`, `bo` or `ted`. If you do not know which developer that is, ask. Never commit or push to `main`.
+- Work on the branch of the developer you are helping: `finn`, `bo` or `ted`. If you do not know which developer that is, ask. Never commit or push to `main`.
 - After each meaningful set of changes: update the shared memory it affects, commit, fetch and synchronize with the latest remote branch, then push to that developer's branch right away. Do not wait for the end of a long session.
 - Fetch regularly. When others have changed the same area, merge their work and preserve it.
 - Run `tests/run_all.sh` before pushing. If something fails and you still need to push, say so in the commit message.
@@ -88,9 +88,9 @@ A session handoff must include: summary of changes, decisions, modified files, t
 | Branch | Who works on it |
 | --- | --- |
 | `main` | Nobody directly. The approved version of the game |
-| `isaac` | `isaaccoogan96-byte` and their agents |
-| `bo` | `bolindsey750-arch` and their agents |
-| `ted` | Ted and his agents |
+| `finn` | Finn and their agents |
+| `bo` | Bo and their agents |
+| `ted` | Ted and their agents |
 
 1. Before starting, merge the latest `origin/main` into your branch.
 2. Commit and push to your branch as often as you like. The approved game does not change.

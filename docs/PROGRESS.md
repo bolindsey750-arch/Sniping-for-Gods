@@ -43,13 +43,13 @@ Work is split into three sections. Each issue lists its tasks and main files. As
 
 | Section | Owner | Issue |
 |---|---|---|
-| Core game, trading and saving | `isaaccoogan96-byte` | [#4](https://github.com/bolindsey750-arch/Sniping-for-Gods/issues/4) |
+| Core game, trading and saving | Finn | [#4](https://github.com/bolindsey750-arch/Sniping-for-Gods/issues/4) |
 | World, gods and events | Bo | [#5](https://github.com/bolindsey750-arch/Sniping-for-Gods/issues/5) |
 | Menus, sound and phones | Ted | [#6](https://github.com/bolindsey750-arch/Sniping-for-Gods/issues/6) |
 
 The full playtest steps are in [#3](https://github.com/bolindsey750-arch/Sniping-for-Gods/issues/3).
 
-Each developer works on their own branch (`isaac`, `bo` or `ted`) and opens a pull request when something is ready. To claim anything else, add a line here in your pull request.
+Each developer works on their own branch (`finn`, `bo` or `ted`) and opens a pull request when something is ready. To claim anything else, add a line here in your pull request.
 
 ## Needs checking in Studio first
 

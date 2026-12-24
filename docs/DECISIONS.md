@@ -8,7 +8,7 @@ Add new entries at the top of the matching section. Don't delete old entries: ma
 
 ### 2026-12-23 — Personal branches and group approval
 
-**Decision:** Each developer works on their own branch: `isaac`, `bo` or `ted`. Changes reach `main` only through a pull request that both other developers approve. The steps are under "Branches and approval" in `AGENTS.md`.
+**Decision:** Each developer works on their own branch: `finn`, `bo` or `ted`. Changes reach `main` only through a pull request that both other developers approve. The steps are under "Branches and approval" in `AGENTS.md`.
 
 **Reason:** Everyone can change the game freely without changing the shared version until the group agrees.
 

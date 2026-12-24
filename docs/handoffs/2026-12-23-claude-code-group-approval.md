@@ -3,11 +3,11 @@
 - **Date:** 2026-12-23
 - **Agent:** Claude Code
 - **Branch:** `docs/group-approval`
-- **Author / developer:** `isaaccoogan96-byte`
+- **Author / developer:** Finn
 
 ## Summary of changes
 
-Created the personal branches `isaac`, `bo` and `ted` from `main`, and changed the shared rules so that nothing reaches `main` until the group approves it. No game code changed.
+Created the personal branches `finn`, `bo` and `ted` from `main`, and changed the shared rules so that nothing reaches `main` until the group approves it. No game code changed.
 
 ## Decisions
 

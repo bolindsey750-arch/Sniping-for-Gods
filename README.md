@@ -47,7 +47,7 @@ This repository is the only official copy of the project, with a Git-synchronize
 ## Collaboration
 
 - `main` is the approved version of the game. Nobody commits to it directly.
-- Each developer has a branch: `isaac`, `bo` and `ted`. Open a pull request to `main` when something is ready. Both other developers approve it before it is merged.
+- Each developer has a branch: `finn`, `bo` and `ted`. Open a pull request to `main` when something is ready. Both other developers approve it before it is merged.
 - The full steps are under "Branches and approval" in [`AGENTS.md`](AGENTS.md).
 - Fetch and synchronize with the latest `origin/main` before starting work and before pushing.
 - Commit and push each meaningful change right away. Preserve other developers' work and resolve merge conflicts carefully.

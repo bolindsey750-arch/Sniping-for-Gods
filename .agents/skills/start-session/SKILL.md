@@ -11,6 +11,6 @@ Follow the canonical procedure in `docs/workflows/start-session.md`.
 2. Read `AGENTS.md` and the project docs under `docs/`.
 3. Check recent Git commits, branches, and the newest files in `docs/handoffs/`.
 4. Identify work already done by other developers and do not duplicate it.
-5. Work on your developer's own branch (`isaac`, `bo` or `ted`), never directly on `main`.
+5. Work on your developer's own branch (`finn`, `bo` or `ted`), never directly on `main`.
 
 If `docs/workflows/start-session.md` and this skill ever differ, follow the workflow file and update this skill to match.

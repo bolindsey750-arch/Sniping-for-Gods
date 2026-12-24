@@ -9,7 +9,7 @@ Platform-independent procedure. Every supported agent must follow this before co
    - `git fetch origin`
    - `git log --oneline -20`
    - `git status -sb`
-   - Switch to the branch of the developer you are helping (`isaac`, `bo` or `ted`) and bring it up to date with `git pull`. If you do not know which developer that is, ask.
+   - Switch to the branch of the developer you are helping (`finn`, `bo` or `ted`) and bring it up to date with `git pull`. If you do not know which developer that is, ask.
    - Merge the latest `origin/main` into that branch.
    - If local uncommitted work would be overwritten, stop and preserve it before merging.
 3. Read shared instructions and project docs:
