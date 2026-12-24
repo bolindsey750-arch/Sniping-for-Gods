@@ -146,6 +146,7 @@ local function pump()
 end
 
 function Notices.start(screen)
+	Sniper.blockScopeWhile(function() return revealing end)
 	gui = screen
 	local toasts = make("Frame", { BackgroundTransparency = 1, AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -136), Size = UDim2.fromOffset(620, 200), Parent = gui, Name = "Toasts", ZIndex = 60 })
 	scaler(toasts)

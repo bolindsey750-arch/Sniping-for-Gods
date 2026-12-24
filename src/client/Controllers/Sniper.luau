@@ -44,8 +44,16 @@ local function assist(): number
 	return if Sniper.scoped then a * 0.45 else a
 end
 
+-- Anything that needs the pointer adds a check here. While one is true the scope can't open,
+-- because the scope locks the pointer to the middle and nothing could be clicked.
+local blockers = {}
+function Sniper.blockScopeWhile(check: () -> boolean) table.insert(blockers, check) end
+
 function Sniper.setScope(on: boolean)
 	if on == Sniper.scoped then return end
+	if on then
+		for _, check in ipairs(blockers) do if check() then return end end
+	end
 	if on and (not player.Character or not player.Character:FindFirstChildOfClass("Tool")) then return end
 	Sniper.scoped = on
 	Sounds.play("scope", if on then 1 else 0.8)

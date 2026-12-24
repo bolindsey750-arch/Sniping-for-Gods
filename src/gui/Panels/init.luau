@@ -65,6 +65,7 @@ function Panels.context(name: string) return built[name] and built[name].ctx end
 
 function Panels.start(screen)
 	gui = screen
+	Sniper.blockScopeWhile(function() return Panels.current ~= nil end)
 	workspace.CurrentCamera:GetPropertyChangedSignal("ViewportSize"):Connect(function()
 		if Panels.current then fit(built[Panels.current].win) end
 	end)

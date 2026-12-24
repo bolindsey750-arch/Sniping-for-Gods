@@ -118,6 +118,7 @@ if State.offline then
 	local win
 	win = Kit.window(gui, "🌙 Welcome back!", C.purple, 460, 300, function() win.frame:Destroy() State.act("claimOffline") end)
 	win.frame.Visible = true
+	Sniper.blockScopeWhile(function() return win.frame.Parent ~= nil end)
 	Kit.label({ Text = "Your gods worked for " .. NumberFormat.time(State.offline.seconds), TextSize = 21, Size = UDim2.new(1, 0, 0, 40), Position = UDim2.fromOffset(0, 10), TextXAlignment = Enum.TextXAlignment.Center, Parent = win.body })
 	Kit.label({ Text = "💎 " .. NumberFormat.short(State.offline.amount), TextSize = 52, Size = UDim2.new(1, 0, 0, 70), Position = UDim2.fromOffset(0, 54), TextXAlignment = Enum.TextXAlignment.Center, Parent = win.body })
 	Kit.button({ parent = win.body, text = "Collect!", size = UDim2.new(1, -80, 0, 62), pos = UDim2.fromOffset(40, 142), color = C.green, textSize = 28, onClick = function()

@@ -70,6 +70,19 @@ do
 	uis.MouseBehavior = rbx.Enum.MouseBehavior.LockCenter -- what Roblox's camera leaves behind after the scope
 	M.advance(0.2)
 	H.ok(uis.MouseBehavior ~= rbx.Enum.MouseBehavior.LockCenter, "pointer is free again after scoping")
+	-- a menu must never end up behind the scope, because the scope locks the pointer
+	local first = rbx.Enum.CameraMode.LockFirstPerson
+	G.Sniper.setScope(true) M.advance(0.3)
+	H.ok(G.Sniper.scoped and me.CameraMode == first, "the scope opens when no menu is open")
+	G.Panels.open("Shop") M.advance(0.5)
+	H.ok(not G.Sniper.scoped and me.CameraMode ~= first, "opening a menu closes the scope")
+	G.Sniper.toggleScope() M.advance(0.3)
+	H.ok(not G.Sniper.scoped and me.CameraMode ~= first, "the scope stays closed while a menu is open")
+	G.Panels.close() M.advance(0.5)
+	G.Sniper.toggleScope() M.advance(0.3)
+	H.ok(G.Sniper.scoped, "the scope works again after the menu closes")
+	G.Sniper.setScope(false) M.advance(0.5)
+	H.errors("scope and menus")
 end
 
 H.section("Panels")
