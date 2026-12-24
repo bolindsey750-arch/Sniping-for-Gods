@@ -85,14 +85,13 @@ function Walkers.alone(id: number)
 	if not view then return nil end
 	view.held = view.pos or Walk.position(view.w, State.now())
 	view.baseScale = view.model:GetScale()
-	view.grow = 1
+	view.grow, view.growTo = 1, 1
 	return view
 end
 function Walkers.grow(id: number, mult: number)
 	local view = Walkers.views[id]
 	if not view or not view.baseScale then return end
-	view.grow = mult
-	view.model:ScaleTo(view.baseScale * mult)
+	view.growTo = mult
 end
 function Walkers.release()
 	Walkers.spotlight = nil
@@ -148,7 +147,7 @@ function Walkers.start(list)
 	State.message("gone", Walkers.remove)
 	for _, w in ipairs(list) do add(w) end
 	local frame = 0
-	RunService.RenderStepped:Connect(function()
+	RunService.RenderStepped:Connect(function(dt)
 		frame += 1
 		local now, clock = State.now(), os.clock()
 		for id, view in pairs(Walkers.views) do
@@ -163,6 +162,10 @@ function Walkers.start(list)
 				Walkers.remove(id)
 			else
 				if folder and view.model.Parent ~= folder then view.model.Parent = folder end
+				if view.held and view.baseScale and view.growTo then
+					view.grow += (view.growTo - (view.grow or 1)) * math.min(1, dt * 5)
+					view.model:ScaleTo(view.baseScale * view.grow)
+				end
 				view.root.CFrame = CFrame.lookAt(pos, pos + Vector3.new(1, 0, 0.55))
 				if not view.held and (frame % 2 == id % 2 or w.zone == "beach") then GodModel.walk(view.model, clock + id, (now - w.t) * w.v) end
 				if view.beam then

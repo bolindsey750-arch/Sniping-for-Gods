@@ -3,6 +3,7 @@
 -- (Controllers/Stage): thread of fate, size, then the god itself with the true odds of exactly this result.
 local Players = game:GetService("Players")
 local UserInputService = game:GetService("UserInputService")
+local RunService = game:GetService("RunService")
 local Shared = game:GetService("ReplicatedStorage"):WaitForChild("Shared")
 local Kit = require(script.Parent.Kit)
 local Odds = require(Shared.Odds)
@@ -14,6 +15,7 @@ local State = require(Client.Controllers.State)
 local Sounds = require(Client.Controllers.Sounds)
 local Stage = require(Client.Controllers.Stage)
 local Walkers = require(Client.Controllers.Walkers)
+local Effects = require(Client.Controllers.Effects)
 local PartKit = require(Shared.PartKit)
 local Reveal = { queue = {} }
 local C, make, label = Kit.C, Kit.make, Kit.label
@@ -213,15 +215,20 @@ local function spotlight(r, e): boolean
 	cam.CameraType = Enum.CameraType.Scriptable
 	local pos = view.held or view.pos
 	local scale = view.scale
-	local goal = CFrame.lookAt(pos + Vector3.new(-7 * scale, 3.2 * scale, 14 * scale), pos + Vector3.new(0, 1.4 * scale, 0))
-	local t0 = os.clock()
-	while os.clock() - t0 < 0.55 do
-		local f = math.min(1, (os.clock() - t0) / 0.55)
-		cam.CFrame = saved.cf:Lerp(goal, f * f * (3 - 2 * f))
-		cam.FieldOfView = saved.fov + (38 - saved.fov) * f
-		task.wait()
-	end
-	cam.CFrame, cam.FieldOfView = goal, 38
+	local zoomAt, orbit, punch = os.clock(), 0, 0
+	local camConn = RunService.RenderStepped:Connect(function(dt)
+		orbit += dt * 0.35
+		punch *= math.exp(-dt * 7)
+		local f = math.clamp((os.clock() - zoomAt) / 1.15, 0, 1)
+		f = f * f * (3 - 2 * f)
+		local grow = view.grow or 1
+		local dist = (12 + 5 * grow) * scale
+		local goal = CFrame.lookAt(pos + Vector3.new(-0.45 * dist + math.sin(orbit) * 1.4 * scale, (2.4 + grow) * scale, dist), pos + Vector3.new(0, 1.5 * scale * grow, 0))
+		local shake = CFrame.Angles(punch * 0.01, punch * 0.012, 0)
+		cam.CFrame = saved.cf:Lerp(goal, f) * shake
+		cam.FieldOfView += ((36 - 2 * grow) - cam.FieldOfView) * math.min(1, dt * 4)
+	end)
+	Reveal.camConn = camConn
 
 	layer = make("Frame", { Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, Parent = root, ZIndex = 2 })
 	local k = if small then 0.62 else 1
@@ -249,16 +256,20 @@ local function spotlight(r, e): boolean
 		odds.TextColor3 = C.white:Lerp(info.color, step / math.max(1, total))
 		pop(odds, 1.25)
 		if step > 1 then
-			grow *= 1.1
+			grow *= 1.12
 			Walkers.grow(r.walker, grow)
 		end
 		local power = step / math.max(1, total)
-		glow.FillTransparency = 0.82 - power * 0.45
-		glow.OutlineTransparency = 0.35 - power * 0.25
-		lamp.Brightness = 0.4 + power * (1.2 + grade * 0.35)
-		lamp.Range = (10 + power * 18 + grade * 2) * scale
+		glow.FillTransparency = 0.82 - power * 0.55
+		glow.OutlineTransparency = 0.35 - power * 0.3
+		lamp.Brightness = 0.4 + power * (1.6 + grade * 0.5)
+		lamp.Range = (10 + power * 22 + grade * 3) * scale
+		punch = 0.4 + power * 1.4
+		Effects.shockwave(pos, info.color, (6 + power * 16) * scale * grow)
+		Effects.burst(pos + Vector3.new(0, 2 * scale, 0), info.color, 16 + step * 6, 0.8 * scale, 18 + step * 3)
+		if power > 0.55 then Effects.pillar(pos, info.color2, 0.45, 1.2 * scale * grow) end
 		Sounds.play("coin", 0.75 + power * 0.5, 0.45)
-		wait(0.28)
+		wait(0.34)
 	end
 	for i, value in ipairs(steps) do showStep(value, i, #steps) end
 	-- size climbs the same way: each step is bigger, and the aura gets stronger
@@ -269,11 +280,15 @@ local function spotlight(r, e): boolean
 			note.Text, note.TextColor3 = string.upper(s.name), s.color
 			grow *= s.scale / Rarities.Sizes[step - 1].scale
 			Walkers.grow(r.walker, grow)
-			lamp.Brightness += 0.45
+			lamp.Brightness += 0.55
 			lamp.Color = s.color
 			glow.FillColor, glow.OutlineColor = s.color, s.color
+			punch = 0.8 + step * 0.25
+			Effects.shockwave(pos, s.color, (10 + step * 5) * scale * grow)
+			Effects.burst(pos, s.color, 24 + step * 8, scale, 22)
+			Effects.pillar(pos, s.color, 0.5, 1.6 * scale)
 			Sounds.play("spawn", 0.7 + step * 0.15)
-			wait(0.32)
+			wait(0.42)
 		end
 	end
 	if r.variant > 1 then
@@ -281,15 +296,23 @@ local function spotlight(r, e): boolean
 		note.Text, note.TextColor3 = string.upper(variant.label ~= "" and variant.label or "VARIANT"), variant.color
 		grow *= 1.08
 		Walkers.grow(r.walker, grow)
-		lamp.Brightness += 0.8
+		lamp.Brightness += 1
 		lamp.Color = variant.color
 		glow.FillColor, glow.OutlineColor = variant.color, variant.color
-		wait(0.35)
+		punch = 1.2
+		Effects.burst(pos, variant.color, 40, 1.4 * scale, 28)
+		Effects.shockwave(pos, variant.color, 22 * scale * grow)
+		wait(0.45)
 	end
 	if r.odds >= 10000 or grade >= 4 then
 		sky = beams(pos, info.color, scale * grow)
+		for i = 1, 3 + grade do
+			Effects.pillar(pos + Vector3.new(math.cos(i) * 3 * scale, 0, math.sin(i) * 3 * scale), if i % 2 == 0 then info.color else info.color2, 0.8, 2.2 * scale)
+		end
+		Effects.burst(pos, Color3.new(1, 1, 1), 60, 1.8 * scale, 36)
+		punch = 1.8
 		Sounds.play("boom", 0.85)
-		wait(0.7)
+		wait(1.1)
 	end
 	note.Text = string.upper(Odds.name(e))
 	big(0.86, 20 * k, C.gold, if r.sold then "Sold for 💎 " .. NumberFormat.short(r.sold) else "+💎 " .. NumberFormat.short(Odds.income(e)) .. " per second")
@@ -299,6 +322,8 @@ local function spotlight(r, e): boolean
 	local stop = os.clock() + 1.8 + grade * 0.25
 	while os.clock() < stop and not skip do task.wait() end
 	taps:Disconnect()
+	camConn:Disconnect()
+	Reveal.camConn = nil
 	if sky then for _, p in ipairs(sky) do p:Destroy() end end
 	glow:Destroy()
 	lamp:Destroy()
@@ -327,7 +352,10 @@ local function run()
 				State.revealing = false
 				State.emit("revealing")
 				pcall(Walkers.release)
+				if Reveal.camConn then Reveal.camConn:Disconnect() Reveal.camConn = nil end
 				if layer then layer:Destroy() end
+				local cam = workspace.CurrentCamera
+				cam.CameraType = Enum.CameraType.Custom
 			end
 		elseif special then
 			local ok, err = pcall(loom, r, e)

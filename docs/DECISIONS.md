@@ -72,6 +72,11 @@ Add new entries at the top of the matching section. Don't delete old entries: ma
 **Why:** Bo asked for a catch that stays on the god, odds that never jump around, and a cursor that is only locked while shooting.
 **Cost:** A very rare catch takes longer to show.
 
+### 2026-12-23 — Scoped sniper locks the cursor
+**Decision:** The mouse stays free while looking around. Scoping the sniper, or holding the shot button, locks the cursor to the middle and hides it. The catch camera and god growth ease instead of jumping, and each odds step throws a shockwave, burst and, later, a sky pillar.
+**Why:** The scoped sniper was not locking the cursor, and the catch motion looked abrupt.
+**Cost:** Menus still need the cursor back, so the lock drops while a window or reveal is open.
+
 These replace every entry under "Game decisions", "Gameplay systems" and "Money and policy" below that describes the island, shields, capture chance, sightings, Ascending, trading, seasons, events or Robux items. Those entries stay as history.
 
 ### Rebuild around the Passage

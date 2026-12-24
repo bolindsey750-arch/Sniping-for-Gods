@@ -30,7 +30,8 @@ The game was rebuilt around the Passage. The rebuild is on `finn` and waits for 
 5. Every zone up close with the best rifle.
 6. Sound: volume and variety over ten minutes.
 7. Bo's aim fixes: body and head hits, half-transparent walls on locked zones, fewer gods at once, and a slower scoped look.
-8. Catch show: camera zoom, other gods hidden, odds climbing only upward, god growth, stronger aura, sky beams on very rare results, and a free cursor except while shooting.
+8. Catch show: smooth camera zoom, other gods hidden, odds climbing only upward, smooth god growth, stronger aura and effects, sky beams on very rare results.
+9. Cursor: free while looking around, locked and hidden while the sniper is scoped or a shot is held.
 
 ## Known gaps
 

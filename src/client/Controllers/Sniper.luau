@@ -28,9 +28,10 @@ local function inputKind(): string
 end
 Sniper.inputKind = inputKind
 
--- The cursor stays free and visible. It locks to the middle only while the shot button is held.
+-- The cursor stays free until the sniper is scoped or a shot is held.
 function Sniper.pointerFree(): boolean
-	return State.menuOpen or State.revealing or inputKind() ~= "mouse" or not held
+	if State.menuOpen or State.revealing or inputKind() ~= "mouse" then return true end
+	return not Sniper.scoped and not held
 end
 local function aimRay(): Ray
 	local cam = workspace.CurrentCamera
@@ -94,6 +95,7 @@ function Sniper.setScope(on: boolean)
 		player.CameraMinZoomDistance = 0.5
 	end
 	look(on)
+	syncPointer()
 	State.emit("scope")
 end
 function Sniper.toggleScope() Sniper.setScope(not Sniper.scoped) end
@@ -146,6 +148,7 @@ function Sniper.fire()
 end
 function Sniper.hold(on: boolean)
 	held = on
+	syncPointer()
 	if on then Sniper.fire() end
 end
 
@@ -165,6 +168,7 @@ function Sniper.start()
 	UserInputService.InputEnded:Connect(function(input)
 		if input.UserInputType == Enum.UserInputType.MouseButton1 then
 			held = false
+			syncPointer()
 		elseif input.UserInputType == Enum.UserInputType.MouseButton2 then
 			local moved = (Vector2.new(input.Position.X, input.Position.Y) - rightPos).Magnitude
 			if os.clock() - rightDown < 0.25 and moved < 8 then Sniper.toggleScope() end
@@ -214,7 +218,6 @@ function Sniper.start()
 		else
 			Effects.kick = 0
 		end
-		-- the cursor hides only while a shot is held
 		syncPointer()
 		offset = CFrame.Angles(y, x, 0)
 		cam.CFrame = cam.CFrame * offset
@@ -243,5 +246,9 @@ function Sniper.start()
 	player.CharacterAdded:Connect(onCharacter)
 	if player.Character then task.spawn(onCharacter, player.Character) end
 	State.on("sniper", function() if Sniper.scoped then Sniper.setScope(false) end end)
+	-- after the camera scripts, so a scoped sniper keeps the cursor locked
+	RunService:BindToRenderStep("SFG_Pointer", Enum.RenderPriority.Last.Value, function()
+		if State.data then syncPointer() end
+	end)
 end
 return Sniper
