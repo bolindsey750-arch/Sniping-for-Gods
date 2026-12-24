@@ -8,7 +8,7 @@ Last updated: 2026-12-23
 
 - Shared AI memory for Grok Build, Claude Code, Cursor and Codex: `AGENTS.md`, `CLAUDE.md`, `docs/`, session workflows, handoffs, and native skills, commands and rules.
 - Import of the complete game, its tests, developer tools and documentation.
-- Collaboration rules updated so authorized developers and agents may commit and push directly to `main`. Feature branches and pull requests are optional. Agents must synchronize before starting and before pushing, preserve others' work, and never force-push.
+- Collaboration rules: each developer has a branch, and changes reach `main` only through a pull request that both other developers approve.
 - The game systems in the next table.
 
 ## Implemented game systems
@@ -49,7 +49,7 @@ Work is split into three sections. Each issue lists its tasks and main files. As
 
 The full playtest steps are in [#3](https://github.com/bolindsey750-arch/Sniping-for-Gods/issues/3).
 
-To claim anything else, add a line here, then fetch and synchronize with `origin/main` before editing.
+Each developer works on their own branch (`isaac`, `bo` or `ted`) and opens a pull request when something is ready. To claim anything else, add a line here in your pull request.
 
 ## Needs checking in Studio first
 

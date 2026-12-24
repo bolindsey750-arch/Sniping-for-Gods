@@ -7,4 +7,4 @@ description: End a Sniping-for-Gods coding session by writing a handoff, updatin
 
 Follow `docs/workflows/end-session.md`.
 
-Write durable facts to `docs/` and a new file in `docs/handoffs/`. Fetch and synchronize before pushing. Direct pushes to `main` are allowed. Do not leave the only record of the session in Claude chat history or auto memory.
+Write durable facts to `docs/` and a new file in `docs/handoffs/`. Fetch and synchronize before pushing. Push to your developer's own branch (`isaac`, `bo` or `ted`), never to `main`. Do not leave the only record of the session in Claude chat history or auto memory.

@@ -9,7 +9,8 @@ Platform-independent procedure. Every supported agent must follow this before co
    - `git fetch origin`
    - `git log --oneline -20`
    - `git status -sb`
-   - Bring in the latest `origin/main`. If you are on `main`, fast-forward or merge. If you are on an optional feature branch, merge `origin/main` into it.
+   - Switch to the branch of the developer you are helping (`isaac`, `bo` or `ted`) and bring it up to date with `git pull`. If you do not know which developer that is, ask.
+   - Merge the latest `origin/main` into that branch.
    - If local uncommitted work would be overwritten, stop and preserve it before merging.
 3. Read shared instructions and project docs:
    - `AGENTS.md`
@@ -22,7 +23,7 @@ Platform-independent procedure. Every supported agent must follow this before co
 4. Read the newest files in `docs/handoffs/`. Skip `README.md` and `TEMPLATE.md` unless you need the format.
 5. Identify work already done or underway by other developers. Check open branches and pull requests when that information is available.
 6. Compare the user request with existing work. Continue or review existing work instead of duplicating it.
-7. Work on `main` unless the task needs an optional feature branch. Direct work on `main` is allowed for authorized developers and their agents.
+7. Stay on that developer's branch, or create a feature branch for separate work. Never work directly on `main`.
 8. If shared docs conflict with the code or with Git history, trust the repository state, then correct the docs before finishing.
 
 ## Stop and ask when
