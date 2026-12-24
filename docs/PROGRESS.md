@@ -71,7 +71,6 @@ These fixes are in the code, but weren't confirmed in Studio:
 | `tests/check.sh` prints about 25 messages | test tool | Known noise; see [TESTING.md](TESTING.md) |
 | Economy simulator prints "index n/72" | `tests/simulate.luau` | Fixed text; there are 74 permanent gods |
 | Performance is unmeasured | whole game | Never profiled on a phone or with 12 players |
-| Window close buttons look blank | `Kit.luau` | Roblox's font has no "✕" symbol. The button still works. The hit marker in `Hud.luau` uses the same symbol |
 | Name plates may overlap | `GodView.luau` | Made smaller, but close gods can still overlap |
 
 ## Recommended next steps

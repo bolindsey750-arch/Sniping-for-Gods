@@ -252,7 +252,7 @@ function Kit.window(gui, title: string, color: Color3, w: number, h: number, onC
 	local square = make("Frame", { Size = UDim2.new(1, 0, 0, 24), Position = UDim2.new(0, 0, 1, -24), BackgroundColor3 = color, Parent = head })
 	make("Frame", { Size = UDim2.new(1, 0, 0, 4), Position = UDim2.new(0, 0, 1, -4), BackgroundColor3 = C.ink, Parent = square })
 	local name = Kit.label({ Text = title, TextSize = 32, TextColor3 = C.white, Size = UDim2.new(1, -150, 1, -6), Position = UDim2.fromOffset(22, 0), Parent = head, ZIndex = 2, stroke = 3 })
-	Kit.button({ parent = head, text = "✕", size = UDim2.fromOffset(46, 44), pos = UDim2.new(1, -56, 0, 6), color = C.red, textSize = 24, onClick = onClose, z = 3 })
+	Kit.button({ parent = head, text = "X", size = UDim2.fromOffset(46, 44), pos = UDim2.new(1, -56, 0, 6), color = C.red, textSize = 24, onClick = onClose, z = 3 })
 	local body = make("Frame", { BackgroundTransparency = 1, Size = UDim2.new(1, -28, 1, -78), Position = UDim2.fromOffset(14, 66), Parent = frame, Name = "Body" })
 	return { frame = frame, body = body, title = name, scale = scale, w = w, h = h, head = head }
 end

@@ -86,6 +86,16 @@ do
 end
 
 H.section("Panels")
+do
+	-- Roblox's font has no fancy cross, so the close button showed up blank
+	G.Panels.open("Shop") M.advance(0.5)
+	local found = false
+	for _, d in ipairs(me.PlayerGui.Interface:GetDescendants()) do
+		if d.Name == "Words" and d.Text == "X" then found = true end
+	end
+	H.ok(found, "windows have a readable close button")
+	G.Panels.close() M.advance(0.5)
+end
 p.data.tut = 5 S.Data.touch(p, "tut")
 p.data.glory = 38500 p.data.starsLeft = 14 p.data.rebirths = 1 p.data.totalGlory = 5e6
 for i, id in ipairs({ "zeus", "poseidon", "pan", "pan", "flora", "ra", "thor", "anubis", "iris", "hades", "triton", "ebisu", "aphrodite", "bastet", "horus", "kronos" }) do
