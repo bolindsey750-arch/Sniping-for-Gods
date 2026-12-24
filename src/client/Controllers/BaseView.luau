@@ -3,7 +3,7 @@
 local RunService = game:GetService("RunService")
 local UserInputService = game:GetService("UserInputService")
 local Shared = game:GetService("ReplicatedStorage"):WaitForChild("Shared")
-local GodForge = require(Shared.GodForge)
+local GodModel = require(Shared.GodModel)
 local BaseLayout = require(Shared.BaseLayout)
 local Formulas = require(Shared.Formulas)
 local NumberFormat = require(Shared.NumberFormat)
@@ -73,7 +73,7 @@ local function refresh()
 			made += 1 -- a few per pass keeps the frame rate smooth
 			local own = Gods.Info[w.entry.id].recipe.scale or 1
 			local scale = math.min(0.78, 1.25 / own)
-			local model = GodForge.build(w.entry.id, { detail = if lowSpec or w.d > 80 then 1 else 2, blessing = w.entry.b, scale = scale })
+			local model = GodModel.build(w.entry.id, { detail = if lowSpec or w.d > 80 then 1 else 2, blessing = w.entry.b, scale = scale })
 			local cf = w.cf * CFrame.new(0, 3.4 * scale * own, 0)
 			model:PivotTo(cf)
 			label(model.PrimaryPart, w.entry, scale * own)
@@ -100,7 +100,7 @@ function BaseView.start()
 		for key, b in pairs(built) do
 			if b.d < 75 then
 				b.model.PrimaryPart.CFrame = b.cf * CFrame.new(0, math.sin(t * 1.6 + #key + b.cf.X) * 0.25, 0)
-				if b.d < 45 then GodForge.animate(b.model, t + b.cf.Z) end
+				if b.d < 45 then GodModel.animate(b.model, t + b.cf.Z) end
 			end
 		end
 	end)

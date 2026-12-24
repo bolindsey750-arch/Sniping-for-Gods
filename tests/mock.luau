@@ -349,7 +349,22 @@ Methods.Model = {
 	GetPivot = function(self) return if self.PrimaryPart then self.PrimaryPart.CFrame else (raw[self].props.WorldPivot or roblox.CFrame.new()) end,
 	GetExtentsSize = function() return roblox.Vector3.new(6, 9, 6) end,
 	GetBoundingBox = function(self) return self:GetPivot(), roblox.Vector3.new(6, 9, 6) end,
-	ScaleTo = function() end,
+	GetScale = function(self) return raw[self].scale or 1 end,
+	ScaleTo = function(self, to)
+		local k = to / (raw[self].scale or 1)
+		raw[self].scale = to
+		local origin = self:GetPivot().Position
+		for _, d in ipairs(self:GetDescendants()) do
+			if d:IsA("BasePart") then
+				raw[d].props.Size = d.Size * k
+				raw[d].props.CFrame = roblox.CFrame.new(origin + (d.Position - origin) * k) * (d.CFrame - d.Position)
+			elseif d:IsA("Attachment") then
+				raw[d].props.CFrame = roblox.CFrame.new(d.CFrame.Position * k) * (d.CFrame - d.CFrame.Position)
+			elseif d:IsA("JointInstance") then
+				for _, c in ipairs({ "C0", "C1" }) do raw[d].props[c] = roblox.CFrame.new(d[c].Position * k) * (d[c] - d[c].Position) end
+			end
+		end
+	end,
 	MoveTo = function(self, p) self:PivotTo(roblox.CFrame.new(p)) end,
 }
 Methods.PVInstance = { PivotTo = function(self, cf) if self:IsA("BasePart") then self.CFrame = cf else Methods.Model.PivotTo(self, cf) end end, GetPivot = function(self) return if self:IsA("BasePart") then self.CFrame else Methods.Model.GetPivot(self) end }
@@ -457,6 +472,69 @@ Methods.Players = {
 	GetPlayerFromCharacter = function(self, ch) for _, p in ipairs(self:GetPlayers()) do if p.Character == ch then return p end end return nil end,
 	GetNameFromUserIdAsync = function(_, id) return "User" .. id end,
 	GetUserThumbnailAsync = function(_, id) return "rbxthumb://type=AvatarHeadShot&id=" .. id .. "&w=100&h=100", true end,
+}
+-- Roblox's own characters and gear. M.offline = true makes them fail, like an outage or a wrong id.
+local LIMBS = { -- name, parent, attachment, joint position, size
+	{ "LowerTorso", "HumanoidRootPart", "Root", { 0, -1, 0 }, { 2, 0.4, 1 } }, { "UpperTorso", "LowerTorso", "Waist", { 0, 0.2, 0 }, { 2, 1.6, 1 } }, { "Head", "UpperTorso", "Neck", { 0, 0.8, 0 }, { 1.2, 1.2, 1.2 } },
+}
+for _, s in ipairs({ { "Right", 1 }, { "Left", -1 } }) do
+	for _, x in ipairs({ { "UpperArm", "UpperTorso", "Shoulder", { s[2] * 1.5, 0.6, 0 } }, { "LowerArm", "UpperArm", "Elbow", { 0, -0.6, 0 } }, { "Hand", "LowerArm", "Wrist", { 0, -0.5, 0 } }, { "UpperLeg", "LowerTorso", "Hip", { s[2] * 0.5, -0.2, 0 } }, { "LowerLeg", "UpperLeg", "Knee", { 0, -0.7, 0 } }, { "Foot", "LowerLeg", "Ankle", { 0, -0.7, 0 } } }) do
+		table.insert(LIMBS, { s[1] .. x[1], if x[2]:find("Torso") then x[2] else s[1] .. x[2], s[1] .. x[3], x[4], if x[1] == "Hand" or x[1] == "Foot" then { 1, 0.3, 1 } else { 1, 1.2, 1 } })
+	end
+end
+local function character()
+	local m, parts = new("Model"), {}
+	local function part(name, size, cf)
+		local p = new("MeshPart")
+		p.Name, p.Size, p.CFrame, p.Parent = name, roblox.Vector3.new(table.unpack(size)), cf, m
+		parts[name] = p
+		return p
+	end
+	part("HumanoidRootPart", { 2, 2, 1 }, roblox.CFrame.new())
+	for _, l in ipairs(LIMBS) do
+		local up = parts[l[2]]
+		local at = roblox.CFrame.new(table.unpack(l[4]))
+		local down = if l[1]:find("Torso") or l[1] == "Head" then 1 else -1
+		local p = part(l[1], l[5], up.CFrame * at * roblox.CFrame.new(0, down * l[5][2] / 2, 0))
+		for i, o in ipairs({ up, p }) do
+			local a = new("Attachment")
+			a.Name, a.CFrame, a.Parent = l[3] .. "RigAttachment", if i == 1 then at else roblox.CFrame.new(0, -down * l[5][2] / 2, 0), o
+		end
+		local j = new("Motor6D")
+		j.Name, j.Part0, j.Part1, j.Parent = l[3], up, p, p
+	end
+	new("Humanoid").Parent = m
+	local hat, handle, weld = new("Accessory"), new("MeshPart"), new("Weld")
+	handle.Name, handle.Size, handle.CFrame, handle.Parent = "Handle", roblox.Vector3.new(1, 1, 1), parts.Head.CFrame * roblox.CFrame.new(0, 0.8, 0), hat
+	weld.Part0, weld.Part1, weld.Parent = handle, parts.Head, handle
+	hat.Parent = m
+	raw[m].props.PrimaryPart = parts.HumanoidRootPart
+	return m
+end
+function Methods.Players.GetHumanoidDescriptionFromOutfitId(_, id)
+	task.wait(0.2)
+	if M.offline then error("HTTP 503") end
+	assert(type(id) == "number", "outfit id must be a number")
+	return new("HumanoidDescription")
+end
+function Methods.Players.CreateHumanoidModelFromDescription(_, d, rig)
+	assert(M.typeof(d) == "Instance" and rig == roblox.Enum.HumanoidRigType.R15, "bad arguments")
+	task.wait(0.2)
+	return character()
+end
+Methods.InsertService = {
+	LoadAsset = function(_, id)
+		task.wait(0.05)
+		if M.offline then error("HTTP 503") end
+		local box, tool = new("Model"), new("Tool")
+		for _, n in ipairs({ "Handle", "Shield" }) do
+			local p = new("MeshPart")
+			p.Name, p.Size, p.Parent = n, roblox.Vector3.new(0.4, 4, 0.4), tool
+		end
+		new("Script").Parent = tool.Handle
+		tool.Parent = box
+		return box
+	end,
 }
 Methods.Player = {
 	Kick = function(self, why) M.kicks = M.kicks or {} table.insert(M.kicks, { self.Name, why }) M.removePlayer(self) end,

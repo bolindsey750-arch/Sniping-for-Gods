@@ -3,7 +3,7 @@
 local Shared = game:GetService("ReplicatedStorage"):WaitForChild("Shared")
 local PartKit = require(Shared.PartKit)
 local Heightmap = require(Shared.Heightmap)
-local GodForge = require(Shared.GodForge)
+local GodModel = require(Shared.GodModel)
 local Zones = require(Shared.Config.Zones)
 local Quests = require(Shared.Config.Quests)
 local Places = require(Shared.Config.Places)
@@ -68,7 +68,7 @@ end
 Scenery.prompt = prompt
 
 local function npc(parent, cf, name, title, recipe, action, attrs)
-	local m = GodForge.buildRecipe({ name = name, recipe = recipe, rarity = "Common" }, { still = true, detail = 2 })
+	local m = GodModel.dress({ name = name, recipe = recipe, rarity = "Common" }, name, { still = true, detail = 2 })
 	m:PivotTo(cf * CF(0, 3, 0))
 	m.Parent = parent
 	local root = m.PrimaryPart

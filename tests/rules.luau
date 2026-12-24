@@ -5,7 +5,7 @@ local M, ok = H.M, H.ok
 local RS = M.service("ReplicatedStorage")
 M.mount(RS, "Shared", "../src/shared")
 local r = M.new("ModuleScript") r.Parent = RS
-M.sources[r] = "local S=script.Parent.Shared local C=S.Config return {F=require(S.Formulas),N=require(S.NumberFormat),Forge=require(S.GodForge),Map=require(S.Heightmap),L=require(S.BaseLayout),G=require(C.Gods),R=require(C.Rarities),Z=require(C.Zones),Sn=require(C.Snipers),U=require(C.Upgrades),B=require(C.Bases),E=require(C.Economy),Q=require(C.Quests),Ch=require(C.Charms),S=require(C.Seasons),Snd=require(C.Sounds),Bo=require(C.Bosses),Pl=require(C.Places)}"
+M.sources[r] = "local S=script.Parent.Shared local C=S.Config return {F=require(S.Formulas),N=require(S.NumberFormat),Forge=require(S.GodForge),Map=require(S.Heightmap),L=require(S.BaseLayout),G=require(C.Gods),R=require(C.Rarities),Z=require(C.Zones),Sn=require(C.Snipers),U=require(C.Upgrades),B=require(C.Bases),E=require(C.Economy),Q=require(C.Quests),Ch=require(C.Charms),S=require(C.Seasons),Snd=require(C.Sounds),Bo=require(C.Bosses),Pl=require(C.Places),Lk=require(C.Looks)}"
 local x = M.run(r, true)
 H.section("Odds")
 local seasons = { {}, { "winter" }, { "winter", "christmas" }, { "summer" }, { "halloween" }, { "easter" } }
@@ -92,6 +92,20 @@ for _, id in ipairs(x.G.Order) do
 	local sig = require("@lune/serde").encode("json", g.recipe) if looks[sig] then table.insert(bad, id .. " same model as " .. looks[sig]) end looks[sig] = id
 	local good, err = pcall(x.Forge.build, id, { still = true }) if not good then table.insert(bad, id .. ": " .. tostring(err)) end
 end
+local naked, same = {}, {}
+for id, look in pairs(x.Lk.Info) do
+	if type(look.outfit) ~= "number" then table.insert(naked, id) end
+	for _, k in ipairs({ "hat", "hair", "face", "back", "neck", "shoulder", "front", "waist" }) do
+		for _, n in ipairs(if type(look[k]) == "table" then look[k] else { look[k] or 1 }) do if type(n) ~= "number" or n % 1 ~= 0 then table.insert(naked, id .. "." .. k) end end
+	end
+end
+for _, id in ipairs(x.G.Order) do
+	local look = x.Lk.Info[id]
+	if not look then table.insert(naked, id) else
+		local sig = require("@lune/serde").encode("json", look) if same[sig] then table.insert(naked, id .. " same look as " .. same[sig]) end same[sig] = id
+	end
+end
+ok(#naked == 0, "every god has its own look " .. table.concat(naked, ", "))
 ok(core >= 60, core .. " permanent gods + " .. seas .. " seasonal") ok(#bad == 0, "every god builds and is unique " .. table.concat(bad, ", "))
 for _, z in ipairs(x.Z.Order) do ok(x.G.ByZone[z] and x.G.ByZone[z].SECRET and x.Z.Info[z].secret == x.G.ByZone[z].SECRET[1] and x.Q.Relics[z] ~= nil, "zone " .. z .. " has gods, a SECRET and a relic") end
 for _, id in ipairs(x.Sn.Order) do ok(x.Snd.shots[id] ~= nil, "sound for " .. id) end

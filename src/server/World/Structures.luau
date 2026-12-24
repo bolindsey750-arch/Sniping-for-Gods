@@ -3,7 +3,8 @@
 -- Where they stand comes from Config/Places. In every local space here, the front door is at -Z.
 local Shared = game:GetService("ReplicatedStorage"):WaitForChild("Shared")
 local PartKit = require(Shared.PartKit)
-local GodForge = require(Shared.GodForge)
+local GodModel = require(Shared.GodModel)
+local GodRig = require(Shared.GodRig)
 local Gods = require(Shared.Config.Gods)
 local Places = require(Shared.Config.Places)
 local V, CF, A, rad, pi, sin, cos = Vector3.new, CFrame.new, CFrame.Angles, math.rad, math.pi, math.sin, math.cos
@@ -165,15 +166,12 @@ end
 local function statue(m, cf, godId, k, stone, mat)
 	local recipe = table.clone(Gods.Info[godId].recipe)
 	recipe.scale, recipe.seat, recipe.halo, recipe.x = nil, nil, nil, nil
-	local g = GodForge.buildRecipe({ name = "Statue of " .. Gods.Info[godId].short, recipe = recipe, rarity = "Common" }, { still = true, detail = 1, scale = k })
-	for _, p in ipairs(g:GetChildren()) do
-		if p:IsA("BasePart") and p.Transparency < 1 then
-			local dark = (p.Color.R + p.Color.G + p.Color.B) / 3
-			p.Color = stone:Lerp(Color3.new(), 0.28 * (1 - dark))
-			p.Material = Enum.Material[mat or "Marble"]
-			p.Reflectance = 0
-		end
-	end
+	local paint = { color = stone, color2 = tint(stone, -0.12), material = Enum.Material[mat or "Marble"], reflect = 0 }
+	local g = GodModel.dress({ name = "Statue of " .. Gods.Info[godId].short, recipe = recipe, rarity = "Common" }, godId, { still = true, detail = 1, scale = k, onReady = function(m)
+		for _, x in ipairs(m:GetDescendants()) do if x:IsA("ParticleEmitter") or x:IsA("Light") then x:Destroy() end end
+		GodRig.paint(m, paint)
+	end })
+	GodRig.paint(g, paint)
 	g:PivotTo(cf * CF(0, 1.6 + 3 * k, 0))
 	g.Parent = m
 	solid(m, V(5.4 * k, 1.8, 5.4 * k), cf * CF(0, 0.9, 0), tint(stone, -0.15), mat or "Marble")

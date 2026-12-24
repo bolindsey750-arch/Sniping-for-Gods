@@ -9,6 +9,7 @@ local island = Instance.new("Folder")
 island.Name = "Island"
 island.Parent = workspace
 require(Server.World.Terrain).build()
+require(Server.World.Gear).start()
 require(Server.World.Scenery).build(island)
 workspace:SetAttribute("WorldReady", true)
 

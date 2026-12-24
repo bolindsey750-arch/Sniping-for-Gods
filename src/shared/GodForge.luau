@@ -1418,8 +1418,32 @@ function Extras.gifts(b)
 end
 
 local HEAD = 0.88
+local PIVOTS = { head = V(0, 1.2, 0), armR = V(1.2, 0.7, 0), armL = V(-1.2, 0.7, 0), wingR = V(0.4, 0.8, 0.9), wingL = V(-0.4, 0.8, 0.9), halo = V(0, 0.5, 0), body = V(0, 0, 0), itemR = V(1.9, -0.5, -0.95), itemL = V(-1.9, -0.5, -0.95) }
 -- ASSEMBLY --------------------------------------------------------------------------------------
 -- detail 2 = full, 1 = reduced (phones, far away)
+-- kit = only what goes with a real character (see GodRig): held items, halo and glowing extras
+local KIT_EXTRAS = { rings = true, eyes = true, shards = true, eclipse = true, chains = true, gears = true, spires = true, stormring = true, stardust = true, ribbons = true, ravens = true }
+local function assembleKit(recipe, detail, energy)
+	local b = newBuilder(recipe, detail)
+	for _, side in ipairs({ "R", "L" }) do
+		local item = recipe[string.lower(side)]
+		if item then
+			b.group = "item" .. side
+			b.at = CF(PIVOTS[b.group])
+			Items[item](b)
+			b.at = CF()
+		end
+	end
+	b.group = "body"
+	if energy then Wings.energy(b) end
+	if recipe.halo then
+		b.group = "halo"
+		Halos[recipe.halo](b)
+		b.group = "body"
+	end
+	for _, x in ipairs(recipe.x or {}) do if KIT_EXTRAS[x] then Extras[x](b) end end
+	return b
+end
 local function assemble(recipe, detail)
 	local b = newBuilder(recipe, detail)
 	Bodies[recipe.body or "robe"](b)
@@ -1462,7 +1486,6 @@ local function assemble(recipe, detail)
 end
 GodForge.assemble = assemble
 
-local PIVOTS = { head = V(0, 1.2, 0), armR = V(1.2, 0.7, 0), armL = V(-1.2, 0.7, 0), wingR = V(0.4, 0.8, 0.9), wingL = V(-0.4, 0.8, 0.9), halo = V(0, 0.5, 0), body = V(0, 0, 0) }
 local TINT = { Gilded = Color3.fromHex("FFC93C"), Astral = Color3.fromHex("7A6BFF") }
 
 -- options: detail, blessing, still (true = no joints, for icons)
@@ -1471,22 +1494,42 @@ function GodForge.build(godId: string, options): Model
 end
 
 -- god = { name, recipe, rarity }. Also used for shopkeepers and guides.
+-- kit = true leaves out the body, so GodRig can put a real character in its place
 function GodForge.buildRecipe(god, options, godId: string?): Model
 	options = options or {}
-	local b = assemble(god.recipe, options.detail or 2)
 	local scale = (god.recipe.scale or 1) * (options.scale or 1)
-	local blessing = options.blessing
 	local model = Instance.new("Model")
 	model.Name = god.name
-
 	local root = PartKit.part(model, { name = "Root", size = V(1, 1, 1), alpha = 1 })
 	model.PrimaryPart = root
+	if not options.still then
+		local info = Rarities.Info[god.rarity]
+		local glow = Color3.fromHex(god.recipe.glow)
+		if info.tier >= 3 and (options.detail or 2) >= 2 then
+			PartKit.emitter(root, { color = glow, color2 = info.color, rate = 2 + info.tier * 1.3, size = 0.3 + info.tier * 0.05, speed = 1.5 + info.tier * 0.15, life = 1.1 })
+		end
+		if info.tier >= 5 then
+			PartKit.light(root, glow, 10 + info.tier * 2, if options.kit then 0.45 + info.tier * 0.05 else 1 + info.tier * 0.12)
+		end
+	end
+	if godId then model:SetAttribute("GodId", godId) end
+	if god.boss then model:SetAttribute("Boss", true) end
+	model:SetAttribute("Scale", scale)
+	GodForge.fill(model, god, options)
+	return model
+end
+
+-- Puts the parts of a recipe on a model that has only its root.
+function GodForge.fill(model: Model, god, options)
+	local b = if options.kit then assembleKit(god.recipe, options.detail or 2, options.energy) else assemble(god.recipe, options.detail or 2)
+	local scale, blessing, root = model:GetAttribute("Scale"), options.blessing, model.PrimaryPart
+	local origin = root.CFrame
 	local hue = 0
 	for groupName, parts in pairs(b.groups) do
 		local pivot = PIVOTS[groupName] * scale
 		local joint = root
 		if groupName ~= "body" and not options.still then
-			joint = PartKit.part(model, { name = groupName, size = V(0.2, 0.2, 0.2), alpha = 1, anchored = false, pos = pivot })
+			joint = PartKit.part(model, { name = groupName, size = V(0.2, 0.2, 0.2), alpha = 1, anchored = false, cf = origin * CF(pivot) })
 			joint.Massless = true
 			local weld = Instance.new("Weld")
 			weld.Name = "Joint"
@@ -1496,9 +1539,14 @@ function GodForge.buildRecipe(god, options, godId: string?): Model
 		end
 		for _, p in ipairs(parts) do
 			local pos = p.cf.Position * scale
-			local cf = CF(pos) * p.cf.Rotation
+			local cf = origin * CF(pos) * p.cf.Rotation
 			local color = p.color
 			local reflect = p.reflect
+			if options.kit and p.mat == "Neon" then
+				-- deeper glow colours, so the light doesn't wash out the character
+				local h, s, v = color:ToHSV()
+				color = Color3.fromHSV(h, math.min(1, s * 1.35), v * 0.8)
+			end
 			if TINT[blessing] then
 				color = color:Lerp(TINT[blessing], if p.mat == "Neon" then 0.35 else 0.62)
 				reflect = (reflect or 0) + 0.12
@@ -1507,7 +1555,7 @@ function GodForge.buildRecipe(god, options, godId: string?): Model
 				color = color:Lerp(Color3.fromHSV(hue, 0.55, 1), 0.65)
 				reflect = (reflect or 0) + 0.08
 			end
-			local part = PartKit.part(model, { shape = p.shape, size = p.size * scale, cf = cf, color = color, mat = p.mat, alpha = p.alpha, reflect = reflect, shadow = p.shadow and not options.still, anchored = options.still == true })
+			local part = PartKit.part(model, { name = groupName .. "Part", shape = p.shape, size = p.size * scale, cf = cf, color = color, mat = p.mat, alpha = p.alpha, reflect = reflect, shadow = p.shadow and not options.still, anchored = options.still == true })
 			if not options.still then
 				part.Massless = true
 				local weld = Instance.new("Weld")
@@ -1517,22 +1565,14 @@ function GodForge.buildRecipe(god, options, godId: string?): Model
 			end
 		end
 	end
-
-	if not options.still then
-		local info = Rarities.Info[god.rarity]
-		local glow = Color3.fromHex(god.recipe.glow)
-		if info.tier >= 3 and (options.detail or 2) >= 2 then
-			PartKit.emitter(root, { color = glow, color2 = info.color, rate = 2 + info.tier * 1.3, size = 0.3 + info.tier * 0.05, speed = 1.5 + info.tier * 0.15, life = 1.1 })
-		end
-		if info.tier >= 5 then
-			PartKit.light(root, glow, 10 + info.tier * 2, 1 + info.tier * 0.12)
-		end
-	end
-	if godId then model:SetAttribute("GodId", godId) end
-	if god.boss then model:SetAttribute("Boss", true) end
-	model:SetAttribute("Scale", scale)
-	return model
 end
+-- Takes everything off again except the root and what hangs on it (light, name plate, outline).
+function GodForge.clear(model: Model)
+	for _, c in ipairs(model:GetChildren()) do
+		if c ~= model.PrimaryPart and c.Name ~= "Lamp" and (c:IsA("BasePart") or c:IsA("Model")) then c:Destroy() end
+	end
+end
+GodForge.PIVOTS = PIVOTS
 
 -- Gentle idle animation. Call every frame for models near the camera.
 function GodForge.animate(model: Model, t: number)

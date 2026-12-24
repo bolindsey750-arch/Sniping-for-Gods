@@ -7,6 +7,7 @@ local M, ok = H.M, H.ok
 local rbx = require("@lune/roblox")
 local SHOTS = process.args[1] == "dump"
 local TOUCH = process.args[2] == "touch"
+M.offline = TOUCH -- the phone run also proves that the game works when Roblox characters cannot be loaded
 if TOUCH then M.viewport = rbx.Vector2.new(844, 390) end
 M.raw(M.service("UserInputService")).props.TouchEnabled = TOUCH
 M.raw(M.service("UserInputService")).props.MouseEnabled = not TOUCH
@@ -237,6 +238,41 @@ do
 		ok(#M.game.Workspace.BossEffects:GetChildren() == 6, "no warnings are left behind")
 		H.errors("boss view " .. id)
 	end
+end
+H.section("God characters")
+do
+	local real, simple, armed, low = 0, 0, 0, 0
+	M.advance(20)
+	for _, v in pairs(G.GodView.views) do
+		if v.s.kind ~= "target" and not v.s.lair then
+			local rig = v.model:FindFirstChild("Rig")
+			if rig then
+				real += 1
+				if rig:FindFirstChild("GearRight") then armed += 1 end
+				-- the test engine doesn't move jointed parts, so follow the joints by hand
+				local cf = rig.HumanoidRootPart.Mount.C0
+				for _, name in ipairs({ "LowerTorso", "RightUpperLeg", "RightLowerLeg", "RightFoot" }) do
+					local m = rig[name]:FindFirstChildOfClass("Motor6D")
+					cf = cf * m.C0 * m.C1:Inverse()
+				end
+				local foot = cf.Position.Y
+				local k = v.model:GetAttribute("Scale")
+				if foot < -3.6 * k or foot > -1 * k then low += 1 print("  feet", v.s.god, foot / k, k) end
+				if v.model:FindFirstChild("head") then real = -999 end
+			elseif v.model:FindFirstChild("head") then
+				simple += 1
+			end
+		end
+	end
+	print("  characters", real, "simple", simple, "armed", armed)
+	if TOUCH then
+		ok(real == 0 and simple > 0, "gods still have a body when characters can't load")
+	else
+		ok(real > 0 and simple == 0, "every god is a real character")
+		ok(armed > 0, "gods carry real weapons")
+		ok(low == 0, "their feet are where they should be")
+	end
+	H.errors("characters")
 end
 local mirror = true
 for k, v in pairs(p.data) do if type(v) == "number" and G.State.data[k] ~= nil and k ~= "glory" and k ~= "totalGlory" and G.State.data[k] ~= v then mirror = false print("  mismatch", k, v, G.State.data[k]) end end

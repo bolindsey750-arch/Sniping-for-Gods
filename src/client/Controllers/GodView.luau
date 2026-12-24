@@ -4,7 +4,7 @@ local RunService = game:GetService("RunService")
 local Players = game:GetService("Players")
 local UserInputService = game:GetService("UserInputService")
 local Shared = game:GetService("ReplicatedStorage"):WaitForChild("Shared")
-local GodForge = require(Shared.GodForge)
+local GodModel = require(Shared.GodModel)
 local GodPath = require(Shared.GodPath)
 local PartKit = require(Shared.PartKit)
 local NumberFormat = require(Shared.NumberFormat)
@@ -142,7 +142,15 @@ local function add(s)
 	else
 		-- the recipe already has its own scale; bosses are stretched further
 		local own = Gods.Info[s.god].recipe.scale or 1
-		model = GodForge.build(s.god, { detail = detail, scale = s.scale / own })
+		model = GodModel.build(s.god, { detail = detail, scale = s.scale / own })
+		-- in the dark zones a soft light of their own keeps them easy to see
+		if State.zone == "underworld" or State.zone == "celestial" then
+			local lamp = PartKit.part(model, { name = "Lamp", size = Vector3.one, alpha = 1, anchored = false, cf = model.PrimaryPart.CFrame * CFrame.new(0, 1.5 * s.scale, -5 * s.scale) })
+			local w = Instance.new("Weld")
+			w.Part0, w.Part1, w.C0 = model.PrimaryPart, lamp, CFrame.new(0, 1.5 * s.scale, -5 * s.scale)
+			w.Parent = lamp
+			PartKit.light(lamp, Color3.new(1, 1, 1), 12 * s.scale, 1.5)
+		end
 		name = if s.lair then string.upper(Gods.Info[s.god].short) elseif s.boss then "👹 GIANT " .. string.upper(Gods.Info[s.god].short) else Gods.Info[s.god].short
 	end
 	local view = { s = s, model = model, root = model.PrimaryPart, info = info, scale = s.scale, born = os.clock() }
@@ -235,6 +243,15 @@ function GodView.start()
 	folder.Name = "Gods"
 	folder.Parent = workspace
 	GodView.folder = folder
+	-- load the characters of this zone before the first one appears
+	local function preload()
+		local list = {}
+		for _, ids in pairs(Gods.ByZone[State.zone] or {}) do table.move(ids, 1, #ids, #list + 1, list) end
+		table.sort(list, function(a, b) return Rarities.Info[Gods.Info[a].rarity].tier < Rarities.Info[Gods.Info[b].rarity].tier end)
+		GodModel.preload(list)
+	end
+	State.on("zone", preload)
+	preload()
 
 	State.message("sight", add)
 	State.message("gone", drop)
@@ -300,7 +317,7 @@ function GodView.start()
 				local pop = math.clamp((clock - view.born) / 0.35, 0, 1)
 				if view.flash and clock - view.flash < 0.18 then cf *= CFrame.Angles(math.sin(clock * 70) * 0.12, 0, math.cos(clock * 60) * 0.12) end
 				view.root.CFrame = cf * CFrame.new(0, (1 - pop) * 14, 0)
-				if dist < 260 and s.kind ~= "target" and (frame + id) % 2 == 0 then GodForge.animate(view.model, clock + id) end
+				if dist < 260 and s.kind ~= "target" and (frame + id) % 2 == 0 then GodModel.animate(view.model, clock + id) end
 				if view.beam then view.beam.CFrame = CFrame.new(pos.X, pos.Y + 245, pos.Z) * CFrame.Angles(0, 0, math.pi / 2) end
 			end
 			local aimed = GodView.target == view

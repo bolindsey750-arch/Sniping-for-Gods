@@ -3,7 +3,8 @@
 local TweenService = game:GetService("TweenService")
 local Players = game:GetService("Players")
 local Shared = game:GetService("ReplicatedStorage"):WaitForChild("Shared")
-local GodForge = require(Shared.GodForge)
+local GodModel = require(Shared.GodModel)
+local GodRig = require(Shared.GodRig)
 local SniperForge = require(Shared.SniperForge)
 local SniperForgeConfig = require(Shared.Config.Snipers)
 local Client = Players.LocalPlayer:WaitForChild("PlayerScripts"):WaitForChild("Client")
@@ -212,21 +213,22 @@ local function viewport(parent, size, pos, model, camCf, props)
 	model.Parent = v
 	return v
 end
+-- blessed gods are lit in their own colour: { light, shade }
+local BLESS_LIGHT = { Gilded = { "FFD45E", "D9A02E" }, Astral = { "D6CBFF", "B5A3FF" }, Prismatic = { "FFB8E8", "9BD9F2" } }
 function Kit.godIcon(parent, godId: string, size: UDim2, pos: UDim2?, opts)
 	opts = opts or {}
-	local model = GodForge.build(godId, { still = true, detail = opts.detail or 1, blessing = opts.blessing })
+	local model = GodModel.build(godId, { still = true, detail = opts.detail or 1, blessing = opts.blessing, onReady = function(m)
+		if not opts.shadow then return end
+		-- undiscovered: a silhouette
+		GodRig.paint(m, { color = hex("4A3F73") })
+	end })
 	local k = model:GetAttribute("Scale")
 	local look = CFrame.lookAt(Vector3.new(-5 * k, 2.6 * k, -19 * k), Vector3.new(0, 0.7 * k, 0))
 	local v = viewport(parent, size, pos, model, look)
+	local tint = BLESS_LIGHT[opts.blessing]
+	if tint then v.LightColor, v.Ambient = hex(tint[1]), hex(tint[2]) end
 	if opts.shadow then
-		-- undiscovered: a silhouette
-		for _, p in ipairs(model:GetDescendants()) do
-			if p:IsA("BasePart") then
-				p.Color = hex("4A3F73")
-				p.Material = Enum.Material.SmoothPlastic
-				p.Reflectance = 0
-			end
-		end
+		GodRig.paint(model, { color = hex("4A3F73") })
 		v.Ambient, v.LightColor = hex("6E6496"), hex("6E6496")
 	end
 	return v, model
