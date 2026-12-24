@@ -47,6 +47,8 @@ Work is split into three sections. Each issue lists its tasks and main files. As
 | World, gods and events | Bo | [#5](https://github.com/bolindsey750-arch/Sniping-for-Gods/issues/5) |
 | Menus, sound and phones | Ted | [#6](https://github.com/bolindsey750-arch/Sniping-for-Gods/issues/6) |
 
+Ted's menu work is on branch `ted` in [pull request #8](https://github.com/bolindsey750-arch/Sniping-for-Gods/pull/8). Name plates, controller menus, god search and the SECRET reveal are in that code. They still need a Studio playtest before the issue boxes are ticked.
+
 The full playtest steps are in [#3](https://github.com/bolindsey750-arch/Sniping-for-Gods/issues/3).
 
 To claim anything else, add a line here, then fetch and synchronize with `origin/main` before editing.
@@ -63,6 +65,7 @@ These fixes are in the code, but weren't confirmed in Studio:
 6. **Controller menus.** D-pad should move through buttons, A selects, B closes.
 7. **God search and rarity filter.** Open Gods and filter the collection.
 8. **SECRET reveal.** Capture a SECRET god and watch the longer reveal.
+9. **Phone and store art.** A real phone playtest, music with rights, and the game icon and thumbnails are still open on issue #6.
 
 ## Known bugs and unfinished parts
 
