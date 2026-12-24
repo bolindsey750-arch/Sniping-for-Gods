@@ -74,7 +74,7 @@ Build, open the place, press **Play**, and keep **Output** open. Red lines are b
 
 **Menus:** Shop, Gods, Upgrade, Quests, Ascend, Map, Base, Trade, Settings, Rewards, Admin, odds (click the luck counter)
 
-**World:** in each zone check lighting, gods, the relic, and lifts to the summit and sky. In Studio, give yourself Glory from the **server** command bar:
+**World:** in each zone check lighting, gods, the relic, and lifts to the summit and sky. Also walk the named points of interest: Tide Pools, Campfire Circle, Shell Garden, Standing Stones, Hunter Shrine, Moss Grotto, Caravan Camp, Fallen Colossus, Oasis Well, Ice Fishing Hut, Frozen Falls, Aurora Shrine, Bone Garden, Broken Gate, Lost Altar, Fallen Titan, Olive Shrine and Moon Garden. Paths, spawn and bases should stay clear. In Studio, give yourself Glory from the **server** command bar:
 
 ```lua
 for _, p in pairs(_G.SFG.Data.all()) do _G.SFG.Data.addGlory(p, 1e15) end

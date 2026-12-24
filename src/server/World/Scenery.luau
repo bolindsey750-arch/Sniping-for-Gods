@@ -188,7 +188,62 @@ function Plants.flowers(m, cf)
 		part(m, { shape = "Ellipsoid", size = V(1, 0.6, 1), cf = cf * CF(math.sin(i * 1.9) * 1.7, 0.7, math.cos(i * 1.9) * 1.7), color = cols[(i + rng:NextInteger(0, 3)) % 4 + 1] })
 	end
 end
+function Plants.bush(m, cf, k, leaf)
+	leaf = leaf or hex("4EAE45")
+	for i, d in ipairs({ { 0, 1.6, 0, 4.2 }, { 1.5, 1.3, 0.6, 3.1 }, { -1.4, 1.2, -0.5, 3 }, { 0.2, 2.4, -1.1, 2.6 } }) do
+		local foliage = part(m, { shape = "Ellipsoid", size = V(d[4], d[4] * 0.72, d[4]) * k, cf = cf * CF(d[1] * k, d[2] * k, d[3] * k), color = if i % 2 == 0 then leaf else leaf:Lerp(WHITE, 0.16), shadow = i == 1, name = "Leaf" })
+		foliage:SetAttribute("Leaf", true)
+	end
+end
+function Plants.fern(m, cf, k)
+	for i = 0, 5 do
+		local leaf = part(m, { shape = "Ellipsoid", size = V(0.45, 0.18, 3.4) * k, cf = cf * A(0, i / 6 * 2 * pi, 0) * A(rad(-28), 0, 0) * CF(0, 0.9 * k, -1.3 * k), color = if i % 2 == 0 then hex("3F9A45") else hex("67C85A"), name = "Leaf" })
+		leaf:SetAttribute("Leaf", true)
+	end
+end
+function Plants.reed(m, cf, k)
+	for i = 0, 4 do
+		disc(m, cf * CF(math.sin(i * 1.7) * 0.7 * k, 2.4 * k, math.cos(i * 1.7) * 0.7 * k) * A(rad(6), i, rad(-4)), 0.12 * k, 4.8 * k, { color = hex("7CB342") })
+	end
+end
+function Plants.mushroom(m, cf, k)
+	disc(m, cf * CF(0, 0.9 * k, 0), 0.28 * k, 1.8 * k, { color = hex("F3E6C8") })
+	part(m, { shape = "Ellipsoid", size = V(2.2, 1.1, 2.2) * k, cf = cf * CF(0, 1.9 * k, 0), color = hex("E85D4C"), shadow = true })
+	part(m, { shape = "Ball", size = V(0.35, 0.35, 0.35) * k, cf = cf * CF(0.4 * k, 2.2 * k, 0.3 * k), color = WHITE })
+end
+function Plants.tuft(m, cf, k)
+	for i = 0, 4 do
+		part(m, { shape = "Ellipsoid", size = V(0.28, 1.6, 0.18) * k, cf = cf * CF(math.sin(i * 1.4) * 0.45 * k, 0.8 * k, math.cos(i * 1.4) * 0.45 * k) * A(rad(8), i, 0), color = if i % 2 == 0 then hex("5CB84A") else hex("7ED15C") })
+	end
+end
+function Plants.driftwood(m, cf, k)
+	part(m, { size = V(6.4, 0.9, 1.3) * k, cf = cf * CF(0, 0.5 * k, 0) * A(0, 0.4, rad(8)), color = hex("8A6844"), mat = "Wood", collide = true, shadow = true })
+	part(m, { size = V(2.2, 0.7, 0.8) * k, cf = cf * CF(1.6 * k, 0.9 * k, 0.4 * k) * A(0.3, 0.8, 0.2), color = hex("7A5233"), mat = "Wood" })
+end
 Scenery.Plants = Plants
+
+local function lantern(parent, cf, color)
+	disc(parent, cf * CF(0, 3.2, 0), 0.18, 6.4, { color = hex("5B4632"), mat = "Wood", collide = true })
+	local lamp = part(parent, { shape = "Ellipsoid", size = V(1.3, 1.6, 1.3), cf = cf * CF(0, 6.6, 0), color = color, mat = "Neon" })
+	PartKit.light(lamp, color, 16, 1.1)
+end
+
+-- points of interest kept clear of scattered foliage
+local POI_CLEAR = {
+	{ 100, 820, 22 }, { -118, 742, 16 }, { 158, 748, 16 },
+	{ 230, 80, 20 }, { -188, 136, 16 }, { 200, 250, 18 },
+	{ 420, 400, 26 }, { 760, 400, 24 }, { 486, 412, 14 },
+	{ 560, -220, 16 }, { 660, -380, 32 }, { 660, -240, 14 },
+	{ -542, -176, 16 }, { -520, -120, 16 }, { -648, -158, 14 },
+	{ 180, -320, 24 }, { -180, -300, 16 },
+}
+local function nearPoi(x, z)
+	for _, p in ipairs(POI_CLEAR) do
+		local dx, dz = x - p[1], z - p[2]
+		if dx * dx + dz * dz < p[3] * p[3] then return true end
+	end
+	return false
+end
 
 -- scatter `n` things in a ring, skipping paths, water and steep places
 local function scatter(zone, name, cx, cz, r0, r1, n, fn, keepOut)
@@ -200,6 +255,7 @@ local function scatter(zone, name, cx, cz, r0, r1, n, fn, keepOut)
 			local h = H(x, z)
 			local ok = h > 3 and Heightmap.pathDistance(x, z) > 14 and math.abs(H(x + 4, z) - h) < 4 and math.abs(H(x, z + 4) - h) < 4
 			ok = ok and not (math.abs(x) < 128 and z > -150 and z < 480) -- plaza and bases
+			ok = ok and not nearPoi(x, z)
 			if ok and (not keepOut or not keepOut(x, z, h)) then
 				if not group or inGroup >= 6 then
 					group = model(name, zone)
@@ -263,8 +319,11 @@ local function buildBeach()
 		disc(m, b * CF(0, 11, -2), 0.4, 18, { color = hex("7A5233"), mat = "Wood" })
 		part(m, { shape = "Wedge", size = V(0.4, 13, 9), cf = b * CF(0, 12, 3.5) * A(0, pi, 0), color = WHITE, mat = "Fabric" })
 	end
-	scatter(zone, "Palms", 0, 720, 60, 260, 46, Plants.palm, function(x, z) return z > 815 or (math.abs(x) < 46 and z > 600) end)
-	scatter(zone, "Rocks", 0, 740, 120, 280, 14, function(g, cf, k) Plants.rock(g, cf, k * 0.9, hex("C9B79A")) end)
+	scatter(zone, "Palms", 0, 720, 60, 260, 58, Plants.palm, function(x, z) return z > 815 or (math.abs(x) < 46 and z > 600) end)
+	scatter(zone, "Rocks", 0, 740, 120, 280, 18, function(g, cf, k) Plants.rock(g, cf, k * 0.9, hex("C9B79A")) end)
+	scatter(zone, "Beach Bushes", 0, 720, 70, 250, 16, function(g, cf, k) Plants.bush(g, cf, k * 0.85, hex("5FBF55")) end, function(x, z) return z > 800 or (math.abs(x) < 50 and z > 620) end)
+	scatter(zone, "Dune Grass", 0, 760, 90, 250, 18, Plants.tuft, function(_, z) return z > 830 end)
+	scatter(zone, "Driftwood", 0, 860, 80, 180, 8, Plants.driftwood, function(_, z) return z < 820 end)
 	tower(zone, -118, 690, 24, hex("B58A5C"), hex("E8505B"))
 	tower(zone, 128, 700, 24, hex("B58A5C"), hex("2F80ED"))
 
@@ -413,9 +472,11 @@ local function buildDesert()
 		local x, z = 640 + math.sin(a) * 178, 330 + math.cos(a) * 178
 		if H(x, z) > 6 then pillar(model("Ruin", zone), ground(x, z, -1), 9 + (i * 7 % 11), 1.8, hex("E2C48D"), "Sandstone") end
 	end
-	scatter(zone, "Cacti", 610, 330, 90, 240, 30, Plants.cactus, function(x, z) return math.abs(x - 655) < 92 and math.abs(z - 345) < 92 end)
-	scatter(zone, "Oasis", 480, 400, 0, 46, 12, Plants.palm)
-	scatter(zone, "Rocks", 610, 330, 100, 260, 14, function(g, cf, k) Plants.rock(g, cf, k * 1.3, hex("C98F4E")) end)
+	scatter(zone, "Cacti", 610, 330, 90, 240, 40, Plants.cactus, function(x, z) return math.abs(x - 655) < 92 and math.abs(z - 345) < 92 end)
+	scatter(zone, "Oasis", 480, 400, 0, 46, 16, Plants.palm)
+	scatter(zone, "Oasis Reeds", 480, 400, 18, 52, 10, Plants.reed)
+	scatter(zone, "Rocks", 610, 330, 100, 260, 18, function(g, cf, k) Plants.rock(g, cf, k * 1.3, hex("C98F4E")) end)
+	scatter(zone, "Desert Shrubs", 610, 330, 100, 250, 12, function(g, cf, k) Plants.bush(g, cf, k * 0.7, hex("C4A15A")) end, function(x, z) return math.abs(x - 655) < 92 and math.abs(z - 345) < 92 end)
 	tower(zone, 470, 255, 28, hex("C98F3E"), hex("2FA7A0"))
 	tower(zone, 600, 175, 28, hex("C98F3E"), hex("2FA7A0"))
 end
@@ -442,7 +503,8 @@ local function buildFrozen()
 		local x, z = 590 + math.sin(a) * 104, -300 + math.cos(a) * 104
 		Plants.crystal(model("Ice Spikes", zone), ground(x, z, -1), 1.1 + (i % 4) * 0.35, hex("9FE6FF"))
 	end
-	scatter(zone, "Snowy Pines", 590, -300, 112, 285, 64, function(g, cf, k) Plants.pine(g, cf, k * 1.15, true) end, function(_, _, h) return h > 95 end)
+	scatter(zone, "Snowy Pines", 590, -300, 112, 285, 80, function(g, cf, k) Plants.pine(g, cf, k * 1.15, true) end, function(_, _, h) return h > 95 end)
+	scatter(zone, "Frost Bushes", 590, -300, 120, 270, 14, function(g, cf, k) Plants.bush(g, cf, k * 0.75, hex("D7EEF8")) end, function(_, _, h) return h > 90 end)
 	for i, d in ipairs({ { 520, -250 }, { 545, -365 }, { 500, -300 } }) do
 		m = model("Igloo", zone)
 		b = ground(d[1], d[2])
@@ -495,7 +557,8 @@ local function buildUnderworld()
 	scatter(zone, "Obsidian", -610, -230, 60, 185, 26, function(g, cf, k)
 		for i = 0, 2 do part(g, { size = V(3, 15 - i * 4, 3) * k, cf = cf * A(0, i * 2, 0) * A(rad(10 + i * 8), 0, 0) * CF(i * 1.4, 5 - i, 0), color = hex("241830"), mat = "Glass", reflect = 0.15, collide = true, shadow = i == 0 }) end
 	end, function(x, z) return math.abs(x + 690) < 52 and math.abs(z + 262) < 52 end)
-	scatter(zone, "Dead Trees", -610, -230, 70, 280, 30, Plants.dead, function(x, z) return math.abs(x + 690) < 52 and math.abs(z + 262) < 52 end)
+	scatter(zone, "Dead Trees", -610, -230, 70, 280, 40, Plants.dead, function(x, z) return math.abs(x + 690) < 52 and math.abs(z + 262) < 52 end)
+	scatter(zone, "Ash Rocks", -610, -230, 80, 250, 12, function(g, cf, k) Plants.rock(g, cf, k * 1.1, hex("3A2A44")) end, function(x, z) return math.abs(x + 690) < 52 and math.abs(z + 262) < 52 end)
 	for i = 0, 7 do
 		local a = i / 8 * 2 * pi + 0.3
 		local x, z = -610 + math.sin(a) * 120, -230 + math.cos(a) * 120
@@ -553,8 +616,9 @@ local function buildOlympus()
 	Scenery.Lifts = { summit = CF(0, top + 5, -506), foot = ground(26, -338, 5) }
 	lift(ground(26, -338), "summit", "Fly to the summit")
 	lift(CF(40, top, -504), "foot", "Fly down")
-	scatter(zone, "Olive Trees", 0, -560, 232, 345, 34, Plants.round)
-	scatter(zone, "Rocks", 0, -560, 210, 340, 18, function(g, cf, k) Plants.rock(g, cf, k * 1.5, hex("B9B0A2")) end)
+	scatter(zone, "Olive Trees", 0, -560, 232, 345, 44, Plants.round)
+	scatter(zone, "Olive Bushes", 0, -560, 220, 340, 14, function(g, cf, k) Plants.bush(g, cf, k * 0.8, hex("6B8F3A")) end)
+	scatter(zone, "Rocks", 0, -560, 210, 340, 22, function(g, cf, k) Plants.rock(g, cf, k * 1.5, hex("B9B0A2")) end)
 	for i = 0, 5 do pillar(model("Gate Column", zone), ground(if i % 2 == 0 then -16 else 16, -290 - (i // 2) * 24, -1), 22, 2, WHITE) end
 	tower(zone, -60, -318, 32, hex("EDE3CF"), GOLD)
 	tower(zone, 84, -322, 32, hex("EDE3CF"), GOLD)
@@ -623,11 +687,176 @@ local function buildCelestial()
 end
 
 local function buildMeadow()
-	scatter(nil, "Trees", 0, 150, 190, 620, 120, Plants.round, function(x, z)
+	local function wildKeep(x, z)
 		return z > 560 or (Vector3.new(x - 610, 0, z - 330)).Magnitude < 270 or (Vector3.new(x - 590, 0, z + 300)).Magnitude < 290 or (Vector3.new(x + 610, 0, z + 230)).Magnitude < 290 or Vector3.new(x, 0, z + 560).Magnitude < 330
-	end)
-	scatter(nil, "Flowers", 0, 200, 150, 560, 70, Plants.flowers, function(_, z, h) return z > 560 or h > 40 end)
-	scatter(nil, "Rocks", 0, 200, 200, 620, 26, Plants.rock, function(_, z) return z > 580 end)
+	end
+	scatter(nil, "Trees", 0, 150, 190, 620, 150, Plants.round, wildKeep)
+	scatter(nil, "Meadow Bushes", 0, 180, 170, 580, 32, function(g, cf, k) Plants.bush(g, cf, k) end, wildKeep)
+	scatter(nil, "Ferns", 0, 180, 170, 560, 24, Plants.fern, wildKeep)
+	scatter(nil, "Mushrooms", 0, 180, 180, 540, 14, Plants.mushroom, wildKeep)
+	scatter(nil, "Flowers", 0, 200, 150, 560, 88, Plants.flowers, function(_, z, h) return z > 560 or h > 40 end)
+	scatter(nil, "Meadow Grass", 0, 200, 160, 560, 36, Plants.tuft, function(_, z, h) return z > 560 or h > 40 end)
+	scatter(nil, "Rocks", 0, 200, 200, 620, 32, Plants.rock, function(_, z) return z > 580 end)
+end
+
+-- extra points of interest and denser dressing, still built only from parts
+local function poiSign(parent, cf, text, color)
+	sign(parent, cf * CF(0, 7.2, 0), text, color, 16, 3.4)
+	for _, x in ipairs({ -6.4, 6.4 }) do
+		disc(parent, cf * CF(x, 3.2, 0), 0.28, 6.4, { color = hex("6B4A2B"), mat = "Wood", collide = true })
+	end
+end
+
+local function buildMapLife()
+	-- Spawn Beach
+	local m = model("Tide Pools", "beach")
+	local b = ground(100, 820)
+	poiSign(m, b * A(0, rad(200), 0), "🌊 TIDE POOLS", hex("1E6F8C"))
+	for i = 0, 4 do
+		local pool = part(m, { shape = "Ellipsoid", size = V(10 - i, 1.2, 8 - i * 0.6), cf = b * CF((i - 2) * 7, 0.4, (i % 2) * 5), color = hex("4EC6E0"), mat = "Glass", alpha = 0.25, collide = true })
+		Plants.rock(m, b * CF((i - 2) * 7 + 4, 0.2, 4), 0.55, hex("C9B79A"))
+		if i % 2 == 0 then PartKit.emitter(pool, { color = hex("BFF3FF"), rate = 3, size = 0.4, speed = 1, life = 1.2 }) end
+	end
+	m = model("Campfire Circle", "beach")
+	b = ground(-118, 742)
+	poiSign(m, b, "🔥 CAMPFIRE", hex("8A3B1E"))
+	for i = 0, 6 do
+		local a = i / 7 * 2 * pi
+		Plants.rock(m, b * CF(math.sin(a) * 6, 0, math.cos(a) * 6), 0.45, hex("8A7F78"))
+	end
+	disc(m, b * CF(0, 0.4, 0), 2.2, 0.6, { color = hex("3A2A22"), mat = "Slate", collide = true })
+	local fire = part(m, { shape = "Ellipsoid", size = V(2.2, 3.2, 2.2), cf = b * CF(0, 2.2, 0), color = hex("FF8A3D"), mat = "Neon" })
+	PartKit.light(fire, hex("FF8A3D"), 24, 1.6)
+	PartKit.emitter(fire, { texture = "rbxasset://textures/particles/fire_main.dds", color = hex("FFB14A"), rate = 10, size = 1.6, speed = 3, life = 0.7 })
+	m = model("Shell Garden", "beach")
+	b = ground(158, 748)
+	poiSign(m, b * A(0, rad(160), 0), "🐚 SHELL GARDEN", hex("C46B7A"))
+	for i = 0, 8 do
+		part(m, { shape = "Ellipsoid", size = V(2.4, 1.1, 1.8), cf = b * CF(math.sin(i * 1.3) * 6, 0.7, math.cos(i * 1.3) * 6) * A(0.2, i, 0.1), color = if i % 2 == 0 then hex("FFD9C7") else hex("FF9E8A"), shadow = true })
+	end
+
+	-- meadow secrets between the plaza and the outer zones
+	m = model("Standing Stones")
+	b = ground(230, 80)
+	poiSign(m, b, "🗿 STANDING STONES", hex("4A5568"))
+	for i = 0, 6 do
+		local a = i / 7 * 2 * pi
+		part(m, { size = V(3.2, 11 + (i % 3) * 2, 1.8), cf = b * CF(math.sin(a) * 12, 5.5, math.cos(a) * 12) * A(0, a, rad(4)), color = hex("9A938C"), mat = "Slate", collide = true, shadow = true })
+	end
+	m = model("Hunter Shrine")
+	b = ground(-188, 136)
+	poiSign(m, b * A(0, rad(-20), 0), "🏹 HUNTER SHRINE", hex("3E5C3A"))
+	part(m, { size = V(10, 1.2, 10), cf = b * CF(0, 0.6, 0), color = hex("C9B79A"), mat = "Limestone", collide = true, shadow = true })
+	pillar(m, b * CF(0, 1.2, 0), 9, 1.1, hex("EDE3CF"), "Limestone")
+	part(m, { size = V(1.2, 6, 0.4), cf = b * CF(0, 8, 0) * A(0, 0, rad(35)), color = hex("7A5233"), mat = "Wood" })
+	m = model("Moss Grotto")
+	b = ground(200, 250)
+	poiSign(m, b, "🪨 MOSS GROTTO", hex("2F6B45"))
+	Plants.rock(m, b * CF(-4, 0, 0), 1.8, hex("7D8A72"))
+	Plants.rock(m, b * CF(5, 0, 2), 1.5, hex("6E7A64"))
+	part(m, { size = V(12, 7, 3), cf = b * CF(0, 3.4, -5), color = hex("6E7A64"), mat = "Slate", collide = true, shadow = true })
+	for i = 0, 5 do Plants.fern(m, b * CF(-5 + i * 2, 0.2, 3), 1) end
+	local glow = part(m, { shape = "Ball", size = V(1.4, 1.4, 1.4), cf = b * CF(0, 2.2, -2), color = hex("9CFF7A"), mat = "Neon" })
+	PartKit.light(glow, hex("9CFF7A"), 18, 1.2)
+
+	-- plaza lanterns, kept outside the walking ring
+	m = model("Plaza Lanterns")
+	for i = 0, 7 do
+		local a = i / 8 * 2 * pi + pi / 8
+		lantern(m, CF(math.sin(a) * 74, 19, -60 + math.cos(a) * 74), if i % 2 == 0 then hex("FFE27A") else hex("FFD6EA"))
+	end
+
+	-- Ancient Desert
+	m = model("Caravan Camp", "desert")
+	b = ground(420, 400)
+	poiSign(m, b, "🐪 CARAVAN CAMP", hex("A56A2A"))
+	for i = 0, 2 do
+		local tent = b * CF((i - 1) * 12, 0, 0)
+		part(m, { shape = "Wedge", size = V(8, 6, 10), cf = tent * CF(-4, 3, 0) * A(0, pi / 2, 0), color = hex("D9A45B"), mat = "Fabric", collide = true, shadow = true })
+		part(m, { shape = "Wedge", size = V(8, 6, 10), cf = tent * CF(4, 3, 0) * A(0, -pi / 2, 0), color = hex("C46B3A"), mat = "Fabric", collide = true })
+	end
+	m = model("Fallen Colossus", "desert")
+	b = ground(760, 400) * A(0, rad(40), 0)
+	poiSign(m, b * CF(0, 0, 14), "🗿 FALLEN COLOSSUS", hex("8A5A28"))
+	part(m, { size = V(10, 8, 28), cf = b * CF(0, 4, 0) * A(0, 0, rad(78)), color = hex("D9A45B"), mat = "Sandstone", collide = true, shadow = true })
+	part(m, { shape = "Ellipsoid", size = V(12, 12, 11), cf = b * CF(14, 5, -4), color = hex("E3B566"), mat = "Sandstone", collide = true, shadow = true })
+	part(m, { size = V(4, 4, 16), cf = b * CF(-8, 3, 6) * A(0, 0.4, rad(70)), color = hex("D9A45B"), mat = "Sandstone", collide = true })
+	part(m, { size = V(5, 5, 14), cf = b * CF(6, 3, 10) * A(0, -0.3, rad(20)), color = hex("E3B566"), mat = "Sandstone", collide = true })
+	m = model("Oasis Well", "desert")
+	b = ground(486, 412)
+	disc(m, b * CF(0, 1.4, 0), 4.2, 2.6, { color = hex("C9B079"), mat = "Sandstone", collide = true, shadow = true })
+	disc(m, b * CF(0, 1.6, 0), 3.2, 2.2, { color = hex("3AA7C9"), mat = "Glass", alpha = 0.2 })
+	for _, s in ipairs({ -1, 1 }) do disc(m, b * CF(s * 3.4, 5, 0), 0.3, 8, { color = hex("7A5233"), mat = "Wood", collide = true }) end
+	part(m, { size = V(8, 0.6, 1.2), cf = b * CF(0, 9.2, 0), color = hex("7A5233"), mat = "Wood" })
+
+	-- Frozen Kingdom
+	m = model("Ice Fishing Hut", "frozen")
+	b = ground(560, -220)
+	poiSign(m, b, "🎣 ICE HUT", hex("3E6F8C"))
+	part(m, { size = V(12, 8, 10), cf = b * CF(0, 4, 0), color = hex("D9F2FF"), mat = "Ice", collide = true, shadow = true })
+	part(m, { size = V(13, 1.2, 11), cf = b * CF(0, 8.4, 0), color = hex("8CCBF2"), mat = "Ice", shadow = true })
+	part(m, { size = V(3.2, 5, 0.4), cf = b * CF(0, 2.6, -5.1), color = hex("3B4252") })
+	m = model("Frozen Falls", "frozen")
+	b = ground(660, -380)
+	poiSign(m, ground(640, -360), "🧊 FROZEN FALLS", hex("4F8FB0"))
+	for i = 0, 4 do
+		part(m, { size = V(10 - i, 8, 2.2), cf = b * CF(0, 4 + i * 5, -i * 1.4), color = hex("BFEBFF"), mat = "Ice", alpha = 0.15, collide = true, shadow = true })
+	end
+	m = model("Aurora Shrine", "frozen")
+	b = ground(660, -240)
+	poiSign(m, b, "🌌 AURORA SHRINE", hex("4C6FA8"))
+	disc(m, b * CF(0, 0.6, 0), 7, 1.2, { color = hex("E4F7FF"), mat = "Ice", collide = true })
+	for i = 0, 3 do
+		local crystal = part(m, { size = V(1.4, 8 - i, 1.4), cf = b * A(0, i * 1.5, 0) * CF(0, 4, -3), color = if i % 2 == 0 then hex("9FE6FF") else hex("C9A6FF"), mat = "Neon" })
+		if i == 0 then PartKit.light(crystal, hex("9FE6FF"), 22, 1.3) end
+	end
+
+	-- Underworld
+	m = model("Bone Garden", "underworld")
+	b = ground(-542, -176)
+	poiSign(m, b, "🦴 BONE GARDEN", hex("5A4638"))
+	for i = 0, 7 do
+		disc(m, b * CF(math.sin(i) * 6, 2.4, math.cos(i * 1.3) * 6) * A(rad(20), i, 0), 0.35, 5.2, { color = hex("EDE3CF"), mat = "Slate", collide = true })
+	end
+	m = model("Broken Gate", "underworld")
+	b = ground(-520, -120) * A(0, rad(20), 0)
+	poiSign(m, b * CF(0, 0, 12), "🚪 BROKEN GATE", hex("4A2A55"))
+	for _, s in ipairs({ -1, 1 }) do
+		part(m, { size = V(3, 16, 3), cf = b * CF(s * 7, 8, 0), color = hex("2B2230"), mat = "Basalt", collide = true, shadow = true })
+	end
+	part(m, { size = V(16, 2.4, 2.4), cf = b * CF(0, 16.4, 0) * A(0, 0, rad(12)), color = hex("3A2A44"), mat = "Basalt", collide = true })
+	m = model("Lost Altar", "underworld")
+	b = ground(-648, -158)
+	poiSign(m, b, "🕯️ LOST ALTAR", hex("6B2A3A"))
+	part(m, { size = V(8, 2, 5), cf = b * CF(0, 1.2, 0), color = hex("3A2A44"), mat = "Basalt", collide = true, shadow = true })
+	local ember = part(m, { shape = "Ellipsoid", size = V(1.6, 2.4, 1.6), cf = b * CF(0, 3.4, 0), color = hex("FF5A1F"), mat = "Neon" })
+	PartKit.light(ember, hex("FF5A1F"), 20, 1.3)
+
+	-- Olympus
+	m = model("Fallen Titan", "olympus")
+	b = ground(180, -320) * A(0, rad(-30), 0)
+	poiSign(m, b * CF(0, 0, 12), "⚡ FALLEN TITAN", hex("8A7340"))
+	part(m, { size = V(8, 7, 26), cf = b * CF(0, 3.6, 0) * A(0, 0, rad(82)), color = hex("EDE3CF"), mat = "Marble", collide = true, shadow = true })
+	part(m, { shape = "Ellipsoid", size = V(10, 10, 9), cf = b * CF(13, 4.5, 2), color = WHITE, mat = "Marble", collide = true, shadow = true })
+	part(m, { size = V(3.4, 3.4, 14), cf = b * CF(-7, 2.6, 4) * A(0, 0.5, rad(75)), color = hex("EDE3CF"), mat = "Marble", collide = true })
+	part(m, { size = V(4, 4, 12), cf = b * CF(5, 2.8, 9) * A(0, -0.35, rad(15)), color = WHITE, mat = "Marble", collide = true })
+	m = model("Olive Shrine", "olympus")
+	b = ground(-180, -300)
+	poiSign(m, b, "🫒 OLIVE SHRINE", hex("6B8F3A"))
+	disc(m, b * CF(0, 0.5, 0), 6, 1, { color = WHITE, mat = "Marble", collide = true })
+	Plants.round(m, b, 1.1)
+	brazier(m, b * CF(5, 0, 0), hex("FFD45E"))
+
+	-- Celestial
+	local moon = Heightmap.SkyIslands[2]
+	m = model("Moon Garden", "celestial")
+	b = CF(moon[1], moon[2], moon[3])
+	poiSign(m, b * CF(0, 0, 12), "🌙 MOON GARDEN", hex("6A5A9A"))
+	for i = 0, 7 do
+		local a = i / 8 * 2 * pi
+		Plants.crystal(m, b * CF(math.sin(a) * 10, 0, math.cos(a) * 10), 0.8, hex("C9BFFF"))
+	end
+	disc(m, b * CF(0, 0.5, 0), 5, 1, { color = hex("F4EFFF"), mat = "Marble", collide = true })
 end
 
 -- hidden relic: a glowing pickup, one per zone
@@ -687,7 +916,7 @@ function Scenery.build(root: Folder)
 		f.Parent = root
 		zoneFolders[id] = f
 	end
-	for _, step in ipairs({ buildBeach, buildPlaza, buildDesert, buildFrozen, buildUnderworld, buildOlympus, buildCelestial, buildMeadow }) do
+	for _, step in ipairs({ buildBeach, buildPlaza, buildDesert, buildFrozen, buildUnderworld, buildOlympus, buildCelestial, buildMeadow, buildMapLife }) do
 		step()
 		task.wait()
 	end

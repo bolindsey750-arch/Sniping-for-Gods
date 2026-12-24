@@ -47,6 +47,18 @@ Six zones, each with its own look, gods, price and one hidden relic:
 
 Also: a central plaza, 12 player bases along an avenue, shop stands, guide characters, three global leaderboards, lifts to the summit and the sky, and treasures to pick up.
 
+The island is dressed with part-built foliage and named points of interest. Scatter skips paths, water, steep ground, the plaza, the base avenue, and each point of interest. Terrain grass decoration stays off.
+
+| Area | Points of interest |
+|---|---|
+| Spawn Beach | Tide Pools, Campfire Circle, Shell Garden, plus palms, bushes, dune grass and driftwood |
+| Meadow and plaza | Standing Stones, Hunter Shrine, Moss Grotto, plaza lanterns, denser trees, bushes, ferns, mushrooms and flowers |
+| Ancient Desert | Caravan Camp, Fallen Colossus, Oasis Well, more cacti, reeds and desert shrubs |
+| Frozen Kingdom | Ice Fishing Hut, Frozen Falls, Aurora Shrine on the east ice, more snowy pines and frost bushes |
+| Underworld | Bone Garden, Broken Gate, Lost Altar, more dead trees and ash rocks |
+| Olympus Mountain | Fallen Titan, Olive Shrine, more olive trees and bushes |
+| Celestial Island | Moon Garden on the second sky island |
+
 ### Gods
 - 87 gods: 74 permanent and 13 seasonal, each with its own code-built 3D model.
 - 9 rarities: Common, Uncommon, Rare, Epic, Legendary, Mythical, Divine, Celestial, SECRET.

@@ -49,7 +49,7 @@ src/shared/            -> ReplicatedStorage.Shared (used by server and client)
   PartKit.luau, NumberFormat.luau, Net.luau
 src/server/            -> ServerScriptService.Server
   Main.server.luau     entry point: builds the world, starts services
-  World/               Terrain, Scenery (landmarks, characters, boards), Plots (bases)
+  World/               Terrain, Scenery (landmarks, foliage, points of interest, characters, boards), Plots (bases)
   Services/            one module per system
 src/client/            -> StarterPlayerScripts.Client
   Main.client.luau     entry point: loading screen, controllers, interface
@@ -189,7 +189,7 @@ Read `Trade.luau` and the "Trade crash safety" tests before changing any of this
 - Distant gods update every third frame.
 - Bases draw at most 70 nearby gods (24 on phones or low graphics).
 - Terrain is written in thin bands, about two seconds at server start.
-- Scenery is about 4,600 parts in total, spread over the island and streamed. (`npm run dump` prints part counts by zone.)
+- Scenery is about 6,500 parts in total, spread over the island and streamed. A 2026-12-23 dump counted 6,524 parts: beach 1,461, desert 794, frozen 960, underworld 539, olympus 557, celestial 292, plus meadow and plaza models on the island root. (`npm run dump` prints part counts by zone.)
 
 ## Shared memory architecture
 

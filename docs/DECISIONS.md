@@ -52,6 +52,14 @@ Add new entries at the top of the matching section. Don't delete old entries: ma
 
 ## Game decisions
 
+### 2026-12-23 — Extra map dressing stays part-built
+
+**Decision:** New foliage, props and points of interest are built from parts in `Scenery.luau`. Terrain grass decoration stays off. Scatter still skips paths, water, steep ground, the plaza, bases and each point of interest.
+
+**Reason:** The game has no uploaded assets. Terrain grass previously looked like fur in winter and costs performance. Part foliage keeps the same rule and can be streamed with the rest of the island.
+
+## Earlier game decisions
+
 Everything from here to "Open questions" dates from the first build on 2026-12-23.
 
 ## Foundations

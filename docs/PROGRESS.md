@@ -2,7 +2,7 @@
 
 Last updated: 2026-12-23
 
-**Current state:** the full first version is built. All automated tests pass. It runs in Roblox Studio without script errors, but only part of it has been playtested there. It has never been published or played by two real players.
+**Current state:** the full first version is built. All automated tests pass. It runs in Roblox Studio without script errors, but only part of it has been playtested there. It has never been published or played by two real players. A map upgrade with denser foliage and named points of interest is on `Bo's-Branch` and has not been walked in Studio yet.
 
 ## Completed
 
@@ -17,7 +17,7 @@ Last updated: 2026-12-23
 
 | System | Tests | Studio |
 |---|---|---|
-| Island, zones, landmarks | builds without errors | Spawn Beach and plaza only |
+| Island, zones, landmarks | builds without errors; 6,524 scenery parts | Spawn Beach and plaza only; new foliage and points of interest not walked yet |
 | Gods appear, move, flee | yes | yes |
 | Shooting, halo, capture, blessings | yes | yes |
 | Scope | yes | opens and closes; see "Needs checking" |
@@ -38,6 +38,8 @@ Last updated: 2026-12-23
 | Gamepad | firing and scope are bound | no; menus with a gamepad are untested |
 
 ## In progress
+
+- Map upgrade on `Bo's-Branch`: denser part-built foliage and named points of interest in every zone. Automated tests pass. Studio walkthrough of the new landmarks is still needed. Owner: Bo, issue [#5](https://github.com/bolindsey750-arch/Sniping-for-Gods/issues/5).
 
 Work is split into three sections. Each issue lists its tasks and main files. Ask the owner before working in another section.
 
@@ -75,14 +77,15 @@ These fixes are in the code, but weren't confirmed in Studio:
 
 ## Recommended next steps
 
-1. **Finish the Studio playtest.** Use the checklist in [TESTING.md](TESTING.md): menus, all six zones, each admin event, each season, a big reveal, the base at every level.
-2. **Two-player test:** trading, visiting, liking, shared gods, boss.
-3. **Saving test** in a private published copy: leave and rejoin, switch servers, trade and then leave at once.
-4. **Phone test** on a cheap device, then profile. Watch part counts near bases and in the Celestial zone.
-5. **Sound pass:** listen to everything, then add proper effects and music.
-6. **Create the Robux items** and paste in their ids. Test purchases before release.
-7. **Release tasks** in [SETUP_GUIDE.md](SETUP_GUIDE.md): server size, content questionnaire, icon and thumbnails.
-8. **Private soft launch.** Compare real progress with the simulator and adjust `Config`.
+1. **Walk the upgraded map in Studio** on `Bo's-Branch`: paths, bases, each new point of interest, and phone part counts near the plaza and bases.
+2. **Finish the Studio playtest.** Use the checklist in [TESTING.md](TESTING.md): menus, all six zones, each admin event, each season, a big reveal, the base at every level.
+3. **Two-player test:** trading, visiting, liking, shared gods, boss.
+4. **Saving test** in a private published copy: leave and rejoin, switch servers, trade and then leave at once.
+5. **Phone test** on a cheap device, then profile. Watch part counts near bases and in the Celestial zone. Scenery is now about 6,500 parts.
+6. **Sound pass:** listen to everything, then add proper effects and music.
+7. **Create the Robux items** and paste in their ids. Test purchases before release.
+8. **Release tasks** in [SETUP_GUIDE.md](SETUP_GUIDE.md): server size, content questionnaire, icon and thumbnails.
+9. **Private soft launch.** Compare real progress with the simulator and adjust `Config`.
 
 ### Ideas for later
 
@@ -94,4 +97,4 @@ These fixes are in the code, but weren't confirmed in Studio:
 
 ## Notes for the next session
 
-Read the newest file in `docs/handoffs/` before starting. Fetch and synchronize with the latest `origin/main` first. Say clearly whether something was checked in the simulated tests or in real Roblox Studio.
+Read the newest file in `docs/handoffs/` before starting, including `docs/handoffs/2026-12-23-grok-build-map-upgrade.md`. Fetch and synchronize with the latest `origin/main` first. Say clearly whether something was checked in the simulated tests or in real Roblox Studio. The map upgrade is on `Bo's-Branch` and still needs a Studio walkthrough.

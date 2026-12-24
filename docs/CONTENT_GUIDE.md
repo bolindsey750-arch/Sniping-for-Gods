@@ -32,9 +32,13 @@ This needs code as well as data:
 1. `Zones.luau`: entry in `Order` and `Info` (centre, radius, price, multipliers, arrival point, secret god).
 2. `Gods.luau`: gods for it, including at least one low rarity.
 3. `Heightmap.luau`: its shape and ground material, plus a path in `PATHS`.
-4. `Scenery.luau`: a builder for landmarks, and its relic.
+4. `Scenery.luau`: a builder for landmarks, foliage and points of interest, and its relic.
 5. `Quests.Relics`: the relic's name and hint. The Clover charm currently needs 6 relics (`UNLOCK` in `Progress.luau`).
 6. `Ambience.luau`: its mood in `MOOD`.
+
+## Map foliage and points of interest: `Scenery.luau`
+
+Keep new plants in `Scenery.Plants`. Use `scatter` for groups, and put a named model plus a sign for a landmark people should find. Add the landmark centre and radius to `POI_CLEAR` so trees do not grow through it. Stay on flat ground, off paths, and outside the plaza and base avenue (`|x| < 128` and `-150 < z < 480`). Do not turn terrain grass decoration back on. After a scenery change, dump the world and watch the part count, especially near bases.
 
 ## Quests, achievements and rewards: `Quests.luau`
 
