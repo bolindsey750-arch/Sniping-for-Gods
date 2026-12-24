@@ -39,7 +39,7 @@ This repository is the only official copy of the project. Every developer and ev
 
 - Do not develop in the original standalone project folder, a Studio-only place file, or any other independent copy.
 - Never leave important changes or knowledge only on one computer or inside an AI conversation.
-- The primary shared development branch is `main`.
+- `main` holds only what the group has approved. Each developer works on their own branch. See "Branches and approval".
 
 ## Before starting a coding session
 
@@ -54,9 +54,8 @@ Follow `docs/workflows/start-session.md`.
 
 ## During a session
 
-- Authorized developers and their AI coding agents may commit and push directly to `main`.
-- Feature branches and pull requests are optional. Use them when a change needs isolation or review.
-- After each meaningful set of changes: update the shared memory it affects, commit, fetch and synchronize with the latest remote branch, then push right away. Do not wait for the end of a long session.
+- Work on the branch of the developer you are helping: `finn`, `bo` or `ted`. If you do not know which developer that is, ask. Never commit or push to `main`.
+- After each meaningful set of changes: update the shared memory it affects, commit, fetch and synchronize with the latest remote branch, then push to that developer's branch right away. Do not wait for the end of a long session.
 - Fetch regularly. When others have changed the same area, merge their work and preserve it.
 - Run `tests/run_all.sh` before pushing. If something fails and you still need to push, say so in the commit message.
 - Keep changes scoped to the current task.
@@ -80,15 +79,33 @@ Follow `docs/workflows/end-session.md`.
 1. Write a session handoff in `docs/handoffs/` using `docs/handoffs/TEMPLATE.md`.
 2. Update the relevant project docs (`PROGRESS.md`, and `PROJECT.md`, `ARCHITECTURE.md`, or `DECISIONS.md` when those facts changed).
 3. Commit the code and the memory updates together when they belong to the same change.
-4. Fetch and synchronize with the latest remote branch, then push. Open or update a pull request only when using an optional feature branch.
+4. Fetch and synchronize with the latest remote branch, then push. When the work is ready for the group, open or update a pull request to `main`.
 
 A session handoff must include: summary of changes, decisions, modified files, testing results, unresolved issues, and recommended next steps.
 
+## Branches and approval
+
+| Branch | Who works on it |
+| --- | --- |
+| `main` | Nobody directly. The approved version of the game |
+| `finn` | Finn and their agents |
+| `bo` | Bo and their agents |
+| `ted` | Ted and their agents |
+
+1. Before starting, merge the latest `origin/main` into your branch.
+2. Commit and push to your branch as often as you like. The approved game does not change.
+3. When something is ready, open a pull request from your branch to `main`. Say what changed, how it was tested, and what was not tested.
+4. **Both other developers approve it on GitHub.** An AI agent must not approve a pull request, and must not merge one until both approvals are there and its developer asks for the merge.
+5. Merge with **Create a merge commit**. Do not squash or rebase, and do not delete the branch, because personal branches are reused.
+6. After any merge, everyone brings the new `main` into their own branch.
+
+A pull request contains everything on its branch that is not in `main` yet, including later pushes. Finish and merge one topic before starting the next. To work on two things at once, create a separate branch such as `feature/sandstorm`.
+
+Do not push to another developer's branch unless they ask.
+
 ## Git collaboration
 
-- Default and primary shared development branch: `main`.
-- Authorized developers and their agents may commit and push directly to `main`.
-- Feature branches and pull requests are optional.
+- Default branch: `main`. It changes only through approved pull requests.
 - Fetch and synchronize with the latest remote branch before starting work and again before every push.
 - If the remote moved, merge the latest changes and preserve other developers' work. Resolve conflicts carefully.
 - Never force-push, never rewrite shared history, and never overwrite another developer's commits.

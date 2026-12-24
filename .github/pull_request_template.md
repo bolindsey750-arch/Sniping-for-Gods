@@ -1,6 +1,6 @@
 ## Summary
 
-What changed and why. Pull requests are optional; direct commits to `main` are allowed.
+What changed and why. Both other developers must approve before this is merged. Use "Create a merge commit" and keep the branch.
 
 ## Shared memory
 

@@ -6,7 +6,17 @@ Add new entries at the top of the matching section. Don't delete old entries: ma
 
 ## Collaboration
 
+### 2026-12-23 — Personal branches and group approval
+
+**Decision:** Each developer works on their own branch: `finn`, `bo` or `ted`. Changes reach `main` only through a pull request that both other developers approve. The steps are under "Branches and approval" in `AGENTS.md`.
+
+**Reason:** Everyone can change the game freely without changing the shared version until the group agrees.
+
+**Cost:** Work waits for two approvals, and each branch must bring in `main` regularly to avoid conflicts.
+
 ### 2026-12-23 — Direct collaboration on `main`
+
+**Replaced by:** Personal branches and group approval.
 
 **Decision:** `main` is the primary shared development branch. Authorized developers and their AI coding agents may commit and push directly to `main`. Feature branches and pull requests are optional. Agents must fetch and synchronize with the latest remote branch before starting work and before every push, commit and push meaningful completed changes, preserve other developers' work, and never force-push or overwrite Git history.
 

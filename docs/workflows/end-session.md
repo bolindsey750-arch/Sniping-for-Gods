@@ -28,7 +28,7 @@ Do not save commits and pushes for this procedure. Push each meaningful change a
    - Recommended next steps
 6. Scan the diff for secrets, `.env` files, credentials, and private conversation logs. Remove any that appear.
 7. Fetch `origin` and synchronize with the latest remote branch before pushing. Merge `origin/main` when the remote moved, and preserve other developers' work. Resolve conflicts carefully.
-8. Commit the work and the memory updates. Push without force. Direct pushes to `main` are allowed. If you used an optional feature branch, push that branch; a pull request is optional.
+8. Commit the work and the memory updates. Push your developer's branch without force. Never push to `main`. When the work is ready for the group, open or update a pull request to `main` and leave the approval to the other two developers.
 9. Confirm nothing important exists only on your computer or in the conversation.
 
 ## Keep memory accurate
