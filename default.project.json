@@ -20,12 +20,12 @@
     },
     "Workspace": {
       "$className": "Workspace",
-      "$properties": { "StreamingEnabled": true, "StreamingMinRadius": 256, "StreamingTargetRadius": 900, "Gravity": 150, "FallenPartsDestroyHeight": -200 },
-      "Terrain": { "$className": "Terrain", "$properties": { "Decoration": false } }
+      "$properties": { "StreamingEnabled": false, "Gravity": 150, "FallenPartsDestroyHeight": -200 },
+      "Terrain": { "$className": "Terrain" }
     },
     "Lighting": {
       "$className": "Lighting",
-      "$properties": { "Ambient": [0.45, 0.45, 0.52], "OutdoorAmbient": [0.55, 0.56, 0.66], "Brightness": 2.1, "ClockTime": 14.2, "GeographicLatitude": 28, "GlobalShadows": true, "Technology": "Future", "EnvironmentDiffuseScale": 0.6, "EnvironmentSpecularScale": 0.6, "ShadowSoftness": 0.25 },
+      "$properties": { "Ambient": [0.45, 0.45, 0.52], "OutdoorAmbient": [0.55, 0.56, 0.66], "Brightness": 2.1, "ClockTime": 15.6, "GeographicLatitude": 28, "GlobalShadows": true, "Technology": "Future", "EnvironmentDiffuseScale": 0.6, "EnvironmentSpecularScale": 0.6, "ShadowSoftness": 0.25 },
       "Atmosphere": { "$className": "Atmosphere", "$properties": { "Density": 0.28, "Offset": 0.15, "Color": [0.78, 0.89, 1.0], "Decay": [0.55, 0.72, 0.95], "Glare": 0.1, "Haze": 1.1 } },
       "Bloom": { "$className": "BloomEffect", "$properties": { "Intensity": 0.3, "Size": 24, "Threshold": 1.8 } },
       "Color": { "$className": "ColorCorrectionEffect", "$properties": { "Saturation": 0.16, "Contrast": 0.07, "Brightness": 0.01 } },

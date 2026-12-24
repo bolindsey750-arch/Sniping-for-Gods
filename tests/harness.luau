@@ -14,7 +14,7 @@ function H.boot(opts)
 	H.S = nil
 	-- reach the services through the same module cache the server uses
 	local probe = M.new("ModuleScript")
-	M.sources[probe] = "local s={} for _,m in ipairs(game.ServerScriptService.Server.Services:GetChildren()) do s[m.Name]=require(m) end s.Formulas=require(game.ReplicatedStorage.Shared.Formulas) s.GodPath=require(game.ReplicatedStorage.Shared.GodPath) s.Gods=require(game.ReplicatedStorage.Shared.Config.Gods) s.Net=require(game.ReplicatedStorage.Shared.Net) return s"
+	M.sources[probe] = "local s={} for _,m in ipairs(game.ServerScriptService.Server.Services:GetChildren()) do s[m.Name]=require(m) end local R=game.ReplicatedStorage.Shared for _,n in ipairs({'Odds','Walk','GodRegistry','Net','Layout'}) do s[n]=require(R[n]) end for _,n in ipairs({'Zones','Rarities','Snipers','Balance'}) do s[n]=require(R.Config[n]) end return s"
 	probe.Parent = SSS
 	H.S = M.run(probe, true)
 	return H.S
@@ -43,17 +43,14 @@ function H.section(n) print("\n== " .. n) end
 function H.errors(where)
 	for _, e in ipairs(M.takeErrors()) do H.failed += 1 print("  ERROR in " .. where .. ": " .. e) end
 end
--- aim and fire at a sighting the way the client does
-function H.shoot(player, s, how)
+-- aim and fire at a walking god the way the client does. how = "head" or nil
+function H.shoot(player, w, how, tweak)
 	local S = H.S
-	local root = player.Character.HumanoidRootPart
-	local t = S.Sightings.now()
-	local target = S.Sightings.position(s, t)
-	if how == "halo" or how == "head" then target += S.GodPath.HeadOffset * s.scale end
-	local origin = root.Position + M.game.Workspace.CurrentCamera.CFrame.Position * 0
-	local V = getmetatable(origin)
-	local dir = (target - origin).Unit
-	S.Capture.shoot(player, s.id, origin, dir, t)
+	local origin = player.Character.HumanoidRootPart.Position
+	local t = S.Hunt.now()
+	local target = if how == "head" then S.Walk.head(w, t) else S.Walk.position(w, t)
+	if tweak then target += tweak end
+	return S.Hunt.shoot(player, w.id, origin, (target - origin).Unit, t)
 end
 function H.finish()
 	print(string.format("\n%d passed, %d failed", H.passed, H.failed))

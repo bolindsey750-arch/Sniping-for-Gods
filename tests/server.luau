@@ -1,301 +1,96 @@
 --!nocheck
+-- The real server in the simulated engine: spawning, shots, rewards, economy, cheating, saving.
 local H = require("./harness")
-local M, ok = H.M, H.ok
-local V3 = require("@lune/roblox").Vector3
-local CF = require("@lune/roblox").CFrame
-
+local M, ok, act = H.M, H.ok, H.act
+local rbx = require("@lune/roblox")
+local V = rbx.Vector3.new
 H.section("Boot")
 local S = H.boot()
 H.errors("boot")
-ok(M.game.ReplicatedStorage:GetAttribute("ServerReady") == true, "server reaches ready")
-ok(#M.game.Workspace.Bases:GetChildren() == 12, "12 plots exist")
-
-H.section("Join and first captures")
-local kai = H.join("Kai", 101)
-local p = S.Data.get(kai)
+local a = H.join("Ada", 101)
+local p = S.Data.get(a)
 ok(p and p.ready, "player loads")
-ok(p.plot == 1, "gets a plot")
-ok(kai.Character:FindFirstChildOfClass("Tool") ~= nil, "holds a sniper")
-local good, hello = H.act(kai, "hello")
-ok(good and hello.state.glory == 0 and hello.admin == true, "hello returns state")
-ok(hello.state.receipts == nil and hello.state.trades == nil, "private save fields are not sent")
-M.advance(3)
-local function first(q) for _, s in pairs(q.sights) do return s end end
-local s = first(p)
-ok(s ~= nil, "a god appears")
-ok(s and s.god == "pan", "first sighting is scripted")
-local guard = 0
-while p.data.stat.captures < 5 and guard < 600 do
-	guard += 1
-	local x = first(p)
-	if x then H.shoot(kai, x, if guard % 2 == 0 then "halo" else nil) end
-	M.advance(1.2, 0.1)
-end
-ok(p.data.stat.captures >= 5, "captures work (" .. p.data.stat.captures .. " in " .. guard .. " tries)")
-ok(p.data.glory > 50, "captures pay Glory")
-ok(p.data.index.pan == 1, "index records gods")
-ok(p.data.tut >= 2, "tutorial advances")
-H.errors("captures")
+a.Character:PivotTo(rbx.CFrame.new(0, 42, 4))
+M.advance(6)
+local n = 0 for _ in pairs(S.Hunt.walkers) do n += 1 end
+ok(n >= 12, n .. " gods are crossing")
+ok(a.Character:FindFirstChildOfClass("Tool") ~= nil, "a rifle in hand")
 
-H.section("Shot validation")
-p.fire = 0
-M.advance(3)
-local x = first(p)
-local root = kai.Character.HumanoidRootPart
-local now = S.Sightings.now()
-local pos = S.Sightings.position(x, now)
-local dir = (pos - root.Position).Unit
-local function why(o, d, t) return (S.Capture.check(p, x, o, d, t or now, now)) end
-ok(why(root.Position, dir) == nil, "honest shot accepted")
-do
-	local headDir = ((pos + S.GodPath.HeadOffset * x.scale) - root.Position).Unit
-	local _, _, headHit = S.Capture.check(p, x, root.Position, headDir, now, now)
-	ok(headHit == true, "head shot is a weak spot")
-	local oldHalo = pos + V3.new(0, 4.1, 0) * x.scale
-	local _, _, oldHit = S.Capture.check(p, x, root.Position, (oldHalo - root.Position).Unit, now, now)
-	ok(oldHit ~= true, "the old halo point is not a head shot")
+local function fresh(zone, god) p.reload, p.nextCatch = 0, 0 local w = S.Hunt.send(zone, god) M.advance(2.5) return w end
+H.section("Shots")
+local w = fresh("beach", "pan")
+ok(H.shoot(a, w) == "hit", "a body shot catches the god")
+ok(p.data.index.pan and p.data.index.pan.n == 1 and S.Data.godCount(p) == 1, "it lands in the collection and the index")
+local e for _, g in pairs(p.data.gods) do e = g end
+ok(math.abs(e.o * S.Odds.of("pan", e.s, e.v, 1) - 1) < 1e-6, "the stored odds are the true odds")
+p.reload = 0 ok(H.shoot(a, w) == "gone", "the same god can't be caught twice")
+w = fresh("beach", "flora")
+ok(H.shoot(a, w, nil, V(0, 40, 0)) == "miss", "a miss is a miss")
+ok(H.shoot(a, w) == "reload", "no shooting while reloading")
+p.reload = 0 ok(H.shoot(a, w, "head") == "hit" and p.data.stat.heads == 1, "head shots are recognised")
+w = fresh("desert", "bes") ok(H.shoot(a, w) == "locked", "locked zones are safe")
+p.data.zones.desert = true
+w = fresh("desert", "bes") ok(H.shoot(a, w) == "range", "the first rifle can't reach the desert")
+p.data.sniper = "military" w = fresh("desert", "bes") ok(H.shoot(a, w) == "hit", "a better rifle can")
+p.data.sniper = "wooden"
+H.section("Cheating")
+w = fresh("beach", "pan")
+local far = V(0, 42, -120)
+ok(S.Hunt.shoot(a, w.id, far, V(0, 0, -1), S.Hunt.now()) == "origin", "shots start at the player")
+ok(S.Hunt.shoot(a, w.id, a.Character.HumanoidRootPart.Position, V(0, 0, -3), S.Hunt.now()) == "bad", "directions are unit vectors")
+for _, junk in ipairs({ { "x" }, { 1, 2, 3, 4 }, { w.id, V(0 / 0, 0, 0), V(0, 0, 1), 1 }, {} }) do p.reload = 0 S.Hunt.shoot(a, table.unpack(junk)) end
+p.reload = 0
+local o = a.Character.HumanoidRootPart.Position
+ok(S.Hunt.shoot(a, w.id, o, (S.Walk.position(w, w.t + 11.5) - o).Unit, S.Hunt.now() + 9) == "miss", "nobody shoots into the future")
+for _, t in ipairs({ { "buySniper", "infinity" }, { "buySniper", "nope" }, { "unlockZone", "celestial" }, { "expand" }, { "sell", { "abc" } }, { "adminNope" }, { "place", "zzz" }, { "setting", "sfx", 0, 5 } }) do
+	ok(act(a, table.unpack(t)) == false, "refused: " .. t[1])
 end
-ok(why(root.Position + V3.new(60, 0, 0), dir) == "origin", "shot from far away rejected")
-ok(why(root.Position, -dir) == "miss", "shot in the wrong direction rejected")
-ok(why(root.Position, dir * 5) == "direction", "fake direction rejected")
-ok(why(root.Position, dir, now - 5) == "time", "old timestamp rejected")
-ok(why(root.Position, dir, now + 5) == "time", "future timestamp rejected")
-M.raycast = function() return { Position = root.Position + dir * 5 } end
-ok(why(root.Position, dir) == "wall", "shot through a wall rejected")
-M.raycast = nil
-local far = table.clone(x) far.anchor = pos + dir * 5000 far.style = "drift"
-local farPos = S.Sightings.position(far, now)
-ok((S.Capture.check(p, far, root.Position, (farPos - root.Position).Unit, now, now)) == "range", "shot past sniper range rejected")
-S.Capture.Rejects = {}
-for _ = 1, 20 do S.Capture.shoot(kai, -1, root.Position, dir, now) end
-ok((S.Capture.Rejects.rate or 0) >= 18, "rapid fire rejected")
-S.Capture.shoot(kai, "x", root.Position, dir, now)
-S.Capture.shoot(kai, x.id, root.Position, dir, 0 / 0)
-S.Capture.shoot(kai, x.id, V3.new(0 / 0, 0, 0), dir, now)
-S.Capture.shoot(kai, x.id, nil, nil, nil)
-H.errors("shot validation")
-
-H.section("Requests are validated")
-ok(H.act(kai, "nope") == false, "unknown request refused")
-ok(H.act(kai, "upgrade", "luck", 0 / 0) == false, "NaN refused")
-ok(H.act(kai, "upgrade", { 1 }, 1) == false, "wrong type refused")
-ok(H.act(kai, "upgrade", "luck", 5) == false, "odd amount refused")
-ok(H.act(kai, "buySniper", "infinity") == false, "can't skip to the best sniper")
-ok(H.act(kai, "buyZone", "celestial") == false, "can't skip zones")
-ok(H.act(kai, "travel", "olympus") == false, "can't travel to a locked zone")
-ok(H.act(kai, "equipSkin", "galaxy") == false, "can't wear unowned skins")
-ok(H.act(kai, "place", "fakeuid") == false, "can't place a god you don't own")
-ok(H.act(kai, "setting", "__index", true) == false, "bad setting refused")
-ok(H.act(kai, "treasure", 1) == false, "treasure needs you to be there")
-ok(H.act(kai, "relic", "beach") == false, "relic needs you to be there")
-H.errors("requests")
+H.errors("cheating")
 
 H.section("Economy")
-p.data.glory = 1e9
-local before = S.Data.stats(p).luck
-ok(H.act(kai, "upgrade", "luck", 10), "buy 10 luck")
-ok(p.data.upgrades.luck == 10 and S.Data.stats(p).luck > before, "luck goes up")
-for _, id in ipairs({ "power", "glory", "passive", "bind", "speed", "crit", "range", "walk" }) do ok(H.act(kai, "upgrade", id, 1), "buy " .. id) end
-ok(kai.Character.Humanoid.WalkSpeed == 19, "walk speed applied")
-ok(H.act(kai, "upgrade", "walk", 0), "buy max") ok(H.act(kai, "upgrade", "walk", 1) == false or p.data.upgrades.walk <= 20, "max level respected")
-ok(H.act(kai, "buySniper", "basic") and H.act(kai, "buySniper", "military"), "buy snipers in order")
-ok(p.data.sniper == "military" and kai.Character:FindFirstChildOfClass("Tool") ~= nil, "new sniper equipped")
-ok(H.act(kai, "equipSniper", "wooden") and p.data.sniper == "wooden", "swap back")
-H.act(kai, "equipSniper", "military")
-ok(H.act(kai, "buyZone", "desert"), "unlock the desert")
-ok(H.act(kai, "travel", "desert"), "travel there")
-ok((kai.Character.HumanoidRootPart.Position - V3.new(420, 20, 300)).Magnitude < 40, "arrives in the desert")
-M.advance(4)
-ok(p.zoneNow == "desert", "zone changes")
-local allDesert = true
-for _, q in pairs(p.sights) do if q.kind == "god" and S.Gods.Info[q.god].zone ~= "desert" and not S.Gods.Info[q.god].season then allDesert = false end end
-if not allDesert then for _, q in pairs(p.sights) do print(q.god, q.zone, q.anchor) end end
-ok(allDesert, "desert gods appear in the desert")
-H.act(kai, "travel", "base")
-H.errors("economy")
+local g0 = p.data.glory
+ok(act(a, "placeBest"), "gods go on display") M.advance(3)
+ok(p.data.glory > g0 and S.Data.income(p) > 0, "they earn Glory")
+p.data.glory = 1e6
+ok(act(a, "buySniper", "basic") and p.data.sniper == "basic" and p.data.glory < 1e6, "buying a rifle equips it")
+ok(act(a, "buySniper", "golden") == false, "rifles are bought in order")
+ok(act(a, "equipSniper", "wooden") and p.data.sniper == "wooden", "owned rifles can be swapped")
+ok(act(a, "unlockZone", "frozen") and p.data.zones.frozen, "a zone opens")
+ok(act(a, "expand") and p.data.baseLevel == 2, "the temple grows")
+local uid for k in pairs(p.data.gods) do uid = k end
+local before, worth = p.data.glory, S.Odds.price(p.data.gods[uid])
+local sold, sum = act(a, "sell", { uid, uid })
+ok(sold and sum == worth and p.data.gods[uid] == nil, "selling pays once") M.advance(0.5)
+local still = false for _, u in pairs(p.data.placed) do if u == uid then still = true end end ok(not still, "sold gods leave the temple")
+ok(act(a, "go", "temple") and act(a, "setting", "keep", 3) and p.data.settings.keep == 3, "travel and settings")
+a.Character:PivotTo(rbx.CFrame.new(0, 42, 4))
+p.testLuck = 0.000001 -- plain results only
+local had = S.Data.godCount(p) p.data.index.galene = { n = 1, best = 1, s = 1, v = 1 }
+w = fresh("beach", "galene") H.shoot(a, w) ok(S.Data.godCount(p) == had, "plain duplicates can be sold automatically")
+p.testLuck = nil p.data.settings.keep = 1
 
-H.section("Base")
-ok(H.act(kai, "placeBest"), "place best")
-local n = 0 for _ in pairs(p.data.placed) do n += 1 end
-ok(n == 5, "fills the 5 starting slots")
-ok(S.Data.income(p) > 0, "gods earn income")
-local g0 = p.data.totalGlory M.advance(5) ok(p.data.totalGlory > g0, "income arrives over time")
-p.data.glory = 1e12
-for lvl, slots in ipairs({ 10, 20, 35, 50 }) do ok(H.act(kai, "upgradeBase") and S.Formulas.slots(p.data, p.passes) == slots, "base level " .. (lvl + 1) .. " = " .. slots .. " slots") end
-ok(H.act(kai, "upgradeBase") == false, "base max level")
-ok(H.act(kai, "theme", "galaxy") and H.act(kai, "buyDecor", "fountain") and H.act(kai, "setDecor", 1, "fountain"), "theme and decor")
-ok(H.act(kai, "setDecor", 1, "portal") == false, "unowned decor refused")
-local uid = next(p.data.gods)
-local function placedUid() for _, u in pairs(p.data.placed) do return u end end
-ok(H.act(kai, "sell", { placedUid() }) == false, "placed gods can't be sold")
-H.act(kai, "unplace", placedUid())
-local free for u in pairs(p.data.gods) do local isP = false for _, q in pairs(p.data.placed) do if q == u then isP = true end end if not isP then free = u end end
-ok(H.act(kai, "lock", free, true) and H.act(kai, "sell", { free }) == false, "locked gods can't be sold")
-H.act(kai, "lock", free, false)
-ok(H.act(kai, "sell", { free, free }) and p.data.gods[free] == nil, "selling works, and only once")
-H.errors("base")
-
-H.section("Rewards, quests, achievements")
-ok(H.act(kai, "claimDaily"), "daily reward") ok(H.act(kai, "claimDaily") == false, "only once a day")
-ok(H.act(kai, "claimPlay", 6) == false, "playtime gift needs time")
-p.data.play.seconds = 4000 ok(H.act(kai, "claimPlay", 1) and H.act(kai, "claimPlay", 1) == false, "playtime gift once")
-local q = p.data.quests.daily[1]
-ok(#p.data.quests.daily == 3 and #p.data.quests.weekly == 3, "quests assigned")
-ok(H.act(kai, "claimQuest", q.id) == false or q.n > 0, "unfinished quest refused")
-q.n = 9999 ok(H.act(kai, "claimQuest", q.id) and H.act(kai, "claimQuest", q.id) == false, "quest pays once")
-p.data.stat.captures = 12 ok(H.act(kai, "claimAch", "captures") and H.act(kai, "claimAch", "captures") == false, "achievement tier pays once")
+H.section("Rare finds and other players")
+local b = H.join("Bo", 102) local q = S.Data.get(b) b.Character:PivotTo(rbx.CFrame.new(20, 42, 4))
+ok(q.plot ~= p.plot, "everyone gets a temple")
+w = fresh("beach", "pontus") M.sent = {}
+ok(H.shoot(a, w) == "hit", "a Secret god is caught")
+q.reload = 0 ok(H.shoot(b, w) == "hit", "and a friend can still catch the same one")
+local feats = 0 for _, m in ipairs(M.sent or {}) do if m.args[1] == "feat" then feats += 1 end end
+ok(feats >= 2 and #S.Fame.today >= 1, "the server hears about it")
+p.testLuck = 1e5 for _ = 1, 12 do S.Hunt.reward(p, "zeus", true, 700) end p.testLuck = nil
+local top = 1 for _, x in pairs(p.data.gods) do top = math.max(top, x.s) end ok(top >= 4, "luck brings giants (size " .. top .. ")")
+for i = 1, 210 do S.Data.addGod(p, { g = "pan", s = 1, v = 1, o = 5, t = 0 }) end
+w = fresh("beach", "pan") ok(H.shoot(a, w) == "full", "a full collection stops the hunt")
 H.errors("rewards")
 
-H.section("Ascending")
-p.data.glory = 10 ok(H.act(kai, "rebirth") == false, "needs Glory") M.advance(3)
-p.data.glory = 1e9
-local gods0 = S.Data.godCount(p)
-ok(H.act(kai, "rebirth"), "ascends")
-ok(p.data.rebirths == 1 and p.data.starsLeft >= 5 and next(p.data.upgrades) == nil and p.data.sniper == "wooden", "resets the right things")
-ok(S.Data.godCount(p) == gods0 and p.data.zones.desert, "keeps gods and zones")
-ok(H.act(kai, "starUpgrade", "starLuck"), "buy a star perk")
-p.data.charms.idol = true ok(H.act(kai, "charm", "idol", true) and #p.data.charmsOn == 1, "equip a charm")
-p.data.charms.eagle = true ok(H.act(kai, "charm", "eagle", true) == false, "charm slots respected")
-p.data.potions.luck = 1 local l0 = S.Data.stats(p).luck ok(H.act(kai, "potion", "luck") and math.abs(S.Data.stats(p).luck / l0 - 2) < 0.01, "luck potion doubles luck")
-ok(H.act(kai, "potion", "luck") == false, "no potion, no boost")
-H.errors("ascending")
-
-H.section("Trading")
-local mia = H.join("Mia", 202)
-local m = S.Data.get(mia)
-H.act(mia, "hello")
-local ua, ub = S.Data.addGod(p, { id = "zeus", t = 1 }), S.Data.addGod(m, { id = "pan", t = 1 })
-ok(H.act(kai, "tradeRequest", 101) == false, "can't trade with yourself") M.advance(1.5)
-ok(H.act(kai, "tradeRequest", 202), "request") ok(H.act(mia, "tradeAnswer", 101, true), "accept")
-ok(H.act(kai, "tradeOffer", ua, true) and H.act(mia, "tradeOffer", ub, true), "offers")
-ok(H.act(kai, "tradeOffer", ub, true) == false, "can't offer someone else's god")
-ok(H.act(kai, "sell", { ua }) == false, "offered gods can't be sold")
-ok(H.act(mia, "place", ub) == false, "offered gods can't be placed")
-ok(H.act(kai, "tradeReady", true) == false, "must wait after a change")
-M.advance(2.5)
-ok(H.act(kai, "tradeReady", true) and H.act(mia, "tradeReady", true), "both ready")
-M.advance(2) ok(p.data.gods[ua] ~= nil, "nothing moves during the countdown")
-H.act(mia, "tradeOffer", ub, false) M.advance(8)
-ok(p.data.gods[ua] ~= nil and S.Trade.isTrading(p), "changing the offer cancels the countdown (anti-scam)")
-H.act(mia, "tradeOffer", ub, true) M.advance(2.5)
-H.act(kai, "tradeReady", true) H.act(mia, "tradeReady", true) M.advance(8)
-ok(m.data.gods[ua] and p.data.gods[ub] and not p.data.gods[ua] and not m.data.gods[ub], "gods swap")
-ok(not S.Trade.isTrading(p), "trade closes")
-local ledger = M.raw(M.stores["DataStoreSFG_Trades_v1"]).data
-local left = 0 for k, v in pairs(ledger) do if k:sub(1, 2) == "t_" then left += 1 end end
-ok(left == 0, "ledger is cleaned up")
-H.errors("trading")
-
-H.section("Trade crash safety")
-local function setup()
-	M.advance(21)
-	H.act(kai, "tradeRequest", 202) H.act(mia, "tradeAnswer", 101, true)
-	local a, b = S.Data.addGod(p, { id = "hera", t = 1 }), S.Data.addGod(m, { id = "flora", t = 1 })
-	S.Data.save(p) S.Data.save(m)
-	H.act(kai, "tradeOffer", a, true) H.act(mia, "tradeOffer", b, true) M.advance(2.5)
-	H.act(kai, "tradeReady", true) H.act(mia, "tradeReady", true)
-	return a, b
-end
-local a1, b1 = setup()
-M.storeDown = true M.advance(8) M.storeDown = false
-ok(p.data.gods[a1] and m.data.gods[b1] and not S.Trade.isTrading(p), "store outage cancels cleanly, nobody loses anything")
-M.advance(15)
--- crash after the ledger write but before the saves
-local a2, b2 = setup()
-local realSave = S.Data.save
-S.Data.save = function() return false end
-M.advance(8)
-S.Data.save = realSave
-local function reload(id)
-	local rec = M.raw(M.stores["DataStoreSFG_Players_v1"]).data["u_" .. id]
-	local fake = { userId = id, data = rec.data }
-	S.Trade.recover(fake)
-	S.Trade.recover(fake)
-	return fake.data.gods
-end
-local ga, gb = reload(101), reload(202)
-ok(ga[b2] and not ga[a2] and gb[a2] and not gb[b2], "ledger completes an interrupted trade for both players, once")
-H.errors("trade safety")
-
-H.section("Events, seasons, admin")
-ok(S.Season.mainId() == nil or type(S.Season.mainId()) == "string", "season evaluated: " .. tostring(S.Season.mainId()))
-ok(H.act(kai, "adminSeason", "winter") and S.Season.mainId() == "winter", "admin forces winter")
-p.data.tokens.winter = 5000
-ok(H.act(kai, "seasonBuy", "sniper") and p.data.snipers.frostbite, "buy winter sniper")
-ok(H.act(kai, "seasonBuy", "charm") and H.act(kai, "seasonBuy", "decor_snowman") and H.act(kai, "seasonBuy", "luckPotion"), "buy event items")
-ok(H.act(kai, "seasonBuy", "decor_eggs") == false, "wrong-season item refused")
-for _, sid in ipairs({ "christmas", "summer", "halloween", "easter", "none", "auto" }) do ok(H.act(kai, "adminSeason", sid), "season " .. sid) end
-H.act(kai, "adminSeason", "halloween")
-for _, id in ipairs({ "luck10", "massive", "golden", "raining", "meteor", "secrets", "boss" }) do
-	ok(H.act(kai, "adminEvent", id, "here"), "event " .. id)
-	M.advance(6)
-	H.errors("event " .. id)
-end
-ok(S.Events.multipliers().luck >= 20, "event luck stacks")
-local boss for _, s in pairs(S.Sightings.shared()) do if s.boss then boss = s end end
-ok(boss ~= nil, "boss appears")
-local stars0 = p.data.starsLeft
-if boss then
-	kai.Character:PivotTo(CF.new(S.Sightings.position(boss, S.Sightings.now()) + V3.new(60, -40, 0)))
-	for _ = 1, 300 do
-		if not S.Sightings.shared()[boss.id] then break end
-		H.shoot(kai, boss) M.advance(1.1, 0.1)
-	end
-	ok(not S.Sightings.shared()[boss.id], "boss can be beaten")
-	ok(p.data.starsLeft > stars0, "boss pays out")
-end
-ok(H.act(kai, "adminStop"), "stop all") 
-M.studio = false
-local bob = H.join("Bob", 404)
-ok(H.act(bob, "adminEvent", "luck10", "here") == false, "outside Studio, normal players are refused")
-ok(H.act(bob, "buyRobux", "VIP") == false, "unset products are off in the live game")
-M.studio = true
-H.errors("events")
-
-H.section("Robux")
-ok(H.act(kai, "buyRobux", "VIP") and p.passes.VIP, "Studio test pass")
-S.Store._productById[555] = { key = "Luck15", id = 555, name = "x2 Luck", boost = "luck", seconds = 900, luck = true }
-local info = { PlayerId = 101, ProductId = 555, PurchaseId = "r1" }
-local b0 = p.data.boosts.luck or 0
-local d1 = S.Store.receipt(info) local b1x = p.data.boosts.luck
-local d2 = S.Store.receipt(info)
-ok(d1.Name == "PurchaseGranted" and d2.Name == "PurchaseGranted" and p.data.boosts.luck == b1x and b1x > b0, "receipt granted exactly once")
-M.storeDown = true
-info.PurchaseId = "r2"
-local d3 M.task.spawn(function() d3 = S.Store.receipt(info) end) M.advance(10) M.storeDown = false
-ok(d3 and d3.Name == "NotProcessedYet", "unsaved purchase is not confirmed")
-local d4 = S.Store.receipt(info) ok(d4.Name == "PurchaseGranted", "and is confirmed on retry")
-ok(S.Store.receipt({ PlayerId = 999, ProductId = 555, PurchaseId = "r3" }).Name == "NotProcessedYet", "absent player waits")
-p.canBuyLuck = false ok(H.act(kai, "buyRobux", "Luck15") == false, "luck boosts blocked where restricted")
-H.errors("robux")
-
 H.section("Saving")
-local glory = p.data.glory
-M.removePlayer(kai) M.advance(4)
-local rec = M.raw(M.stores["DataStoreSFG_Players_v1"]).data.u_101
-ok(rec and rec.lock == nil and rec.data.rebirths == 1, "saves and unlocks on leave")
-rec.data.last = rec.data.last - 7200
-local kai2 = H.join("Kai", 101)
-local p2 = S.Data.get(kai2)
-ok(p2.ready and p2.data.rebirths == 1 and S.Data.godCount(p2) > 3, "reloads the same save")
-ok(p2.offline and p2.offline.amount > 0, "offline income offered")
-ok(H.act(kai2, "claimOffline") and H.act(kai2, "claimOffline") == false, "offline income once")
-M.removePlayer(kai2) M.advance(3)
-rec.lock = nil
-M.raw(M.stores["DataStoreSFG_Players_v1"]).data.u_101.lock = { job = "other-server", t = M.epoch + M.now }
-local kai3 = M.addPlayer("Kai", 101) M.advance(20)
-ok(not (S.Data.get(kai3) and S.Data.get(kai3).ready), "waits while another server holds the save")
-M.raw(M.stores["DataStoreSFG_Players_v1"]).data.u_101.lock = nil M.advance(8)
-ok(S.Data.get(kai3) and S.Data.get(kai3).ready, "loads once released")
-M.storeDown = true
-local zed = M.addPlayer("Zed", 303) M.advance(20) M.storeDown = false
-ok(M.kicks and M.kicks[#M.kicks][1] == "Zed", "never plays on a blank save when loading fails")
-H.errors("saving")
-for i = 1, 14 do M.addPlayer("Bot" .. i, 1000 + i) end M.advance(3)
-H.errors("full server")
-for _, f in ipairs(M.onClose) do M.task.spawn(f) end M.advance(10)
-local locks = 0 for _, v in pairs(M.raw(M.stores["DataStoreSFG_Players_v1"]).data) do if v.lock then locks += 1 end end
-ok(locks == 0, "shutdown saves everyone and releases every lock (" .. locks .. " left)")
-H.errors("shutdown")
-local seen = {} for _, w in ipairs(M.warnings) do if not seen[w] then seen[w] = true print("  warn: " .. w:sub(1, 160)) end end
+for u, x in pairs(p.data.gods) do if x.o == 5 then S.Data.removeGod(p, u) end end
+local gods, glory, best = S.Data.godCount(p), p.data.glory, p.data.stat.best
+M.removePlayer(a) M.advance(6)
+M.epoch += 7200
+local a2 = H.join("Ada", 101) M.advance(2) local p2 = S.Data.get(a2)
+ok(p2 and S.Data.godCount(p2) == gods and p2.data.stat.best == best and p2.data.zones.frozen, "everything is still there after rejoining")
+ok(p2.data.glory > glory and p2.away ~= nil, "gods earned Glory while their owner was away")
+M.advance(60) H.errors("a minute of play")
+local walkers = 0 for _ in pairs(S.Hunt.walkers) do walkers += 1 end ok(walkers < 90, "old gods are forgotten (" .. walkers .. ")")
 H.finish()

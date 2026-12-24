@@ -1,5 +1,5 @@
 --!nonstrict
--- Pooled visual effects: tracers, bursts, beams, damage numbers, meteors, capture bubbles.
+-- Pooled visual effects: tracers, bursts, beams, floating words.
 local TweenService = game:GetService("TweenService")
 local Players = game:GetService("Players")
 local Shared = game:GetService("ReplicatedStorage"):WaitForChild("Shared")
@@ -96,35 +96,6 @@ function Effects.number(pos: Vector3, text: string, color: Color3, size: number)
 	end)
 end
 
--- the god is wrapped in a bubble that flies to the player
-function Effects.capture(model: Model, color: Color3, tier: number)
-	local pos = model:GetPivot().Position
-	local bubble = PartKit.part(folder, { name = "Bubble", shape = "Ball", size = Vector3.new(1, 1, 1), pos = pos, color = color, mat = "ForceField" })
-	tween(bubble, 0.22, { Size = Vector3.new(15, 15, 15) }, Enum.EasingStyle.Back)
-	Effects.burst(pos, color, 12 + tier * 5, 1 + tier * 0.15, 12 + tier * 2)
-	if tier >= 4 then Effects.shockwave(pos, color, 24 + tier * 7) end
-	task.spawn(function()
-		task.wait(0.26)
-		local start = pos
-		for i = 1, 14 do
-			local root = Players.LocalPlayer.Character and Players.LocalPlayer.Character.PrimaryPart
-			local goal = if root then root.Position else start
-			local f = (i / 14) ^ 2
-			local at = start:Lerp(goal, f) + Vector3.new(0, math.sin(f * math.pi) * 18, 0)
-			local k = 15 * (1 - f * 0.9)
-			bubble.Size = Vector3.new(k, k, k)
-			bubble.CFrame = CFrame.new(at)
-			if model.Parent then
-				model:ScaleTo(math.max(0.08, 1 - f * 0.92))
-				model:PivotTo(CFrame.new(at) * CFrame.Angles(0, i * 0.7, 0))
-			end
-			task.wait()
-		end
-		model:Destroy()
-		bubble:Destroy()
-	end)
-end
-
 function Effects.shockwave(pos: Vector3, color: Color3, radius: number)
 	local p = PartKit.disc(folder, CFrame.new(pos), 1, 0.5, { color = color, mat = "Neon", alpha = 0.25 })
 	tween(p, 0.6, { Size = Vector3.new(0.2, radius * 2, radius * 2), Transparency = 1 })
@@ -143,55 +114,16 @@ function Effects.shake(amount: number)
 	if State.data and State.data.settings.shake then Effects.kick = math.max(Effects.kick, amount) end
 end
 
--- METEORS
-local function meteor(m)
-	local color = Color3.fromHex("FF8A3D")
-	local rock = PartKit.part(folder, { name = "Meteor", shape = "Ball", size = Vector3.new(6, 6, 6), color = color, mat = "Neon" })
-	PartKit.emitter(rock, { texture = "rbxasset://textures/particles/fire_main.dds", color = color, rate = 40, size = 5, speed = 2, life = 0.6 })
-	local from = m.pos + Vector3.new(120, 260, -80)
-	task.spawn(function()
-		while State.now() < m.lands do
-			local f = 1 - (m.lands - State.now()) / 2.2
-			rock.CFrame = CFrame.new(from:Lerp(m.pos, math.clamp(f, 0, 1)))
-			task.wait()
-		end
-		rock.CFrame = CFrame.new(m.pos)
-		rock.Size = Vector3.new(4, 4, 4)
-		Effects.burst(m.pos, color, 40, 3, 26)
-		Effects.shockwave(m.pos, color, 26)
-		local root = Players.LocalPlayer.Character and Players.LocalPlayer.Character.PrimaryPart
-		if root and (root.Position - m.pos).Magnitude < 90 then
-			Sounds.play("boom")
-			Effects.shake(0.6)
-		end
-		while State.now() < m.ends do
-			root = Players.LocalPlayer.Character and Players.LocalPlayer.Character.PrimaryPart
-			if root and (root.Position - m.pos).Magnitude < 9 then
-				local ok, got = State.act("meteor", m.id)
-				if ok then
-					Sounds.play("pickup")
-					Effects.burst(m.pos, color, 24, 1.4, 18)
-					State.emitReward("☄️ Meteor!", got)
-				end
-				break
-			end
-			task.wait(0.2)
-		end
-		rock:Destroy()
-	end)
-end
-
 function Effects.start()
 	folder = Instance.new("Folder")
 	folder.Name = "Effects"
 	folder.Parent = workspace
 	Effects.folder = folder
-	State.message("meteor", meteor)
 	Net.Fx.OnClientEvent:Connect(function(player, origin, delta, sniper)
 		if low() or typeof(origin) ~= "Vector3" or typeof(delta) ~= "Vector3" then return end
 		local cam = workspace.CurrentCamera.CFrame.Position
-		if (origin - cam).Magnitude > 260 then return end
-		Effects.tracer(origin, origin + delta, sniper, true)
+		if player == Players.LocalPlayer or (origin - cam).Magnitude > 260 then return end
+		Effects.tracer(origin, origin + delta * 5, sniper, true)
 		Sounds.shot(sniper, 0.25)
 	end)
 end
