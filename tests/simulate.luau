@@ -72,5 +72,5 @@ end
 for i, l in ipairs(log) do print(l) end
 local c = {} for k, v in pairs(counts) do table.insert(c, k .. "=" .. v) end
 local found = 0 for _ in pairs(d.index) do found += 1 end
-print(string.format("\n%d captures (%.1f/min), index %d/72, luck x%.1f, income %s/s, longest gap between milestones %s", captures, captures / (t / 60), found, F.stats(d, { now = 0 }).luck, x.N.short(income), x.N.time(longest)))
+print(string.format("\n%d captures (%.1f/min), index %d/98, luck x%.1f, income %s/s, longest gap between milestones %s", captures, captures / (t / 60), found, F.stats(d, { now = 0 }).luck, x.N.short(income), x.N.time(longest)))
 print(table.concat(c, "  "))

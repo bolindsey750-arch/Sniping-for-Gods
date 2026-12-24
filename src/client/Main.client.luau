@@ -63,6 +63,7 @@ end
 State.start(hello)
 
 local Sounds, Effects, GodView, Sniper, BaseView, Ambience = require(Controllers.Sounds), require(Controllers.Effects), require(Controllers.GodView), require(Controllers.Sniper), require(Controllers.BaseView), require(Controllers.Ambience)
+local BossView = require(Controllers.BossView)
 local Notices, Panels, Hud, Tutorial = require(UI.Notices), require(UI.Panels), require(UI.Hud), require(UI.Tutorial)
 State.emitReward = function() end
 Sounds.start()
@@ -70,11 +71,13 @@ Effects.start()
 Notices.start(gui)
 Panels.start(gui)
 GodView.start()
+BossView.start()
 Sniper.start()
 BaseView.start()
 local hud = Hud.build(gui, Panels.open)
 Ambience.start(Panels.open)
 Tutorial.start(gui, hud)
+require(UI.BossBar).start(gui)
 -- everything that listens is ready, so start receiving
 State.listen()
 

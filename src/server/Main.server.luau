@@ -12,7 +12,7 @@ require(Server.World.Terrain).build()
 require(Server.World.Scenery).build(island)
 workspace:SetAttribute("WorldReady", true)
 
-local ORDER = { "Actions", "Data", "Season", "Events", "Sightings", "Trade", "Store", "Base", "Progress", "Quests", "Rewards", "Capture", "Admin", "Board" }
+local ORDER = { "Actions", "Data", "Season", "Events", "Sightings", "Bosses", "Trade", "Store", "Base", "Progress", "Quests", "Rewards", "Capture", "Admin", "Board" }
 local S = {}
 for _, name in ipairs(ORDER) do S[name] = require(Server.Services[name]) end
 for _, name in ipairs(ORDER) do S[name].init(S) end
@@ -25,7 +25,7 @@ S.Actions.on("hello", {}, function(p)
 	end)
 	local offline = p.offline
 	return true, {
-		state = S.Data.fullState(p), season = S.Season.snapshot(), events = S.Events.snapshot(), admin = S.Admin.isAdmin(p.player),
+		state = S.Data.fullState(p), season = S.Season.snapshot(), events = S.Events.snapshot(), bosses = S.Bosses.snapshot(), admin = S.Admin.isAdmin(p.player),
 		offline = offline, memoryOnly = S.Data.MemoryOnly == true, treasures = S.Rewards.treasureList(), studio = game:GetService("RunService"):IsStudio(),
 		plot = p.plot,
 	}

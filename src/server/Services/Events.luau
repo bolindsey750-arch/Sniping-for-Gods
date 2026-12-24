@@ -13,6 +13,7 @@ local running = {} -- id -> end time (server time)
 local meteors, meteorId = {}, 0
 local rng = Random.new()
 local nextAuto = 0
+local lastGiant: string?
 
 local function now() return workspace:GetServerTimeNow() end
 local function weekend(): boolean
@@ -80,8 +81,14 @@ end
 local function runBoss(ends)
 	local anchor, zone = crowdPoint(60)
 	local hits = Cfg.BossHitsPerPlayer * math.max(1, #readyPlayers())
+	-- a different giant every time: any Legendary or better god of the zone except the last one
+	local choices = {}
+	for _, rarity in ipairs({ "Legendary", "Mythical", "Divine", "Celestial", "SECRET" }) do
+		for _, id in ipairs(Gods.ByZone[zone][rarity] or {}) do if id ~= lastGiant then table.insert(choices, id) end end
+	end
+	lastGiant = choices[rng:NextInteger(1, #choices)]
 	local boss
-	boss = S.Sightings.spawnShared(Zones.Info[zone].secret, zone, anchor, {
+	boss = S.Sightings.spawnShared(lastGiant, zone, anchor, {
 		normalized = true, hits = true, boss = true, style = "boss", scale = 4.5, max = hits, left = hits, ends = ends, owner = 0,
 		onEnd = function(won)
 			running.boss = nil
@@ -139,7 +146,7 @@ end
 function Events.stopAll()
 	running = {}
 	for _, s in pairs(S.Sightings.shared()) do
-		if s.normalized then S.Sightings.remove(s, "fled") end
+		if s.normalized and not s.lair then S.Sightings.remove(s, "fled") end
 	end
 	broadcast()
 end

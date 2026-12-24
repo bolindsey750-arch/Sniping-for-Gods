@@ -6,6 +6,7 @@ local Cfg = require(Shared.Config.Quests)
 local Upgrades = require(Shared.Config.Upgrades)
 local Economy = require(Shared.Config.Economy)
 local Heightmap = require(Shared.Heightmap)
+local Places = require(Shared.Config.Places)
 local Zones = require(Shared.Config.Zones)
 local Rewards = {}
 local S: any
@@ -61,12 +62,19 @@ function Rewards.start()
 				y = Heightmap.height(x, zz)
 			end
 			-- nothing underwater or up a cliff
-			if y > 3 and (z.sky or y < 60) then
+			if y > 3 and (z.sky or y < 60) and not Places.near(x, zz) then
 				id += 1
 				placed += 1
 				table.insert(treasures, { id = id, pos = Vector3.new(x, y + 1.6, zz), zone = zid })
 			end
 		end
+	end
+
+	-- and one inside every building, so exploring pays
+	for _, pid in ipairs(Places.Order) do
+		local at = Places.cframe(pid) * CFrame.new(Places.Info[pid].loot[1], Places.Info[pid].loot[2] + 1.6, Places.Info[pid].loot[3])
+		id += 1
+		table.insert(treasures, { id = id, pos = at.Position, zone = Places.Info[pid].zone })
 	end
 
 	task.spawn(function()

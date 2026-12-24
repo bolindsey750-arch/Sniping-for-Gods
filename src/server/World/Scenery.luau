@@ -6,6 +6,8 @@ local Heightmap = require(Shared.Heightmap)
 local GodForge = require(Shared.GodForge)
 local Zones = require(Shared.Config.Zones)
 local Quests = require(Shared.Config.Quests)
+local Places = require(Shared.Config.Places)
+local Structures = require(script.Parent.Structures)
 
 local Scenery = {}
 local V, CF, A, rad, pi = Vector3.new, CFrame.new, CFrame.Angles, math.rad, math.pi
@@ -199,7 +201,7 @@ local function scatter(zone, name, cx, cz, r0, r1, n, fn, keepOut)
 			local x, z = cx + math.sin(a) * r, cz + math.cos(a) * r
 			local h = H(x, z)
 			local ok = h > 3 and Heightmap.pathDistance(x, z) > 14 and math.abs(H(x + 4, z) - h) < 4 and math.abs(H(x, z + 4) - h) < 4
-			ok = ok and not (math.abs(x) < 128 and z > -150 and z < 480) -- plaza and bases
+			ok = ok and not (math.abs(x) < 128 and z > -150 and z < 480) and not Places.near(x, z, 4) -- plaza, bases and buildings
 			if ok and (not keepOut or not keepOut(x, z, h)) then
 				if not group or inGroup >= 6 then
 					group = model(name, zone)
@@ -229,19 +231,9 @@ local function buildBeach()
 	Scenery.relic(zone, CF(-60, 1.6, 958), hex("7DF9FF"))
 	part(m, { size = V(10, 0.8, 8), cf = CF(-60, 0.4, 960), color = hex("7A5233"), mat = "Wood", collide = true }) -- little raft under the pier
 
-	-- lighthouse
-	m = model("Lighthouse", zone)
-	local b = ground(205, 770)
-	for i = 0, 6 do disc(m, b * CF(0, 5 + i * 9, 0), 9 - i * 0.7, 9.2, { color = if i % 2 == 0 then WHITE else hex("E8505B"), collide = true, shadow = true }) end
-	disc(m, b * CF(0, 64, 0), 7, 1.4, { color = hex("3B4252"), collide = true })
-	disc(m, b * CF(0, 68.5, 0), 3.6, 8, { color = hex("FFF3B0"), mat = "Neon" })
-	for i = 0, 2 do disc(m, b * CF(0, 73.5 + i * 1.6, 0), 5.4 - i * 1.7, 1.7, { color = hex("E8505B") }) end
-	local lamp = part(m, { size = V(1, 1, 1), cf = b * CF(0, 68, 0), alpha = 1 })
-	PartKit.light(lamp, hex("FFF3B0"), 60, 2)
-
 	-- giant shell statue
 	m = model("Great Conch", zone)
-	b = ground(-190, 720)
+	local b = ground(-190, 720)
 	for i = 0, 7 do part(m, { shape = "Ellipsoid", size = V(26 - i * 3, 8, 26 - i * 3), cf = b * CF(i * 0.7, 3 + i * 4.4, 0) * A(rad(10), 0, rad(-9)), color = if i % 2 == 0 then hex("FFD9C7") else hex("FF9E8A"), collide = i < 4, shadow = true }) end
 
 	-- umbrellas and towels
@@ -368,24 +360,15 @@ end
 
 local function buildDesert()
 	local zone = "desert"
-	local function pyramid(x, z, w, layers, gold)
+	do -- a small solid pyramid; the two big ones are in Structures
 		local m = model("Pyramid", zone)
-		local b = CF(x, H(x, z) - 2, z)
-		local step = w / 2 / layers
-		for i = 0, layers - 1 do
-			local s = w - i * step * 2
-			part(m, { size = V(s, step * 1.24 + 0.1, s), cf = b * CF(0, (i + 0.5) * step * 1.24, 0), color = if i % 2 == 0 then hex("E3B566") else hex("D9A652"), mat = "Sandstone", collide = true, shadow = true })
+		local b = CF(735, H(735, 215) - 2, 215)
+		for i = 0, 7 do
+			local w = 64 - i * 8
+			part(m, { size = V(w, 5.06, w), cf = b * CF(0, (i + 0.5) * 4.96, 0), color = if i % 2 == 0 then hex("E3B566") else hex("D9A652"), mat = "Sandstone", collide = true, shadow = true })
 		end
-		part(m, { size = V(step * 1.5, step * 1.5, step * 1.5), cf = b * CF(0, layers * step * 1.24 + step * 0.5, 0) * A(0, pi / 4, 0), color = GOLD, mat = "Neon" })
-		if gold then
-			part(m, { size = V(14, 18, 6), cf = b * CF(-w / 2 + 2, 9, 0) * A(0, pi / 2, 0), color = hex("C98F3E"), mat = "Sandstone", collide = true, shadow = true })
-			part(m, { size = V(8, 12, 1), cf = b * CF(-w / 2 - 1.2, 7, 0) * A(0, pi / 2, 0), color = DARK })
-			for _, s in ipairs({ -1, 1 }) do brazier(m, b * CF(-w / 2 - 8, 1.8, s * 10), hex("FFB14A")) end
-		end
+		part(m, { size = V(6, 6, 6), cf = b * CF(0, 41.6, 0) * A(0, pi / 4, 0), color = GOLD, mat = "Neon" })
 	end
-	pyramid(655, 345, 150, 13, true)
-	pyramid(560, 470, 72, 9)
-	pyramid(735, 215, 64, 8)
 	Scenery.relic(zone, ground(742, 345, 2), GOLD)
 	for i = 0, 3 do
 		for _, s in ipairs({ -1, 1 }) do
@@ -413,7 +396,7 @@ local function buildDesert()
 		local x, z = 640 + math.sin(a) * 178, 330 + math.cos(a) * 178
 		if H(x, z) > 6 then pillar(model("Ruin", zone), ground(x, z, -1), 9 + (i * 7 % 11), 1.8, hex("E2C48D"), "Sandstone") end
 	end
-	scatter(zone, "Cacti", 610, 330, 90, 240, 30, Plants.cactus, function(x, z) return math.abs(x - 655) < 92 and math.abs(z - 345) < 92 end)
+	scatter(zone, "Cacti", 610, 330, 90, 240, 30, Plants.cactus)
 	scatter(zone, "Oasis", 480, 400, 0, 46, 12, Plants.palm)
 	scatter(zone, "Rocks", 610, 330, 100, 260, 14, function(g, cf, k) Plants.rock(g, cf, k * 1.3, hex("C98F4E")) end)
 	tower(zone, 470, 255, 28, hex("C98F3E"), hex("2FA7A0"))
@@ -422,33 +405,12 @@ end
 
 local function buildFrozen()
 	local zone = "frozen"
-	local m = model("Ice Castle", zone)
-	local b = CF(612, 22, -318) * A(0, rad(62), 0)
-	local ICE, DEEP = hex("BFEBFF"), hex("6FB9EA")
-	disc(m, b * CF(0, 1, 0), 46, 4, { color = hex("E4F7FF"), mat = "Ice", collide = true })
-	part(m, { size = V(48, 34, 34), cf = b * CF(0, 19, 6), color = ICE, mat = "Ice", collide = true, shadow = true })
-	part(m, { size = V(14, 18, 2), cf = b * CF(0, 11, -11.6), color = DEEP, mat = "Neon" })
-	for i = -1, 1 do part(m, { shape = "Ellipsoid", size = V(5, 9, 1.4), cf = b * CF(i * 15, 27, -11.4), color = hex("FFF3B0"), mat = "Neon" }) end
-	local function spire(x, z, h, r)
-		disc(m, b * CF(x, h / 2 + 2, z), r, h, { color = ICE, mat = "Ice", collide = true, shadow = true })
-		disc(m, b * CF(x, h + 2, z), r * 1.22, 2, { color = DEEP, mat = "Ice" })
-		for i = 0, 5 do disc(m, b * CF(x, h + 4 + i * r * 0.62, z), r * (1.1 - i * 0.19), r * 0.66, { color = if i % 2 == 0 then DEEP else hex("8CCBF2"), mat = "Ice", shadow = i == 0 }) end
-		part(m, { shape = "Ball", size = V(2, 2, 2), cf = b * CF(x, h + 5 + 6 * r * 0.62, z), color = WHITE, mat = "Neon" })
-	end
-	spire(-26, -12, 44, 7) spire(26, -12, 44, 7) spire(-26, 24, 56, 8) spire(26, 24, 56, 8) spire(0, 10, 78, 10)
-	Scenery.relic(zone, b * CF(0, 4.6, 29), hex("6FE3FF"))
 	for i = 0, 17 do
 		local a = i / 18 * 2 * pi
 		local x, z = 590 + math.sin(a) * 104, -300 + math.cos(a) * 104
 		Plants.crystal(model("Ice Spikes", zone), ground(x, z, -1), 1.1 + (i % 4) * 0.35, hex("9FE6FF"))
 	end
 	scatter(zone, "Snowy Pines", 590, -300, 112, 285, 64, function(g, cf, k) Plants.pine(g, cf, k * 1.15, true) end, function(_, _, h) return h > 95 end)
-	for i, d in ipairs({ { 520, -250 }, { 545, -365 }, { 500, -300 } }) do
-		m = model("Igloo", zone)
-		b = ground(d[1], d[2])
-		part(m, { shape = "Ellipsoid", size = V(18, 18, 18), cf = b, color = hex("F0FAFF"), mat = "Ice", collide = true, shadow = true })
-		disc(m, b * A(0, i * 1.4, 0) * CF(0, 2, -9) * A(pi / 2, 0, 0), 4, 7, { color = hex("D9F2FF"), mat = "Ice", collide = true })
-	end
 	tower(zone, 455, -215, 30, hex("7D95A8"), hex("5EA9FF"))
 	tower(zone, 520, -190, 30, hex("7D95A8"), hex("5EA9FF"))
 end
@@ -456,23 +418,10 @@ end
 local function buildUnderworld()
 	local zone = "underworld"
 	local BONE = hex("EDE3CF")
-	-- giant skull
-	local m = model("Great Skull", zone)
-	local b = CF(-690, 12, -262) * A(0, rad(-112), 0)
-	part(m, { shape = "Ellipsoid", size = V(74, 66, 70), cf = b * CF(0, 36, 0), color = BONE, mat = "Slate", collide = true, shadow = true })
-	part(m, { size = V(42, 22, 34), cf = b * CF(0, 10, -16), color = BONE, mat = "Slate", collide = true, shadow = true })
-	for _, s in ipairs({ -1, 1 }) do
-		part(m, { shape = "Ellipsoid", size = V(21, 22, 14), cf = b * CF(s * 15, 36, -28), color = DARK })
-		local eye = part(m, { shape = "Ellipsoid", size = V(8, 9, 6), cf = b * CF(s * 15, 36, -33), color = hex("FF4D3D"), mat = "Neon" })
-		PartKit.light(eye, hex("FF4D3D"), 40, 2)
-	end
-	part(m, { shape = "Ellipsoid", size = V(8, 11, 8), cf = b * CF(0, 24, -32), color = DARK })
-	for i = -3, 3 do part(m, { size = V(4.6, 9, 3), cf = b * CF(i * 5.6, 5, -33.2), color = WHITE, mat = "Slate" }) end
-	Scenery.relic(zone, b * CF(0, 4, 40), hex("FFD75E"))
 	-- rib arches along the entrance path
 	for i = 0, 4 do
-		m = model("Rib Arch", zone)
-		b = ground(-400 - i * 24, -150 - i * 9) * A(0, rad(70), 0)
+		local m = model("Rib Arch", zone)
+		local b = ground(-400 - i * 24, -150 - i * 9) * A(0, rad(70), 0)
 		for _, s in ipairs({ -1, 1 }) do
 			for k = 0, 5 do
 				local t = k / 5
@@ -484,8 +433,9 @@ local function buildUnderworld()
 	for i = 0, 13 do
 		local a = i / 14 * 2 * pi
 		local x, z = -610 + math.sin(a) * (95 + i % 3 * 22), -230 + math.cos(a) * (95 + i % 3 * 22)
-		m = model("Soul Lamp", zone)
-		b = ground(x, z)
+		if Places.near(x, z) then continue end
+		local m = model("Soul Lamp", zone)
+		local b = ground(x, z)
 		disc(m, b * CF(0, 4, 0), 0.5, 9, { color = DARK, mat = "SmoothPlastic", collide = true })
 		local col = if i % 2 == 0 then hex("6BFFCF") else hex("B45CFF")
 		local soul = part(m, { shape = "Ellipsoid", size = V(2.4, 3.2, 2.4), cf = b * CF(0, 9.6, 0), color = col, mat = "Neon" })
@@ -494,11 +444,12 @@ local function buildUnderworld()
 	end
 	scatter(zone, "Obsidian", -610, -230, 60, 185, 26, function(g, cf, k)
 		for i = 0, 2 do part(g, { size = V(3, 15 - i * 4, 3) * k, cf = cf * A(0, i * 2, 0) * A(rad(10 + i * 8), 0, 0) * CF(i * 1.4, 5 - i, 0), color = hex("241830"), mat = "Glass", reflect = 0.15, collide = true, shadow = i == 0 }) end
-	end, function(x, z) return math.abs(x + 690) < 52 and math.abs(z + 262) < 52 end)
-	scatter(zone, "Dead Trees", -610, -230, 70, 280, 30, Plants.dead, function(x, z) return math.abs(x + 690) < 52 and math.abs(z + 262) < 52 end)
+	end)
+	scatter(zone, "Dead Trees", -610, -230, 70, 280, 30, Plants.dead)
 	for i = 0, 7 do
 		local a = i / 8 * 2 * pi + 0.3
 		local x, z = -610 + math.sin(a) * 120, -230 + math.cos(a) * 120
+		if Places.near(x, z) then continue end
 		local ember = part(model("Embers", zone), { size = V(30, 1, 30), cf = ground(x, z, 2), alpha = 1 })
 		PartKit.emitter(ember, { color = hex("FF7A3D"), color2 = hex("FF2E2E"), rate = 6, size = 0.6, speed = 5, spread = 15, life = 2.4 })
 		PartKit.light(ember, hex("FF5A1F"), 38, 1.2)
@@ -597,7 +548,7 @@ local function buildCelestial()
 		for k = 0, math.floor(d[4] / 9) do
 			local a, r = k * 2.4 + i, d[4] * (0.45 + (k % 4) * 0.13)
 			local x, z = d[1] + math.sin(a) * r, d[3] + math.cos(a) * r
-			if (i > 1 or math.abs(x - main[1]) > 26) and i < #isl then
+			if (i > 1 or math.abs(x - main[1]) > 26) and i < #isl and not Places.near(x, z) then
 				local g = model("Star Tree", zone)
 				local c = CF(x, d[2] - 0.4, z)
 				disc(g, c * CF(0, 3.6, 0), 0.6, 7.6, { color = hex("F4EFFF"), mat = "Marble", collide = true })
@@ -687,8 +638,13 @@ function Scenery.build(root: Folder)
 		f.Parent = root
 		zoneFolders[id] = f
 	end
+	local kit = { model = model, sign = sign, pillar = pillar, brazier = brazier, relic = Scenery.relic, Plants = Plants }
 	for _, step in ipairs({ buildBeach, buildPlaza, buildDesert, buildFrozen, buildUnderworld, buildOlympus, buildCelestial, buildMeadow }) do
 		step()
+		task.wait()
+	end
+	for _, id in ipairs(Zones.Order) do
+		Structures.build(id, kit)
 		task.wait()
 	end
 end

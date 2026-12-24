@@ -54,6 +54,7 @@ end
 
 function State.start(hello)
 	State.data, State.season, State.events = hello.state, hello.season, hello.events
+	State.bosses = hello.bosses
 	State.admin, State.studio, State.treasures, State.offline, State.memoryOnly, State.plot = hello.admin, hello.studio, hello.treasures, hello.offline, hello.memoryOnly, hello.plot
 end
 function State.listen()

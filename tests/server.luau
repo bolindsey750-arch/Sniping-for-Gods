@@ -245,6 +245,120 @@ do
 	for _, bad in ipairs({ 0, 99, -1 }) do ok(H.act(kai, "adminGlory", bad) == false, "unknown test amount refused: " .. bad) end
 	ok(p.data.glory < glory + 1e5, "refused amounts give nothing")
 end
+
+H.section("Variety and luck")
+do
+	H.act(kai, "adminSeason", "none")
+	p.data.zones.frozen = true
+	local keep = p.data.upgrades
+	H.act(kai, "travel", "frozen")
+	p.fire = 0
+	local dup, most, known, total = 0, 0, {}, 0
+	for _ = 1, 160 do
+		M.advance(0.5, 0.25)
+		local seen, n = {}, 0
+		for _, s in pairs(p.sights) do if s.god then n += 1 seen[s.god] = (seen[s.god] or 0) + 1 end end
+		for id, s in pairs(p.sights) do if s.god and not known[id] then known[id] = true total += 1 if seen[s.god] > 1 then dup += 1 end end end
+		most = math.max(most, n)
+	end
+	ok(most >= 5, "plenty of gods on screen (" .. most .. ")") print("  repeats", dup, "of", total, "most on screen", most)
+	ok(dup / total < 0.1, "the same god is rarely there twice (" .. dup .. " of " .. total .. " sightings)")
+	-- a big jump in luck re-rolls the gods nobody has touched
+	local touched, before = nil, {}
+	for id, s in pairs(p.sights) do if s.god then if not touched then touched = id s.left = s.max * 0.5 else before[id] = true end end end
+	p.data.upgrades = table.clone(keep) p.data.upgrades.luck = (keep.luck or 0) + 60 S.Data.touch(p, "upgrades")
+	M.advance(0.6, 0.1)
+	local left = 0 for id in pairs(before) do if p.sights[id] then left += 1 end end
+	ok(next(before) ~= nil and left == 0, "a jump in luck brings new gods right away")
+	ok(p.sights[touched] ~= nil, "but a god you already hit stays")
+	p.data.upgrades = keep
+	H.errors("variety")
+end
+
+H.section("Zone bosses")
+do
+	local B = S.Bosses
+	local snap = B.snapshot()
+	local zones = 0 for _, b in pairs(snap) do zones += 1 if b.state ~= "asleep" then zones = -99 end end
+	ok(zones == 6, "six bosses, all asleep")
+	for _, z in ipairs({ "desert", "underworld", "olympus", "celestial" }) do p.data.zones[z] = true end
+	local hum = kai.Character:FindFirstChildOfClass("Humanoid")
+	local CFGB = S.BossCfg
+	p.data.sniper = "wooden"
+	for _, id in ipairs(CFGB.Order) do
+		local lair = B.lairs[id]
+		kai.Character:PivotTo(CF.new(lair.center + V3.new(0, 3, lair.radius - 6)))
+		M.advance(1) ok(lair.state == "asleep", id .. " doesn't wake at once")
+		M.advance(2) ok(lair.state == "awake" and lair.boss.god == id, id .. " wakes when you step inside")
+		local boss = lair.boss
+		ok(boss.max == CFGB.HitsBase, id .. " is sized for one player")
+		M.advance(4)
+		local mine = 0 for _, s in pairs(p.sights) do if s.t0 > boss.t0 + 0.5 then mine += 1 end end
+		ok(mine == 0, "normal gods stay away during the fight with " .. id)
+		-- stay near the ground of the arena: the boss must be reachable and inside it
+		local far = 0 for k = 0, 60 do local at = S.Sightings.position(boss, boss.t0 + k) - lair.center far = math.max(far, V3.new(at.X, 0, at.Z).Magnitude) end
+		ok(far < lair.radius, id .. " never leaves its arena")
+		local star, win = p.data.starsLeft, p.data.stat.bosses
+		for _ = 1, 200 do
+			if lair.state ~= "awake" then break end
+			hum.Health = 100
+			kai.Character:PivotTo(CF.new(lair.center + V3.new(0, 3, lair.radius - 6)))
+			H.shoot(kai, boss, "halo") M.advance(1.3, 0.1)
+		end
+		ok(lair.state == "resting" and p.data.stat.bosses == win + 1 and p.data.bosses[id] == 1, id .. " can be beaten")
+		ok(p.data.starsLeft == star + CFGB.FirstReward.stars, "first win of the day pays stars")
+		ok(p.data.index[id] == nil and p.data.gods[id] == nil, "bosses are never added to the collection")
+	end
+	-- resting, then back, and the second win of the day pays less
+	local lair = B.lairs.kraken
+	M.advance(CFGB.RestAfterWin + 2, 0.5)
+	kai.Character:PivotTo(CF.new(lair.center + V3.new(0, 3, 0)))
+	M.advance(4)
+	ok(lair.state == "awake", "the boss comes back after its rest")
+	local boss, star = lair.boss, p.data.starsLeft
+	-- a helper makes it tougher once
+	local mia2 = M.addPlayer("Zoe", 505) M.advance(1) M.makeCharacter(mia2) M.advance(1)
+	mia2.Character:PivotTo(CF.new(lair.center + V3.new(8, 3, 8)))
+	M.advance(1.5)
+	local max0 = boss.max
+	H.shoot(mia2, boss) M.advance(1.5) H.shoot(mia2, boss) M.advance(0.2)
+	ok(boss.max == max0 + CFGB.HitsPerExtra, "each helper adds hits once (" .. max0 .. " to " .. boss.max .. ")")
+	mia2.Character:PivotTo(CF.new(0, 30, 0))
+	-- strikes
+	local shape = { circles = { { 0, 10, 0, 5 } }, strips = { { 100, 10, 0, math.rad(90), 4, 20 } }, safe = {}, center = V3.new(0, 10, 0), radius = 20 }
+	ok(B.isHit(shape, V3.new(3, 13, 0)) and not B.isHit(shape, V3.new(6, 13, 0)), "circles hit inside only")
+	ok(B.isHit(shape, V3.new(109, 13, 1)) and not B.isHit(shape, V3.new(100, 13, 9)), "strips hit along their length only")
+	ok(not B.isHit(shape, V3.new(0, 40, 0)), "a floor strike can't hit somebody high above")
+	local storm = { all = true, circles = {}, strips = {}, safe = { { 5, 10, 0, 4 } }, center = V3.new(0, 10, 0), radius = 20 }
+	ok(B.isHit(storm, V3.new(-5, 13, 0)) and not B.isHit(storm, V3.new(6, 13, 0)) and not B.isHit(storm, V3.new(30, 13, 0)), "the safe circle is safe")
+	-- standing still gets you hit, then knocked out to the door with everything kept
+	local g0, low = p.data.gods, 100
+	local out = false
+	for _ = 1, 200 do
+		kai.Character:PivotTo(CF.new(lair.center + V3.new(0, 3, 0)))
+		if lair.state ~= "awake" then break end
+		M.advance(0.4, 0.1)
+		low = math.min(low, hum.Health)
+		if (kai.Character.HumanoidRootPart.Position - lair.door.Position).Magnitude < 6 then out = true break end
+	end
+	ok(low < 100, "strikes hurt") ok(out and hum.Health == 100 and low > 0, "a knock-out never kills: full health, back at the door")
+	ok(p.data.gods == g0, "nothing is lost")
+	local bad = B.lairs.ammit.door.Position
+	ok(H.act(kai, "adminStop") and lair.state == "awake", "stopping events leaves zone bosses alone")
+	-- walk away
+	kai.Character:PivotTo(CF.new(0, 30, 60)) M.advance(CFGB.EmptySeconds + 2)
+	ok(lair.state == "resting" and lair.boss == nil, "an empty lair goes quiet again")
+	ok(p.data.starsLeft == star, "no win, no stars")
+	M.removePlayer(mia2)
+	-- a locked zone stays locked
+	p.data.zones.celestial = nil
+	local sky = B.lairs.bakunawa
+	M.advance(CFGB.RestAfterWin, 0.5)
+	kai.Character:PivotTo(CF.new(sky.center + V3.new(0, 3, 0))) M.advance(4)
+	ok(sky.state == "asleep", "a boss ignores players who haven't unlocked its zone")
+	kai.Character:PivotTo(CF.new(0, 30, 700))
+	H.errors("bosses")
+end
 M.studio = false
 local bob = H.join("Bob", 404)
 do

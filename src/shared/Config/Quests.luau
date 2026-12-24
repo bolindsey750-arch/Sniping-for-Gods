@@ -13,6 +13,7 @@ Quests.Daily = {
 	{ id = "d_upg", icon = "⚡", text = "Buy %d upgrades", event = "upgrade", goal = 10, reward = { minutes = 6 } },
 	{ id = "d_find", icon = "🎁", text = "Pick up %d island treasures", event = "treasure", goal = 8, reward = { minutes = 8, gloryPotions = 1 } },
 	{ id = "d_sell", icon = "💰", text = "Sell %d gods", event = "sell", goal = 10, reward = { minutes = 5 } },
+	{ id = "d_boss", icon = "🐺", text = "Defeat %d zone boss", event = "boss", goal = 1, reward = { minutes = 10, luckPotions = 1 } },
 	{ id = "d_visit", icon = "🏠", text = "Like %d other bases", event = "like", goal = 2, reward = { minutes = 6 } },
 }
 Quests.Weekly = {
@@ -21,6 +22,7 @@ Quests.Weekly = {
 	{ id = "w_leg", icon = "🧡", text = "Capture %d Legendary or better gods", event = "legendaryPlus", goal = 4, reward = { minutes = 60, stars = 3 } },
 	{ id = "w_new", icon = "📖", text = "Discover %d new gods", event = "discover", goal = 5, reward = { minutes = 45, stars = 3 } },
 	{ id = "w_find", icon = "🎁", text = "Pick up %d island treasures", event = "treasure", goal = 60, reward = { minutes = 45, luckPotions = 3 } },
+	{ id = "w_boss", icon = "🐉", text = "Defeat %d zone bosses", event = "boss", goal = 12, reward = { minutes = 60, stars = 4 } },
 	{ id = "w_days", icon = "📅", text = "Finish %d daily quests", event = "dailyDone", goal = 10, reward = { minutes = 60, stars = 4 } },
 }
 Quests.Season = {
@@ -35,7 +37,8 @@ Quests.DailyCount, Quests.WeeklyCount = 3, 3
 Quests.Achievements = {
 	{ id = "captures", icon = "👑", name = "God Collector", text = "Capture %s gods", stat = "captures", tiers = { 10, 100, 500, 2500, 10000, 50000 }, stars = { 1, 1, 2, 3, 5, 8 } },
 	{ id = "halos", icon = "😇", name = "Halo Hunter", text = "Land %s halo shots", stat = "halos", tiers = { 25, 500, 2500, 10000 }, stars = { 1, 2, 3, 5 } },
-	{ id = "index", icon = "📖", name = "Mythologist", text = "Discover %s different gods", stat = "indexCount", tiers = { 5, 15, 30, 50, 72 }, stars = { 1, 2, 3, 5, 10 } },
+	{ id = "index", icon = "📖", name = "Mythologist", text = "Discover %s different gods", stat = "indexCount", tiers = { 5, 15, 30, 50, 72, 90 }, stars = { 1, 2, 3, 5, 10, 12 } },
+	{ id = "bosses", icon = "🐉", name = "Monster Hunter", text = "Defeat %s zone bosses", stat = "bosses", tiers = { 1, 10, 50, 200 }, stars = { 2, 3, 5, 10 } },
 	{ id = "legend", icon = "🧡", name = "Legend Seeker", text = "Capture %s Legendary or better gods", stat = "legendaryPlus", tiers = { 1, 25, 100, 500 }, stars = { 1, 2, 4, 8 } },
 	{ id = "divine", icon = "💛", name = "Touch of Divinity", text = "Capture %s Divine or better gods", stat = "divinePlus", tiers = { 1, 5, 25 }, stars = { 3, 5, 10 } },
 	{ id = "secret", icon = "💗", name = "Keeper of Secrets", text = "Capture %s SECRET gods", stat = "secrets", tiers = { 1, 3, 6 }, stars = { 10, 15, 30 } },

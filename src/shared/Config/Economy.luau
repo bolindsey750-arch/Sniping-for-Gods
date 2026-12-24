@@ -21,6 +21,9 @@ return {
 	-- sightings
 	MaxSightings = 8,
 	SpawnInterval = 1.1,
+	MaxRepeatChance = 0.2, -- no new god appears while a repeat would be likelier than this
+	NoviceLuckLevel = 5, -- luck upgrades that end the gentle, scripted start early
+	LuckRefresh = 1.4, -- a jump in luck this big re-rolls the untouched gods around you
 	SharedLifetime = 150,
 	DestinyEvery = 60, -- captures to fill the Destiny Meter
 	DestinyLuck = 10, -- luck multiplier on the one sighting it buys

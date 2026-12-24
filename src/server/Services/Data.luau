@@ -21,11 +21,11 @@ local TEMPLATE = {
 	snipers = { wooden = true }, sniper = "wooden", skin = "default", skins = { default = true },
 	gods = {}, placed = {}, baseLevel = 1, theme = "marble", themes = { marble = true }, decor = {}, decorOn = {},
 	zones = { beach = true }, index = {}, charms = {}, charmsOn = {}, boosts = {}, paidLuck = 0, potions = { luck = 0, glory = 0 },
-	stat = { captures = 0, halos = 0, legendaryPlus = 0, divinePlus = 0, secrets = 0, bestShot = 0, bestStreak = 0, trades = 0, minutes = 0 },
+	stat = { captures = 0, halos = 0, legendaryPlus = 0, divinePlus = 0, secrets = 0, bestShot = 0, bestStreak = 0, trades = 0, minutes = 0, bosses = 0 },
 	ach = {}, quests = { day = 0, daily = {}, week = 0, weekly = {}, season = "", seasonal = {} },
 	daily = { streak = 0, last = 0 }, play = { day = 0, seconds = 0, claimed = {} },
 	relics = {}, tokens = {}, sets = {}, likes = 0, liked = { day = 0, who = {} },
-	receipts = {}, trades = {}, destiny = 0, settings = { music = true, sfx = true, trades = true, shake = true, low = false }, tut = 0, last = 0,
+	receipts = {}, trades = {}, destiny = 0, bosses = {}, bossDay = { day = 0, won = {} }, settings = { music = true, sfx = true, trades = true, shake = true, low = false }, tut = 0, last = 0,
 }
 Data.Template = TEMPLATE
 

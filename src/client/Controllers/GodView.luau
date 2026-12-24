@@ -101,7 +101,7 @@ local function plate(parent, s, info, name)
 		return l
 	end
 	local title = text(0, 24, 22, Color3.new(1, 1, 1), name)
-	local rarity = text(22, 18, 17, info.color, if s.kind == "target" then "EVENT TARGET" else string.upper(Gods.Info[s.god].rarity))
+	local rarity = text(22, 18, 17, info.color, if s.kind == "target" then "EVENT TARGET" else if s.lair then "BOSS" else string.upper(Gods.Info[s.god].rarity))
 	local bar = Instance.new("Frame")
 	bar.Position, bar.Size = UDim2.new(0.5, -70, 0, 44), UDim2.fromOffset(140, 12)
 	bar.BackgroundColor3 = Color3.fromRGB(28, 16, 48)
@@ -143,7 +143,7 @@ local function add(s)
 		-- the recipe already has its own scale; bosses are stretched further
 		local own = Gods.Info[s.god].recipe.scale or 1
 		model = GodForge.build(s.god, { detail = detail, scale = s.scale / own })
-		name = if s.boss then "👹 GIANT " .. string.upper(Gods.Info[s.god].short) else Gods.Info[s.god].short
+		name = if s.lair then string.upper(Gods.Info[s.god].short) elseif s.boss then "👹 GIANT " .. string.upper(Gods.Info[s.god].short) else Gods.Info[s.god].short
 	end
 	local view = { s = s, model = model, root = model.PrimaryPart, info = info, scale = s.scale, born = os.clock() }
 	view.halo, view.haloStroke = ringGui(view.root, s.scale)
@@ -151,8 +151,17 @@ local function add(s)
 	view.plate = plate(view.root, s, info, name)
 	view.plate.chance.Text = chanceText(s)
 	view.plate.fill.Size = UDim2.fromScale(math.clamp(s.left / s.max, 0, 1), 1)
-	if info.tier >= 4 then
+	if info.tier >= 4 and not s.lair then
 		view.beam = PartKit.disc(folder, CFrame.new(s.anchor), 0.6 + info.tier * 0.22, 500, { color = info.color, mat = "Neon", alpha = 0.72 })
+	end
+	-- rarer gods (and bosses) get a glowing outline, so they stand out from across the map
+	if (info.tier >= 5 or s.boss) and detail == 2 then
+		local h = Instance.new("Highlight")
+		h.FillTransparency = 1
+		h.OutlineColor = info.color
+		h.OutlineTransparency = 0.25
+		h.DepthMode = Enum.HighlightDepthMode.Occluded
+		h.Parent = model
 	end
 	view.pos = GodPath.position(s, State.now())
 	model:PivotTo(CFrame.new(view.pos))
@@ -229,9 +238,10 @@ function GodView.start()
 
 	State.message("sight", add)
 	State.message("gone", drop)
-	State.message("shield", function(id, left, ends)
+	State.message("shield", function(id, left, ends, max)
 		local view = GodView.views[id]
 		if view then
+			view.s.max = max or view.s.max
 			setShield(view, left)
 			view.s.ends = ends
 		end
@@ -240,6 +250,7 @@ function GodView.start()
 		local view = GodView.views[m.id]
 		if view then
 			view.touched = true
+			view.s.max = m.max
 			setShield(view, m.left)
 			if m.chance then
 				view.s.chance = m.chance

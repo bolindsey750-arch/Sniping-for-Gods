@@ -196,6 +196,7 @@ function Capture.shoot(player, id, origin, dir, t)
 		return
 	end
 	local crit = rng:NextNumber() < stats.crit
+	if s.onHit then s.onHit(p, s) end
 	local dmg
 	if s.normalized then
 		-- event gods count hits, not power, so everyone can help equally
@@ -210,7 +211,7 @@ function Capture.shoot(player, id, origin, dir, t)
 	Net.Event:FireClient(player, "hit", msg)
 	if s.shared then
 		for _, q in pairs(S.Data.all()) do
-			if q ~= p and q.ready then Net.Event:FireClient(q.player, "shield", s.id, s.left, s.ends) end
+			if q ~= p and q.ready then Net.Event:FireClient(q.player, "shield", s.id, s.left, s.ends, s.max) end
 		end
 	end
 	if s.left <= 1e-6 then

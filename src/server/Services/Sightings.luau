@@ -65,7 +65,17 @@ local function pickAnchor(p, zoneId, near: boolean?): Vector3?
 	local facing = math.atan2(look.X, look.Z)
 	local z = Zones.Info[zoneId]
 	local best
-	for attempt = 1, 10 do
+	-- under a roof, gods appear inside the building with you instead of behind its walls
+	local indoors = Sightings.blocked(origin, origin + Vector3.new(0, 60, 0), 2)
+	for attempt = 1, 12 do
+		if indoors and attempt <= 9 then
+			local a = facing + rng:NextNumber(-1.6, 1.6)
+			local d = rng:NextNumber(20, 52 - attempt * 3)
+			local pos = origin + Vector3.new(math.sin(a) * d, rng:NextNumber(4, 13), math.cos(a) * d)
+			-- check a little further than the god itself, so it isn't stuck in a wall
+			if not Sightings.blocked(origin, pos + (pos - origin).Unit * 5, 0) then return pos end
+			continue
+		end
 		local spread = if near then 0.5 elseif rng:NextNumber() < 0.65 then 1.1 else math.pi
 		local a = facing + rng:NextNumber(-spread, spread)
 		local d = if near then rng:NextNumber(48, 75) else rng:NextNumber(65, math.min(range * 0.82, 330))
@@ -74,7 +84,7 @@ local function pickAnchor(p, zoneId, near: boolean?): Vector3?
 		local pos = Vector3.new(x, y, zz)
 		best = best or pos
 		if not Sightings.blocked(origin, pos, 4) then return pos end
-		if attempt == 10 then return best + Vector3.new(0, 35, 0) end
+		if attempt == 12 then return best + Vector3.new(0, 35, 0) end
 	end
 	return best
 end
@@ -82,7 +92,7 @@ end
 local function payload(s, p)
 	return {
 		id = s.id, god = s.god, kind = s.kind, zone = s.zone, anchor = s.anchor, seed = s.seed, speed = s.speed, t0 = s.t0, style = s.style,
-		scale = s.scale, max = s.max, left = if s.shared then math.max(0, s.left) else s.left, ends = s.ends, shared = s.shared, by = s.by, odds = s.odds, chance = if p and s.god then Sightings.bindChance(p, s) else nil, boss = s.boss, hits = s.hits,
+		scale = s.scale, max = s.max, left = if s.shared then math.max(0, s.left) else s.left, ends = s.ends, shared = s.shared, by = s.by, odds = s.odds, chance = if p and s.god then Sightings.bindChance(p, s) else nil, boss = s.boss, lair = s.lair, roam = s.roam, hits = s.hits,
 	}
 end
 
@@ -145,6 +155,19 @@ function Sightings.radius(s): (number, number)
 end
 function Sightings.position(s, t: number): Vector3 return GodPath.position(s, t) end
 
+-- gods this player can already see here
+function Sightings.near(p, zoneId): { [string]: boolean }
+	local near = {}
+	for _, s in pairs(p.sights) do if s.god and s.zone == zoneId then near[s.god] = true end end
+	for _, s in pairs(shared) do if s.god and s.zone == zoneId and not s.boss then near[s.god] = true end end
+	return near
+end
+
+-- the first gods are scripted, but anyone who already bought some luck is past needing help
+local function novice(p, captures: number): boolean
+	return p.data.stat.captures < captures and p.data.rebirths == 0 and (p.data.upgrades.luck or 0) < Economy.NoviceLuckLevel
+end
+
 -- one new sighting for a player
 function Sightings.spawnFor(p)
 	local char = p.player.Character
@@ -167,17 +190,22 @@ function Sightings.spawnFor(p)
 
 	local luck = S.Data.stats(p).luck
 	local godId, odds
-	local scripted = captures < #FIRST and zoneId == "beach"
+	local scripted = novice(p, #FIRST) and zoneId == "beach"
 	if scripted then
 		godId = FIRST[captures + 1]
 	else
+		local near = Sightings.near(p, zoneId)
+		-- Wait for a free spot when most rolls would repeat a god that is already here.
+		-- This is decided before rolling, so it never changes the odds of a roll.
+		local _, repeats = Formulas.sightingOdds(zoneId, luck, seasons, near)
+		if repeats > Economy.MaxRepeatChance then return end
 		if p.data.destiny >= Economy.DestinyEvery then
 			luck *= Economy.DestinyLuck
 			p.data.destiny = 0
 			S.Data.touch(p, "destiny")
 			S.Data.notify(p, "🌟 Destiny Meter full! This sighting has x10 luck.", "rare")
 		end
-		local list = Formulas.sightingOdds(zoneId, luck, seasons)
+		local list = Formulas.sightingOdds(zoneId, luck, seasons, near)
 		local roll, acc = rng:NextNumber(), 0
 		for _, entry in ipairs(list) do
 			acc += entry.p
@@ -185,7 +213,7 @@ function Sightings.spawnFor(p)
 			if roll < acc then break end
 		end
 	end
-	local anchor = pickAnchor(p, zoneId, captures < 3)
+	local anchor = pickAnchor(p, zoneId, novice(p, 3))
 	if not anchor then return end
 	local s = make(godId, zoneId, anchor, { odds = odds })
 	if scripted then
@@ -212,7 +240,7 @@ function Sightings.spawnShared(godId, zoneId, anchor, extra)
 end
 
 function Sightings.payload(s, p) return payload(s, p) end
-function Sightings.onJoin(p) p.sights, p.nextSpawn = {}, 0 end
+function Sightings.onJoin(p) p.sights, p.nextSpawn, p.luckSeen = {}, 0, nil end
 function Sightings.onLeave(p) p.sights = {} end
 function Sightings.sendAll(p)
 	for _, s in pairs(shared) do Net.Event:FireClient(p.player, "sight", payload(s, p)) end
@@ -257,8 +285,19 @@ function Sightings.start()
 						end
 						local more = S.Events.multipliers().sightings
 						local max = math.floor(Economy.MaxSightings * more)
-						if p.data.stat.captures < 3 then max = 2 end
-						if zoneId and count < max and clock >= p.nextSpawn then
+						if novice(p, 3) then max = 2 end
+						-- luck just jumped: let the gods nobody has touched be rolled again
+						local luck = S.Data.stats(p).luck
+						if p.luckSeen and luck >= p.luckSeen * Economy.LuckRefresh then
+							for _, s in pairs(p.sights) do
+								if s.kind == "god" and s.odds and s.left >= s.max then
+									Sightings.remove(s, "fled", p)
+									count -= 1
+								end
+							end
+						end
+						p.luckSeen = luck
+						if zoneId and count < max and clock >= p.nextSpawn and not S.Bosses.fighting(p) then
 							p.nextSpawn = clock + Economy.SpawnInterval / more
 							Sightings.spawnFor(p)
 						end

@@ -10,7 +10,7 @@ local P = {
 	State = require(Client.Controllers.State), Sounds = require(Client.Controllers.Sounds), Effects = require(Client.Controllers.Effects),
 	F = require(Shared.Formulas), N = require(Shared.NumberFormat), short = require(Shared.NumberFormat).short,
 	Gods = require(Cfg.Gods), Rarities = require(Cfg.Rarities), Zones = require(Cfg.Zones), Snipers = require(Cfg.Snipers), Upgrades = require(Cfg.Upgrades), Bases = require(Cfg.Bases),
-	Charms = require(Cfg.Charms), Quests = require(Cfg.Quests), Events = require(Cfg.Events), Seasons = require(Cfg.Seasons), Store = require(Cfg.Store), Economy = require(Cfg.Economy),
+	Charms = require(Cfg.Charms), Quests = require(Cfg.Quests), Events = require(Cfg.Events), Seasons = require(Cfg.Seasons), Store = require(Cfg.Store), Bosses = require(Cfg.Bosses), Places = require(Cfg.Places), Economy = require(Cfg.Economy),
 	me = Players.LocalPlayer, Players = Players,
 }
 local make, label, C = Kit.make, Kit.label, Kit.C

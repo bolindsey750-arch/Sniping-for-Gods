@@ -1,6 +1,7 @@
 --!nonstrict
 -- The island's shape as a function. The server builds terrain from it, the spawner uses it to
 -- keep gods above ground, and the map screen draws from it.
+local Places = require(script.Parent.Config.Places)
 local Heightmap = {}
 
 Heightmap.SeaLevel = 0
@@ -34,6 +35,15 @@ local function pathDistance(x, z)
 	return best
 end
 Heightmap.pathDistance = pathDistance
+
+-- level ground under buildings, so dunes and lava never poke through a floor
+local FLATS = {}
+for _, id in ipairs(Places.Order) do
+	local p = Places.Info[id]
+	if p.flat then table.insert(FLATS, { x = p.x, z = p.z, y = p.y, r = p.flat, zone = p.zone }) end
+end
+local FLAT_MATERIAL = { beach = "Sand", desert = "Sand", underworld = "Slate", olympus = "Limestone" }
+local FLAT_EDGE = 26
 
 -- Returns height in studs and a material name.
 function Heightmap.sample(x: number, z: number): (number, string)
@@ -126,6 +136,16 @@ function Heightmap.sample(x: number, z: number): (number, string)
 		local target = 16 + dune * smooth(60, 130, dD)
 		if inland > 20 then h = h + (target - h) * k end
 		if k > 0.3 then mat = if noise(x / 50, z / 50, 14) > 0.42 then "Sandstone" else "Sand" end
+	end
+
+	for i = 1, #FLATS do
+		local f = FLATS[i]
+		local d = dist(x, z, f.x, f.z)
+		if d < f.r + FLAT_EDGE then
+			local k = 1 - smooth(f.r, f.r + FLAT_EDGE, d)
+			h = h + (f.y - h) * k
+			if k > 0.5 then mat = FLAT_MATERIAL[f.zone] end
+		end
 	end
 
 	if h > 3 and pathDistance(x, z) < 7 and dO > 120 and mat ~= "CrackedLava" then

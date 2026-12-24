@@ -700,7 +700,7 @@ function M.dumpParts(rootInst)
 			local shape = if raw[d].class == "WedgePart" then "Wedge" elseif raw[d].class == "CornerWedgePart" then "Corner" else (raw[d].props.Shape or roblox.Enum.PartType.Block).Name
 			if d:FindFirstChildOfClass("SpecialMesh") then shape = "Ellipsoid" end
 			local comps = { cf:GetComponents() }
-			table.insert(out, { s = shape, z = { s.X, s.Y, s.Z }, c = { c.R, c.G, c.B }, m = if d.Material then d.Material.Name else "Plastic", a = d.Transparency, f = comps })
+			table.insert(out, { s = shape, z = { s.X, s.Y, s.Z }, c = { c.R, c.G, c.B }, k = if d.CanCollide then 1 else nil, m = if d.Material then d.Material.Name else "Plastic", a = d.Transparency, f = comps })
 		end
 	end
 	return out

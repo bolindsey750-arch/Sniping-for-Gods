@@ -5,7 +5,7 @@ local RS, SSS = M.service("ReplicatedStorage"), M.service("ServerScriptService")
 M.mount(RS, "Shared", "../src/shared")
 M.mount(SSS, "World", "../src/server/World")
 local runner = M.new("ModuleScript")
-M.sources[runner] = "return {S=require(script.Parent.World.Scenery),T=require(script.Parent.World.Terrain),H=require(game.ReplicatedStorage.Shared.Heightmap)}"
+M.sources[runner] = "return {S=require(script.Parent.World.Scenery),T=require(script.Parent.World.Terrain),H=require(game.ReplicatedStorage.Shared.Heightmap),P=require(game.ReplicatedStorage.Shared.Config.Places)}"
 runner.Parent = SSS
 local x = M.run(runner, true)
 local root = M.new("Folder") root.Name = "Island" root.Parent = M.game.Workspace
@@ -20,4 +20,6 @@ for _, z in ipairs(root:GetChildren()) do if z.ClassName == "Folder" then by[z.N
 print("parts", #parts, serde.encode("json", by))
 local hs, ms, n = {}, {}, 251
 for i = 0, n - 1 do for j = 0, n - 1 do local h, m = x.H.sample(-1000 + i * 8, -1000 + j * 8) table.insert(hs, math.floor(h * 10) / 10) table.insert(ms, m) end end
-fs.writeFile("out/world.json", serde.encode("json", { parts = parts, h = hs, m = ms, n = n, sky = x.H.SkyIslands }))
+local places = {}
+for _, id in ipairs(x.P.Order) do local p = x.P.Info[id] places[id] = { p.x, p.y, p.z, p.turn } end
+fs.writeFile("out/world.json", serde.encode("json", { parts = parts, h = hs, m = ms, n = n, sky = x.H.SkyIslands, places = places }))

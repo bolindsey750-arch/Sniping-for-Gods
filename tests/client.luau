@@ -208,6 +208,36 @@ if SHOTS and not TOUCH then
 	local parts = M.dumpParts(M.game.Workspace.Bases) for _, x in ipairs(M.dumpParts(M.game.Workspace.BaseGods)) do table.insert(parts, x) end
 	fs.writeFile("out/base.json", serde.encode("json", parts))
 end
+H.section("Boss fights on screen")
+do
+	local bar = screen.BossBar
+	ok(not bar.Visible, "no boss bar when nothing is fighting")
+	for _, id in ipairs(S.BossCfg.Order) do
+		local lair = S.Bosses.lairs[id]
+		me.Character:PivotTo(rbx.CFrame.new(lair.center + rbx.Vector3.new(0, 3, lair.radius - 6)))
+		local zone = G.State.bosses[lair.info.zone]
+		ok(zone and zone.state == "asleep", id .. " is shown as sleeping")
+		look() M.advance(3.2)
+		ok(lair.state == "awake" and bar.Visible, id .. " gets a health bar")
+		local view for _, v in pairs(G.GodView.views) do if v.s.lair == id then view = v end end
+		ok(view ~= nil and view.model:GetAttribute("Boss") == true, id .. " is drawn")
+		local warned = 0
+		for _ = 1, 90 do
+			me.Character:FindFirstChildOfClass("Humanoid").Health = 100
+			me.Character:PivotTo(rbx.CFrame.new(lair.center + rbx.Vector3.new(0, 3, lair.radius - 6)))
+			look(S.Sightings.position(lair.boss, S.Sightings.now()))
+			M.advance(0.2, 0.1)
+			warned = math.max(warned, #M.game.Workspace.BossEffects:GetChildren() - 6)
+			if id == "fenrir" and warned > 0 and not view.dumped then view.dumped = true M.advance(0.3) dump("boss") end
+		end
+		ok(warned > 0, id .. " shows its strikes on the floor (" .. warned .. " pieces)")
+		G.Sniper.fire() M.advance(1)
+		me.Character:PivotTo(rbx.CFrame.new(0, 30, 60)) M.advance(20)
+		ok(lair.state ~= "awake" and not bar.Visible, "the bar goes away after leaving " .. id)
+		ok(#M.game.Workspace.BossEffects:GetChildren() == 6, "no warnings are left behind")
+		H.errors("boss view " .. id)
+	end
+end
 local mirror = true
 for k, v in pairs(p.data) do if type(v) == "number" and G.State.data[k] ~= nil and k ~= "glory" and k ~= "totalGlory" and G.State.data[k] ~= v then mirror = false print("  mismatch", k, v, G.State.data[k]) end end
 local gc, gs = 0, 0 for _ in pairs(G.State.data.gods) do gc += 1 end for _ in pairs(p.data.gods) do gs += 1 end

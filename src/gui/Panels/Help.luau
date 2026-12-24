@@ -10,8 +10,9 @@ return { title = "🎓 Chiron's Guide", color = C.teal, w = 780, h = 520, build 
 		{ "🏠", "Fill your base", "Gods on pedestals earn Glory every second, even while you're away." },
 		{ "🍀", "Get luckier", "Luck decides which gods show up for you. Tap the luck counter to see your exact odds." },
 		{ "👑", "Share the big ones", "Divine and better gods appear for everyone on the server. Work together!" },
+		{ "🐺", "Fight the bosses", "Every place has its own boss in its own lair. Step out of the red marks, aim for the halo, and bring friends. The first win of the day pays extra." },
 		{ "⭐", "Ascend", "Start over with your gods, plus stars for permanent perks." },
-		{ "🗝️", "Explore", "Each zone hides one relic. Hints are on the map." },
+		{ "🗝️", "Explore", "Castles, tombs, towers and wrecks can all be entered. Each zone also hides one relic, with a hint on the map." },
 	}) do
 		local f = Kit.card({ parent = area, size = UDim2.new(1, -8, 0, 84), order = i })
 		label({ Text = r[1], TextSize = 42, Size = UDim2.fromOffset(80, 84), TextXAlignment = P.Center, Parent = f })

@@ -14,7 +14,7 @@ function H.boot(opts)
 	H.S = nil
 	-- reach the services through the same module cache the server uses
 	local probe = M.new("ModuleScript")
-	M.sources[probe] = "local s={} for _,m in ipairs(game.ServerScriptService.Server.Services:GetChildren()) do s[m.Name]=require(m) end s.Formulas=require(game.ReplicatedStorage.Shared.Formulas) s.GodPath=require(game.ReplicatedStorage.Shared.GodPath) s.Gods=require(game.ReplicatedStorage.Shared.Config.Gods) s.Net=require(game.ReplicatedStorage.Shared.Net) return s"
+	M.sources[probe] = "local s={} for _,m in ipairs(game.ServerScriptService.Server.Services:GetChildren()) do s[m.Name]=require(m) end s.Formulas=require(game.ReplicatedStorage.Shared.Formulas) s.GodPath=require(game.ReplicatedStorage.Shared.GodPath) s.Gods=require(game.ReplicatedStorage.Shared.Config.Gods) s.Net=require(game.ReplicatedStorage.Shared.Net) s.BossCfg=require(game.ReplicatedStorage.Shared.Config.Bosses) return s"
 	probe.Parent = SSS
 	H.S = M.run(probe, true)
 	return H.S

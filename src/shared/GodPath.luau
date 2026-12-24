@@ -8,7 +8,7 @@ local function hash(seed, n)
 	return x - math.floor(x)
 end
 
--- s = { seed, anchor, speed, t0, style, scale }
+-- s = { seed, anchor, speed, t0, style, scale, roam (lair only) }
 function GodPath.position(s, now: number): Vector3
 	local t = now - s.t0
 	local a, seed, w = s.anchor, s.seed, s.speed
@@ -19,6 +19,9 @@ function GodPath.position(s, now: number): Vector3
 		return a + Vector3.new(math.sin(t * w + h1 * 6) * 8, y, math.cos(t * w * 0.8 + h2 * 6) * 8)
 	elseif style == "boss" then
 		return a + Vector3.new(math.sin(t * 0.25) * 30, math.sin(t * 0.6) * 5, math.cos(t * 0.25) * 30)
+	elseif style == "lair" then
+		-- a zone boss prowls around its arena in a lazy figure of eight
+		return a + Vector3.new(math.sin(t * 0.42) * s.roam, math.sin(t * 1.3) * 0.7, math.sin(t * 0.84) * s.roam * 0.55)
 	elseif style == "orbit" then
 		local r = 9 + h1 * 8
 		local ang = t * w * 0.9 + h2 * 6.28

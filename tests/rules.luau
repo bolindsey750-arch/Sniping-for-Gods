@@ -5,7 +5,7 @@ local M, ok = H.M, H.ok
 local RS = M.service("ReplicatedStorage")
 M.mount(RS, "Shared", "../src/shared")
 local r = M.new("ModuleScript") r.Parent = RS
-M.sources[r] = "local S=script.Parent.Shared local C=S.Config return {F=require(S.Formulas),N=require(S.NumberFormat),Forge=require(S.GodForge),Map=require(S.Heightmap),L=require(S.BaseLayout),G=require(C.Gods),R=require(C.Rarities),Z=require(C.Zones),Sn=require(C.Snipers),U=require(C.Upgrades),B=require(C.Bases),E=require(C.Economy),Q=require(C.Quests),Ch=require(C.Charms),S=require(C.Seasons),Snd=require(C.Sounds)}"
+M.sources[r] = "local S=script.Parent.Shared local C=S.Config return {F=require(S.Formulas),N=require(S.NumberFormat),Forge=require(S.GodForge),Map=require(S.Heightmap),L=require(S.BaseLayout),G=require(C.Gods),R=require(C.Rarities),Z=require(C.Zones),Sn=require(C.Snipers),U=require(C.Upgrades),B=require(C.Bases),E=require(C.Economy),Q=require(C.Quests),Ch=require(C.Charms),S=require(C.Seasons),Snd=require(C.Sounds),Bo=require(C.Bosses),Pl=require(C.Places)}"
 local x = M.run(r, true)
 H.section("Odds")
 local seasons = { {}, { "winter" }, { "winter", "christmas" }, { "summer" }, { "halloween" }, { "easter" } }
@@ -27,6 +27,61 @@ ok(worst < 0.08, string.format("200,000 real rolls match the displayed odds (wor
 local bt = 0 for _, p in pairs(x.F.blessingOdds(77)) do bt += p end ok(math.abs(bt - 1) < 1e-9, "blessing odds add up too")
 ok(x.N.percent(0.000001236) == "0.0001236%" and x.N.percent(0.5) == "50.00%", "small odds keep 4 significant digits")
 ok(x.N.short(999) == "999" and x.N.short(1500) == "1.50K" and x.N.short(2.5e15) == "2.50Qa" and x.N.short(0) == "0", "number formatting")
+H.section("No repeats")
+do
+	local function sums(z, luck, s, near)
+		local list, rep = x.F.sightingOdds(z, luck, s, near)
+		local by, total = {}, 0
+		for _, o in ipairs(list) do by[o.rarity] = (by[o.rarity] or 0) + o.p total += o.p end
+		return by, total, list, rep
+	end
+	local base = sums("frozen", 7, {})
+	local by, total, list = sums("frozen", 7, {}, { ullr = true, thor = true, skadi = true })
+	local same, shown = math.abs(total - 1) < 1e-9, {}
+	for r, p in pairs(base) do if math.abs(p - (by[r] or 0)) > 1e-9 then same = false end end
+	for _, o in ipairs(list) do shown[o.id] = o.p end
+	ok(same, "gods in view never change the chance of a rarity")
+	ok(shown.ullr == nil and shown.skadi == nil and shown.boreas ~= nil, "a god in view is skipped while others of its rarity are free")
+	ok(shown.thor ~= nil, "the only god of a rarity can still come up")
+	local all = {} for _, id in ipairs(x.G.ByZone.beach.Common) do all[id] = true end
+	local _, _, _, rep = sums("beach", 1, {}, all)
+	ok(rep > 0.6, "the spawner is told when most rolls would repeat (" .. string.format("%.2f", rep) .. ")")
+	local _, t2, l2 = sums("beach", 3, { "winter" }, { frost = true })
+	local event = 0 for _, o in ipairs(l2) do if x.G.Info[o.id].season then event += 1 end end
+	ok(event == 0 and math.abs(t2 - 1) < 1e-9, "event gods wait while their usual one is in view")
+	for _, z in ipairs(x.Z.Order) do
+		for _, r in ipairs({ "Common", "Uncommon", "Rare" }) do local n = #(x.G.ByZone[z][r] or {}) ok(n == 0 or n >= 2, z .. " has variety among " .. r .. " gods") end
+	end
+	local function share(z, r) local b = sums(z, 1, {}) return b[r] or 0 end
+	ok(share("olympus", "Uncommon") < 0.6 and share("celestial", "Rare") < 0.9, "later places are not all one rarity at starting luck")
+	local rich, plain = sums("celestial", 1, {}), x.R.Info
+	ok(math.abs(rich.Mythical - 1 / plain.Mythical.oneIn * (1 - rich.SECRET - rich.Celestial - rich.Divine)) < 1e-9, "zone favor never touches Mythical or rarer odds")
+end
+H.section("Bosses")
+do
+	local seen, looks = {}, {}
+	for _, z in ipairs(x.Z.Order) do
+		local id = x.Bo.ByZone[z]
+		local b = x.Bo.Info[id]
+		ok(b ~= nil and not seen[id], "zone " .. z .. " has its own boss: " .. tostring(id))
+		seen[id] = true
+		local place = x.Pl.Info[b.place]
+		ok(place and place.zone == z and place.arena ~= nil and place.door ~= nil, id .. " has a lair in its zone")
+		ok(b.roam + 3.4 * b.scale * 0.6 < place.arena.r, id .. " fits in its arena")
+		ok(x.R.Info[b.rarity].tier >= 4 and #b.strikes >= 2, id .. " looks and fights like a boss")
+		local good, model = pcall(x.Forge.build, id, { still = true })
+		ok(good and #model:GetChildren() < 200, id .. " builds")
+		x.Forge.animate(x.Forge.build(id, { detail = 1 }), 1)
+	end
+	local listed = false for _, id in ipairs(x.G.Order) do if seen[id] then listed = true end end
+	ok(not listed and #x.G.Order == 111, "bosses are not in the collection")
+	local clash = false
+	for i, a in ipairs(x.Pl.Order) do for j = i + 1, #x.Pl.Order do
+		local p, q = x.Pl.Info[a], x.Pl.Info[x.Pl.Order[j]]
+		if math.sqrt((p.x - q.x) ^ 2 + (p.z - q.z) ^ 2) < (p.flat or 34) + (q.flat or 34) and math.abs(p.y - q.y) < 60 then clash = a .. " and " .. q.name end
+	end end
+	ok(not clash, "buildings don't overlap " .. tostring(clash))
+end
 H.section("Content")
 local core, seas, bad = 0, 0, {}
 local looks = {}

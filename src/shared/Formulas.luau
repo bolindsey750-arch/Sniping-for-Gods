@@ -16,7 +16,7 @@ local Formulas = {}
 
 -- ODDS ----------------------------------------------------------------------------------------
 -- Rolls go from the rarest rarity down. Whatever is left over lands on the pool's lowest rarity.
-local function rarityOdds(pool, luck)
+local function rarityOdds(pool, luck, favor)
 	local out, left, lowest = {}, 1, nil
 	for _, name in ipairs(Rarities.Order) do
 		if pool[name] and #pool[name] > 0 then
@@ -31,12 +31,13 @@ local function rarityOdds(pool, luck)
 				break
 			end
 			local info = Rarities.Info[name]
-			local p = math.min(info.cap, luck / info.oneIn) * left
+			local boosted = if info.tier <= Zones.FavorMaxTier then luck * favor else luck
+			local p = math.min(info.cap, boosted / info.oneIn) * left
 			out[name] = p
 			left -= p
 		end
 	end
-	return out
+	return out, lowest
 end
 
 local function seasonPool(seasons)
@@ -52,15 +53,34 @@ local function seasonPool(seasons)
 	return if any then pool else nil
 end
 
--- Exact chance of every god for a zone, luck and list of active seasons. Always sums to 1.
-function Formulas.sightingOdds(zoneId: string, luck: number, seasons)
-	local list = {}
+-- Exact chance of every god for the next sighting. Always sums to 1.
+-- `near` (id -> true) lists gods already in view. They are skipped while another god of the same
+-- rarity is free, so the chance of each RARITY never changes, only which god fills it.
+-- The second result is the chance that the next god repeats one already in view.
+function Formulas.sightingOdds(zoneId: string, luck: number, seasons, near)
+	near = near or {}
+	local list, favor, repeats = {}, Zones.Info[zoneId].favor, 0
+	local function free(ids)
+		local out = {}
+		for _, id in ipairs(ids) do if not near[id] then table.insert(out, id) end end
+		return out
+	end
 	local sPool = seasonPool(seasons)
+	if sPool then
+		-- event gods sit this one out while all the usual ones are already here
+		local _, lowest = rarityOdds(sPool, luck, favor)
+		if #free(sPool[lowest]) == 0 then sPool = nil end
+	end
 	local seasonShare = if sPool then Seasons.GodChance else 0
 	local function add(pool, share)
-		for rarity, p in pairs(rarityOdds(pool, luck)) do
-			for _, id in ipairs(pool[rarity]) do
-				table.insert(list, { id = id, rarity = rarity, p = share * p / #pool[rarity] })
+		for rarity, p in pairs((rarityOdds(pool, luck, favor))) do
+			local open = free(pool[rarity])
+			if #open == 0 then
+				repeats += share * p
+				open = pool[rarity]
+			end
+			for _, id in ipairs(open) do
+				table.insert(list, { id = id, rarity = rarity, p = share * p / #open })
 			end
 		end
 	end
@@ -72,7 +92,7 @@ function Formulas.sightingOdds(zoneId: string, luck: number, seasons)
 		if a.p == b.p then return a.id < b.id end
 		return a.p < b.p
 	end)
-	return list
+	return list, repeats
 end
 
 function Formulas.rollSighting(zoneId: string, luck: number, seasons, roll: number): string
