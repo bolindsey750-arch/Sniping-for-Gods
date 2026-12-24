@@ -56,7 +56,7 @@ src/client/            -> StarterPlayerScripts.Client
   Controllers/         State, Sniper, GodView, BaseView, Effects, Sounds, Ambience
 src/gui/               -> StarterGui.Interface.UI
   Kit.luau             shared look: buttons, cards, bars, windows, 3D icons
-  Hud, Notices, Tutorial
+  Hud, Notices, Tutorial, Pad
   Panels/              one module per window
 tests/                 simulated Roblox engine and test suites
 tools/preview/         draws gods, island and screens without Studio
@@ -103,7 +103,7 @@ In Studio, `_G.SFG` holds the services for the command bar.
 |---|---|
 | `State` | Read-only copy of the save; `State.on(key, fn)`, `State.act(name, ...)`, `State.message(name, fn)` |
 | `Sniper` | Aiming, firing, scope, sway and recoil for mouse, touch and gamepad |
-| `GodView` | Draws sightings and answers "what am I aiming at?" |
+| `GodView` | Draws sightings, keeps name plates from covering each other, and answers "what am I aiming at?" |
 | `BaseView` | Draws gods in nearby bases only |
 | `Effects` | Tracers, bursts, capture bubble, damage numbers, camera shake |
 | `Ambience` | Zone lighting, weather, treasures, world prompts |

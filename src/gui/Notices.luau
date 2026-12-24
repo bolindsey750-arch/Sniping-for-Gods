@@ -88,6 +88,7 @@ local function bigReveal(m)
 	local bless = Rarities.Blessings[m.blessing]
 	local huge = info.tier >= 7
 	local secret = info.tier == 9
+	if secret then huge = true end
 	Sniper.setScope(false)
 	local cover = make("TextButton", { Size = UDim2.fromScale(1, 1), BackgroundColor3 = Kit.dark(info.color2, 0.72), BackgroundTransparency = 1, Parent = gui, Name = "Reveal", ZIndex = 40 })
 	Kit.tween(cover, 0.3, { BackgroundTransparency = if huge then 0.12 else 0.25 })
@@ -95,13 +96,13 @@ local function bigReveal(m)
 	scaler(center)
 	local done = false
 	cover.Activated:Connect(function() done = true end)
-	rays(center, info.color, if huge then 14 else 9, if huge then 1300 else 850)
+	rays(center, info.color, if secret then 20 elseif huge then 14 else 9, if secret then 1500 elseif huge then 1300 else 850)
 	if huge then
 		-- hold the breath: silhouette first, then the reveal
-		local _, silhouette = nil, Kit.godIcon(center, m.god, UDim2.fromOffset(380, 380), UDim2.fromOffset(190, 90), { shadow = true, detail = 2 })
-		local q = label({ Text = if secret then "? ? ?" else "Something divine...", TextSize = 46, TextColor3 = C.white, Size = UDim2.new(1, 0, 0, 60), Position = UDim2.fromOffset(0, 480), TextXAlignment = Center, Parent = center, stroke = 4 })
+		local _, silhouette = nil, Kit.godIcon(center, m.god, UDim2.fromOffset(if secret then 440 else 380, if secret then 440 else 380), UDim2.fromOffset(if secret then 160 else 190, if secret then 70 else 90), { shadow = true, detail = 2 })
+		local q = label({ Text = if secret then "? ? ?" else "Something divine...", TextSize = if secret then 56 else 46, TextColor3 = C.white, Size = UDim2.new(1, 0, 0, 60), Position = UDim2.fromOffset(0, 480), TextXAlignment = Center, Parent = center, stroke = 4 })
 		Sounds.play("spawn", 0.6)
-		local waitFor = if secret then 2.4 else 1.4
+		local waitFor = if secret then 2.8 else 1.4
 		local t = 0
 		while t < waitFor and not done do
 			t += task.wait()
@@ -117,18 +118,18 @@ local function bigReveal(m)
 	end
 	Sounds.play(if huge then "big" else "epic")
 	Effects.shake(if huge then 1 else 0.4)
-	local icon = Kit.godIcon(center, m.god, UDim2.fromOffset(420, 420), UDim2.fromOffset(170, 60), { blessing = m.blessing, detail = 2 })
+	local icon = Kit.godIcon(center, m.god, UDim2.fromOffset(if secret then 480 else 420, if secret then 480 else 420), UDim2.fromOffset(if secret then 140 else 170, if secret then 40 else 60), { blessing = m.blessing, detail = 2 })
 	Kit.pop(icon, 0.3)
-	local ribbon = make("Frame", { Size = UDim2.fromOffset(460, 58), Position = UDim2.fromOffset(150, 6), BackgroundColor3 = C.white, Parent = center })
+	local ribbon = make("Frame", { Size = UDim2.fromOffset(if secret then 520 else 460, if secret then 68 else 58), Position = UDim2.fromOffset(if secret then 120 else 150, 6), BackgroundColor3 = C.white, Parent = center })
 	Kit.corner(ribbon, 18)
 	Kit.stroke(ribbon, C.ink, 4)
 	Kit.gradient(ribbon, info.color, info.color2)
-	label({ Text = (if secret then "💗 " else "") .. string.upper(god.rarity) .. (if secret then " GOD 💗" else " GOD"), TextSize = 36, TextColor3 = C.white, Size = UDim2.fromScale(1, 1), TextXAlignment = Center, Parent = ribbon, stroke = 3 })
+	label({ Text = (if secret then "💗 " else "") .. string.upper(god.rarity) .. (if secret then " GOD 💗" else " GOD"), TextSize = if secret then 42 else 36, TextColor3 = C.white, Size = UDim2.fromScale(1, 1), TextXAlignment = Center, Parent = ribbon, stroke = 3 })
 	Kit.pop(ribbon, 0.4)
-	label({ Text = (if bless.label ~= "" then bless.label .. " " else "") .. (if #god.name > 18 then god.short else god.name), TextSize = 50, TextColor3 = C.white, Size = UDim2.new(1, 0, 0, 56), Position = UDim2.fromOffset(0, 474), TextXAlignment = Center, Parent = center, stroke = 4.5 })
+	label({ Text = (if bless.label ~= "" then bless.label .. " " else "") .. (if #god.name > 18 then god.short else god.name), TextSize = if secret then 56 else 50, TextColor3 = C.white, Size = UDim2.new(1, 0, 0, 56), Position = UDim2.fromOffset(0, 474), TextXAlignment = Center, Parent = center, stroke = 4.5 })
 	label({ Text = (if m.odds then "🍀 " .. NumberFormat.oneIn(m.odds) .. "     " else "") .. "💎 +" .. short(m.reward) .. (if m.new then "     ✨ NEW DISCOVERY" else ""), TextSize = 25, TextColor3 = info.color:Lerp(C.white, 0.4), Size = UDim2.new(1, 0, 0, 30), Position = UDim2.fromOffset(0, 534), TextXAlignment = Center, Parent = center, stroke = 3 })
 	label({ Text = "“" .. god.lore .. "”", TextSize = 20, TextColor3 = C.white, TextWrapped = true, Size = UDim2.new(1, 0, 0, 44), Position = UDim2.fromOffset(0, 570), TextXAlignment = Center, Parent = center, stroke = 2.5 })
-	local t, hold = 0, if secret then 7 elseif huge then 5 else 2.6
+	local t, hold = 0, if secret then 8 elseif huge then 5 else 2.6
 	while t < hold and not (done and t > 0.6) do
 		t += task.wait()
 		icon.Position = UDim2.fromOffset(170, 60 + math.sin(t * 2.4) * 8)

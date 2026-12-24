@@ -20,11 +20,13 @@ function Panels.close()
 	local name = Panels.current
 	if not name then return end
 	Panels.current = nil
+	State.menuOpen = false
 	local p = built[name]
 	Sounds.play("close")
 	if p.ctx.onClose then task.spawn(p.ctx.onClose) end
 	local tw = Kit.tween(p.win.scale, 0.12, { Scale = p.win.fitScale * 0.8 })
 	tw.Completed:Once(function() if Panels.current ~= name then p.win.frame.Visible = false end end)
+	State.emit("panel")
 end
 
 function Panels.open(name: string, arg: any)
@@ -53,6 +55,7 @@ function Panels.open(name: string, arg: any)
 		def.build(win.body, ctx)
 	end
 	Panels.current = name
+	State.menuOpen = true
 	fit(p.win)
 	p.win.frame.Visible = true
 	p.win.scale.Scale = p.win.fitScale * 0.7
@@ -65,6 +68,7 @@ function Panels.context(name: string) return built[name] and built[name].ctx end
 
 function Panels.start(screen)
 	gui = screen
+	require(script.Parent.Pad).start(screen, Panels)
 	workspace.CurrentCamera:GetPropertyChangedSignal("ViewportSize"):Connect(function()
 		if Panels.current then fit(built[Panels.current].win) end
 	end)

@@ -35,7 +35,7 @@ Last updated: 2026-12-23
 | Robux shop | yes | no, and items have no ids yet |
 | Saving, session lock | yes, simulated DataStore | no, saving was off |
 | Phone layout | layout and buttons | no real device |
-| Gamepad | firing and scope are bound | no; menus with a gamepad are untested |
+| Gamepad | firing, scope and menus are bound | no; menus with a gamepad are untested in Studio |
 
 ## In progress
 
@@ -59,6 +59,10 @@ These fixes are in the code, but weren't confirmed in Studio:
 2. **Chat box.** It should sit bottom left on PC and never cover the menu.
 3. **Tutorial pointing hand.** It must not cover the tutorial card.
 4. **Sounds.** The load error is gone, but nobody has listened to the new sounds. They were chosen without hearing them.
+5. **Name plates.** Close gods should keep readable labels. Check two gods drifting together.
+6. **Controller menus.** D-pad should move through buttons, A selects, B closes.
+7. **God search and rarity filter.** Open Gods and filter the collection.
+8. **SECRET reveal.** Capture a SECRET god and watch the longer reveal.
 
 ## Known bugs and unfinished parts
 
@@ -71,7 +75,7 @@ These fixes are in the code, but weren't confirmed in Studio:
 | `tests/check.sh` prints about 25 messages | test tool | Known noise; see [TESTING.md](TESTING.md) |
 | Economy simulator prints "index n/72" | `tests/simulate.luau` | Fixed text; there are 74 permanent gods |
 | Performance is unmeasured | whole game | Never profiled on a phone or with 12 players |
-| Name plates may overlap | `GodView.luau` | Made smaller, but close gods can still overlap |
+| Name plates may overlap | `GodView.luau` | Close plates now shift apart in the simulated client. Confirm in Studio |
 
 ## Recommended next steps
 

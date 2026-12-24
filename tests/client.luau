@@ -72,6 +72,17 @@ do
 	H.ok(uis.MouseBehavior ~= rbx.Enum.MouseBehavior.LockCenter, "pointer is free again after scoping")
 end
 
+H.section("Name plates")
+do
+	local laid = G.GodView.separatePlates({
+		{ id = 1, x = 400, y = 200, w = 140, h = 58, score = 2000, keep = false },
+		{ id = 2, x = 410, y = 205, w = 140, h = 58, score = 1000, keep = false },
+	})
+	ok(laid[1] and laid[2], "overlapping plates get a layout")
+	ok(laid[1].hidden ~= true and laid[2].hidden ~= true, "two close plates stay visible")
+	ok(laid[1].dy ~= laid[2].dy, "close plates are moved apart")
+end
+
 H.section("Panels")
 p.data.tut = 5 S.Data.touch(p, "tut")
 p.data.glory = 38500 p.data.starsLeft = 14 p.data.rebirths = 1 p.data.totalGlory = 5e6
@@ -90,6 +101,20 @@ for _, t in ipairs(tour) do
 	if G.Panels.current then G.Panels.close() end
 	G.Panels.open(t[1], t[2]) M.advance(1.2)
 	ok(G.Panels.current == t[1], "panel " .. t[1] .. (if t[2] then " / " .. tostring(t[2]) else ""))
+	if t[1] == "Shop" then
+		local selectable = false
+		for _, d in ipairs(screen:GetDescendants()) do
+			if d.ClassName == "TextButton" and d.Selectable then selectable = true break end
+		end
+		ok(selectable, "menu buttons can be selected with a controller")
+	end
+	if t[1] == "Gods" then
+		local found = false
+		for _, d in ipairs(screen:GetDescendants()) do
+			if d.Name == "Search" then found = true break end
+		end
+		ok(found, "god collection has a search box")
+	end
 	H.errors("panel " .. t[1])
 	dump("panel_" .. t[1] .. (if type(t[2]) == "string" then "_" .. t[2] else ""))
 end
@@ -142,7 +167,7 @@ H.section("Reveals and announcements")
 local Net = S.Net
 for _, g in ipairs({ { "poseidon", "Gilded" }, { "zeus", "None" }, { "kronos", "Astral" } }) do
 	Net.Event:FireClient(me, "captured", { sid = 1, god = g[1], blessing = g[2], new = true, reward = 123456, odds = 1 / 15000, dist = 200, streak = 3 })
-	M.advance(if g[1] == "poseidon" then 1 elseif g[1] == "kronos" then 3.4 else 2.4) dump("reveal_" .. g[1]) M.advance(9)
+	M.advance(if g[1] == "poseidon" then 1 elseif g[1] == "kronos" then 3.6 else 2.4) dump("reveal_" .. g[1]) M.advance(10)
 	H.errors("reveal " .. g[1])
 end
 Net.Event:FireClient(me, "captured", { sid = 1, god = "iris", blessing = "None", new = true, reward = 40, odds = 0.05, dist = 100, streak = 3 })

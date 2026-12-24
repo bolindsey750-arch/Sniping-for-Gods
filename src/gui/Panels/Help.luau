@@ -12,6 +12,7 @@ return { title = "🎓 Chiron's Guide", color = C.teal, w = 780, h = 520, build 
 		{ "👑", "Share the big ones", "Divine and better gods appear for everyone on the server. Work together!" },
 		{ "⭐", "Ascend", "Start over with your gods, plus stars for permanent perks." },
 		{ "🗝️", "Explore", "Each zone hides one relic. Hints are on the map." },
+		{ "🎮", "Controller", "Right trigger shoots, left trigger scopes. D-pad moves through menus, A selects, B closes." },
 	}) do
 		local f = Kit.card({ parent = area, size = UDim2.new(1, -8, 0, 84), order = i })
 		label({ Text = r[1], TextSize = 42, Size = UDim2.fromOffset(80, 84), TextXAlignment = P.Center, Parent = f })

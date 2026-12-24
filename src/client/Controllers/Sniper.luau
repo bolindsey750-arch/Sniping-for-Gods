@@ -164,10 +164,12 @@ function Sniper.start()
 	end)
 	-- GAMEPAD: right trigger = shoot, left trigger = scope
 	ContextActionService:BindAction("SFG_Fire", function(_, state)
+		if State.menuOpen then return Enum.ContextActionResult.Pass end
 		Sniper.hold(state == Enum.UserInputState.Begin)
 		return Enum.ContextActionResult.Sink
 	end, false, Enum.KeyCode.ButtonR2)
 	ContextActionService:BindAction("SFG_Scope", function(_, state)
+		if State.menuOpen then return Enum.ContextActionResult.Pass end
 		if state == Enum.UserInputState.Begin then Sniper.setScope(true) elseif state == Enum.UserInputState.End then Sniper.setScope(false) end
 		return Enum.ContextActionResult.Sink
 	end, false, Enum.KeyCode.ButtonL2)

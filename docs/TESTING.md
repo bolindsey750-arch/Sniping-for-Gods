@@ -13,8 +13,8 @@ Run single suites **from inside `tests/`**, because paths are relative:
 |---|---|---|
 | `lune run rules.luau` | odds add up, content is complete, dates and bases are valid | 57 passed |
 | `lune run server.luau` | real server: joining, shot checks, requests, economy, trades, crash safety, events, purchases, saving | 141 passed |
-| `lune run client.luau` | real client against the real server on a PC screen: every window and button | 39 passed |
-| `lune run client.luau - touch` | the same on a phone-sized touch screen | 39 passed |
+| `lune run client.luau` | real client against the real server on a PC screen: every window and button | 46 passed |
+| `lune run client.luau - touch` | the same on a phone-sized touch screen | 46 passed |
 | `lune run place_check.luau ../build/SnipingForGods.rbxl` | the built place contains every script | passes |
 | `lune run simulate.luau 7 100` | plays 100 hours of the economy with random seed 7 | prints milestones, no pass or fail |
 | `./check.sh` | checks code against Roblox's real API definitions | see below |

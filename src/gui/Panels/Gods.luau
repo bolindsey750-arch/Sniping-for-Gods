@@ -4,16 +4,60 @@ local Kit, C, make, label, State, short = P.Kit, P.C, P.make, P.label, P.State, 
 local PER_PAGE = 20
 return { title = "👑 Gods", color = C.yellow, w = 940, h = 580, build = function(body, ctx)
 	local tab, page, chosen, zone = "mine", 1, nil, "beach"
+	local query, rarityFilter = "", "All"
 	local area = make("Frame", { BackgroundTransparency = 1, Size = UDim2.new(1, 0, 1, -48), Position = UDim2.fromOffset(0, 48), Parent = body })
 	local draw
+	local search = make("TextBox", {
+		Size = UDim2.fromOffset(220, 34),
+		Position = UDim2.fromOffset(450, 4),
+		BackgroundColor3 = C.white,
+		PlaceholderText = "Search gods",
+		Text = "",
+		TextSize = 16,
+		ClearTextOnFocus = false,
+		Parent = body,
+		Name = "Search",
+		ZIndex = 3,
+	})
+	Kit.corner(search, 10)
+	Kit.stroke(search, C.line, 2)
+	local filterBtn
+	filterBtn = Kit.button({
+		parent = body,
+		text = "All rarities",
+		size = UDim2.fromOffset(150, 34),
+		pos = UDim2.fromOffset(676, 4),
+		color = C.grey,
+		textSize = 14,
+		z = 3,
+		onClick = function()
+			local order = { "All" }
+			for _, rarity in ipairs(P.Rarities.Order) do table.insert(order, rarity) end
+			local i = table.find(order, rarityFilter) or 1
+			rarityFilter = order[i % #order + 1]
+			page = 1
+			filterBtn.setText(if rarityFilter == "All" then "All rarities" else rarityFilter)
+			draw()
+		end,
+	})
+
+	local function matchesGod(id)
+		local god = P.Gods.Info[id]
+		if rarityFilter ~= "All" and god.rarity ~= rarityFilter then return false end
+		if query == "" then return true end
+		local q = string.lower(query)
+		return string.find(string.lower(god.name), q, 1, true) ~= nil or string.find(string.lower(god.short), q, 1, true) ~= nil
+	end
 
 	local function mine()
-		local list = P.stacks()
+		local owned = P.stacks()
+		local list = P.stacks(function(_, e) return matchesGod(e.id) end)
 		local pages = math.max(1, math.ceil(#list / PER_PAGE))
 		page = math.clamp(page, 1, pages)
 		local grid = make("Frame", { BackgroundTransparency = 1, Size = UDim2.fromOffset(640, 400), Parent = area })
 		Kit.grid(grid, 120, 92, 8)
-		if #list == 0 then P.empty(area, "🎯", "No gods yet. Go shoot one!") return end
+		if #owned == 0 then P.empty(area, "🎯", "No gods yet. Go shoot one!") return end
+		if #list == 0 then P.empty(area, "🔎", "No gods match that search.") return end
 		local selected
 		for i = (page - 1) * PER_PAGE + 1, math.min(#list, page * PER_PAGE) do
 			local s = list[i]
@@ -102,13 +146,16 @@ return { title = "👑 Gods", color = C.yellow, w = 940, h = 580, build = functi
 		local i = 0
 		for _, rarity in ipairs(P.Rarities.Order) do
 			for _, gid in ipairs((P.Gods.ByZone[zone] or {})[rarity] or {}) do
-				i += 1
-				local n = d.index[gid]
-				P.godCard(grid, { id = gid }, { w = 128, h = 142, order = i, shadow = not n, text = if n then nil elseif rarity == "SECRET" then "? ? ?" else P.Gods.Info[gid].short, line2 = rarity .. (if n then " • x" .. n else ""), onClick = function()
-					State.toast(if n then P.Gods.Info[gid].lore elseif rarity == "SECRET" then "A SECRET god hides here..." else "Find " .. P.Gods.Info[gid].name .. " in " .. (P.Zones.Info[zone] or P.Seasons.Info[zone]).name, "info")
-				end })
+				if matchesGod(gid) then
+					i += 1
+					local n = d.index[gid]
+					P.godCard(grid, { id = gid }, { w = 128, h = 142, order = i, shadow = not n, text = if n then nil elseif rarity == "SECRET" then "? ? ?" else P.Gods.Info[gid].short, line2 = rarity .. (if n then " • x" .. n else ""), onClick = function()
+						State.toast(if n then P.Gods.Info[gid].lore elseif rarity == "SECRET" then "A SECRET god hides here..." else "Find " .. P.Gods.Info[gid].name .. " in " .. (P.Zones.Info[zone] or P.Seasons.Info[zone]).name, "info")
+					end })
+				end
 			end
 		end
+		if i == 0 then P.empty(right, "🔎", "No gods match that search.") end
 	end
 
 	local function charms()
@@ -132,8 +179,21 @@ return { title = "👑 Gods", color = C.yellow, w = 940, h = 580, build = functi
 		end
 	end
 
+	local function refreshFilters()
+		local show = tab == "mine" or tab == "index"
+		search.Visible = show
+		filterBtn.frame.Visible = show
+		filterBtn.setText(if rarityFilter == "All" then "All rarities" else rarityFilter)
+		filterBtn.setColor(if rarityFilter == "All" then C.grey else C.yellow)
+	end
+	search:GetPropertyChangedSignal("Text"):Connect(function()
+		query = search.Text
+		page = 1
+		if tab == "mine" or tab == "index" then draw() end
+	end)
 	draw = function()
 		area:ClearAllChildren()
+		refreshFilters()
 		if tab == "mine" then mine() elseif tab == "index" then index() else charms() end
 	end
 	local pick = Kit.tabs(body, { { "mine", "My gods" }, { "index", "📖 Index" }, { "charms", "🧿 Charms" } }, 140, C.yellow, function(id) tab = id draw() end)

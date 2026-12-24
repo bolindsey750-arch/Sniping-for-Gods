@@ -85,6 +85,7 @@ local function plate(parent, s, info, name)
 	local shrink = Instance.new("UIScale")
 	shrink.Scale = 0.78
 	shrink.Parent = bb
+	bb.StudsOffset = Vector3.zero
 	bb.StudsOffsetWorldSpace = Vector3.new(0, 7.2 * s.scale, 0)
 	bb.LightInfluence = 0
 	bb.AlwaysOnTop = true
@@ -119,6 +120,103 @@ local function plate(parent, s, info, name)
 	local chance = text(56, 18, 15, Color3.new(1, 1, 1), "")
 	bb.Parent = parent
 	return { gui = bb, fill = fill, chance = chance, title = title, rarity = rarity }
+end
+
+-- Screen-space size of a name plate after the 0.78 UIScale. Chance text sits under the bar.
+local PLATE_W, PLATE_H, PLATE_GAP = 180 * 0.78, 74 * 0.78, 6
+
+local function platesOverlap(a, b)
+	return math.abs(a.x - b.x) * 2 < (a.w + b.w) and math.abs(a.y - b.y) * 2 < (a.h + b.h)
+end
+
+-- items: { id, x, y, w, h, score, keep }. Higher score keeps its place.
+-- Returns id -> { dy, hidden }. dy is in viewport pixels; negative moves the plate up.
+function GodView.separatePlates(items)
+	table.sort(items, function(a, b)
+		if a.score ~= b.score then return a.score > b.score end
+		return tostring(a.id) < tostring(b.id)
+	end)
+	local placed, result = {}, {}
+	for _, item in ipairs(items) do
+		local shifts = { 0 }
+		for n = 1, 8 do
+			table.insert(shifts, -n * (PLATE_H + PLATE_GAP))
+			table.insert(shifts, n * (PLATE_H + PLATE_GAP))
+		end
+		local chosen
+		for _, dy in ipairs(shifts) do
+			local rect = { x = item.x, y = item.y + dy, w = item.w, h = item.h }
+			local hit = false
+			for _, other in ipairs(placed) do
+				if platesOverlap(rect, other) then
+					hit = true
+					break
+				end
+			end
+			if not hit then
+				chosen = dy
+				break
+			end
+		end
+		if chosen == nil then
+			result[item.id] = { dy = 0, hidden = item.keep ~= true }
+			if item.keep then
+				table.insert(placed, { x = item.x, y = item.y, w = item.w, h = item.h })
+			end
+		else
+			table.insert(placed, { x = item.x, y = item.y + chosen, w = item.w, h = item.h })
+			result[item.id] = { dy = chosen, hidden = false }
+		end
+	end
+	return result
+end
+
+local function plateScore(view, cam)
+	local score = (view.info.tier or 0) * 1000
+	if GodView.target == view then score += 100000 end
+	if view.touched then score += 10000 end
+	if view.pos then score += math.max(0, 400 - (view.pos - cam.CFrame.Position).Magnitude) end
+	return score
+end
+
+local function layoutPlates(cam)
+	local items = {}
+	for id, view in pairs(GodView.views) do
+		view.plate.gui.StudsOffset = Vector3.zero
+		if view.plate.gui.Enabled and view.pos then
+			local world = view.pos + Vector3.new(0, 7.2 * view.scale, 0)
+			local screen = cam:WorldToViewportPoint(world)
+			if screen.Z > 0 then
+				table.insert(items, {
+					id = id,
+					x = screen.X,
+					y = screen.Y,
+					w = PLATE_W,
+					h = PLATE_H,
+					score = plateScore(view, cam),
+					keep = GodView.target == view,
+				})
+			end
+		end
+	end
+	if #items < 2 then return end
+	local laid = GodView.separatePlates(items)
+	local fov = math.rad(cam.FieldOfView or 70)
+	local viewH = math.max(cam.ViewportSize.Y, 1)
+	for _, item in ipairs(items) do
+		local view = GodView.views[item.id]
+		local lay = laid[item.id]
+		if view and lay then
+			if lay.hidden then
+				view.plate.gui.Enabled = false
+			elseif lay.dy ~= 0 then
+				local dist = math.max((view.pos - cam.CFrame.Position).Magnitude, 1)
+				local studsPerPixel = (2 * dist * math.tan(fov / 2)) / viewH
+				-- Viewport Y grows downward; StudsOffset Y grows upward.
+				view.plate.gui.StudsOffset = Vector3.new(0, -lay.dy * studsPerPixel, 0)
+			end
+		end
+	end
 end
 
 local TARGET_INFO = { color = hex("FFD23F"), tier = 0 }
@@ -300,6 +398,7 @@ function GodView.start()
 			local left = s.ends - now
 			if left < 4 and left > 0 then view.plate.gui.Enabled = math.floor(clock * 6) % 2 == 0 end
 		end
+		layoutPlates(workspace.CurrentCamera)
 	end)
 end
 return GodView

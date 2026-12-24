@@ -52,7 +52,7 @@ Also: a central plaza, 12 player bases along an avenue, shop stands, guide chara
 - 9 rarities: Common, Uncommon, Rare, Epic, Legendary, Mythical, Divine, Celestial, SECRET.
 - Divine and better gods appear to the **whole server**, and everyone who helps gets their own capture roll.
 - The Destiny Meter gives one x10-luck sighting after every 60 captures.
-- Collection index with luck milestones, and +25% income for completing a zone's set.
+- Collection index with luck milestones, search, rarity filters, and +25% income for completing a zone's set.
 
 ### Rifles and upgrades
 - 12 regular rifles from Wooden to Infinity, plus 4 seasonal rifles that always match your best regular rifle x1.1 power.

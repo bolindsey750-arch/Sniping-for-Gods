@@ -16,7 +16,7 @@ return { title = "⚙️ Settings", color = C.grey, w = 640, h = 500, build = fu
 			label({ Text = r[4], TextSize = 14, TextColor3 = C.soft, Size = UDim2.fromOffset(370, 20), Position = UDim2.fromOffset(68, 38), Parent = f })
 			Kit.button({ parent = f, text = if on then "ON" else "OFF", size = UDim2.fromOffset(100, 46), pos = UDim2.new(1, -112, 0, 13), color = if on then C.green else C.grey, onClick = function() State.act("setting", r[1], not on) end })
 		end
-		label({ Text = "PC: click to shoot, right-click or Q to scope.\nController: right trigger shoots, left trigger scopes.", TextSize = 15, TextColor3 = C.soft, TextWrapped = true, Size = UDim2.new(1, -8, 0, 44), LayoutOrder = 99, Parent = area })
+		label({ Text = "PC: click to shoot, right-click or Q to scope.\nController: right trigger shoots, left trigger scopes. D-pad moves through menus, A selects, B closes.", TextSize = 15, TextColor3 = C.soft, TextWrapped = true, Size = UDim2.new(1, -8, 0, 58), LayoutOrder = 99, Parent = area })
 	end
 	State.on("settings", function() if ctx.visible() then draw() end end)
 	ctx.onOpen = draw

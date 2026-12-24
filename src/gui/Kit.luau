@@ -32,7 +32,10 @@ function Kit.make(class: string, props)
 			inst.Text = ""
 			inst.BackgroundTransparency = if inst:IsA("TextLabel") then 1 else 0
 		end
-		if inst:IsA("GuiButton") then inst.AutoButtonColor = false end
+		if inst:IsA("GuiButton") then
+			inst.AutoButtonColor = false
+			inst.Selectable = true
+		end
 	end
 	local parent
 	for k, v in pairs(props or {}) do
