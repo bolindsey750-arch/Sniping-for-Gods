@@ -28,11 +28,12 @@ See the three new entries in `docs/DECISIONS.md`. Everything stays on `finn` unt
 ## Testing results
 
 - `tests/run_all.sh` passes: 114 rules, 224 server, 82 PC client, 82 phone client. The walk check passes for all 14 buildings.
-- Studio, on Finn's PC: all six lairs entered, every boss woke and used a strike, damage arrived, shots at Fenrir counted. No script errors.
-- Not seen in Studio: beating a boss, being knocked out, the smaller buildings, stairs and towers.
+- Studio, on Finn's PC: all six lairs entered, every boss woke and used a strike, damage arrived. The Kraken was beaten with the Wooden Sniper and paid 2 stars, a potion and Glory. A knock-out moved the player to the door with full health. No script errors.
+- Not seen in Studio: wins against the other five bosses, the smaller buildings, stairs and towers.
 
 ## Unresolved issues
 
+- The Kraken fell in under a minute to a player who hardly moved, and can be shot from the doorway. It may be too easy.
 - Part count went from about 4,600 to 8,700. Needs a check on a phone.
 - Progress is roughly 20% faster than before in the simulator.
 - This touches Bo's section (issue #5: world, gods, events). Agree on it before sharing.

@@ -32,7 +32,7 @@ Last updated: 2026-12-23
 | Trade crash recovery | yes, simulated DataStore | no, saving was off |
 | Automatic and admin events | yes | no |
 | Studio-only "Give Glory" and "Go to boss" buttons (`finn` branch) | yes | yes |
-| Zone bosses and lairs (`finn` branch) | yes, all six beaten | all six wake, move and strike; one hit landed; a full win not seen yet |
+| Zone bosses and lairs (`finn` branch) | yes, all six beaten | all six wake, move and strike; the Kraken beaten with rewards, and a knock-out seen |
 | Enterable buildings (`finn` branch) | walk check reaches every floor | the six lairs entered; stairs, towers and the smaller buildings not walked |
 | New god models, 24 new gods (`finn` branch) | yes | seen in game |
 | No repeats, luck refresh, zone favor (`finn` branch) | yes | seen on Spawn Beach |
