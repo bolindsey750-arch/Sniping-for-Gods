@@ -39,7 +39,17 @@ Last updated: 2026-12-23
 
 ## In progress
 
-Nothing. Claim work by adding a line here, then fetch and synchronize with `origin/main` before editing.
+Work is split into three sections. Each issue lists its tasks and main files. Ask the owner before working in another section.
+
+| Section | Owner | Issue |
+|---|---|---|
+| Core game, trading and saving | `isaaccoogan96-byte` | [#4](https://github.com/bolindsey750-arch/Sniping-for-Gods/issues/4) |
+| World, gods and events | Bo | [#5](https://github.com/bolindsey750-arch/Sniping-for-Gods/issues/5) |
+| Menus, sound and phones | Ted | [#6](https://github.com/bolindsey750-arch/Sniping-for-Gods/issues/6) |
+
+The full playtest steps are in [#3](https://github.com/bolindsey750-arch/Sniping-for-Gods/issues/3).
+
+To claim anything else, add a line here, then fetch and synchronize with `origin/main` before editing.
 
 ## Needs checking in Studio first
 
