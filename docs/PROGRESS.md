@@ -28,7 +28,8 @@ Last updated: 2026-12-23
 | Treasures | yes | yes |
 | Quests, achievements, streak, gifts, offline income | yes | no |
 | Ascending, Star perks, charms | yes | no |
-| Trading, including crash recovery | yes | no, needs two players |
+| Trading | yes | works between two players (Finn, 2026-12-23, Server & Clients). Cancel, changed offer and leaving halfway not confirmed yet |
+| Trade crash recovery | yes, simulated DataStore | no, saving was off |
 | Automatic and admin events | yes | no |
 | Seasons | yes | Christmas and Winter were active; not checked in detail |
 | Global leaderboards | runs in tests | board shows current players; saved scores not tested |
