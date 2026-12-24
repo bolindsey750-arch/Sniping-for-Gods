@@ -55,7 +55,7 @@ To claim anything else, add a line here, then fetch and synchronize with `origin
 
 These fixes are in the code, but weren't confirmed in Studio:
 
-1. **Pointer after scoping.** Press Q twice, then click Shop. The pointer must move freely and the window must open.
+1. **Pointer after scoping.** Press Q twice, then click Shop. The pointer must move freely and the window must open. Then press Q and right-click with the Shop open: the scope must stay closed. (The second part was fixed on the `finn` branch on 2026-12-23. Tests pass.)
 2. **Chat box.** It should sit bottom left on PC and never cover the menu.
 3. **Tutorial pointing hand.** It must not cover the tutorial card.
 4. **Sounds.** The load error is gone, but nobody has listened to the new sounds. They were chosen without hearing them.
