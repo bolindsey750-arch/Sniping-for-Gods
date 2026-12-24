@@ -161,6 +161,16 @@ ok(#dead == 0, "no dead buttons" .. (if #dead > 0 then ": " .. table.concat(dead
 if G.Panels.current then G.Panels.close() end M.advance(1)
 
 for k in pairs(p.data.settings) do p.data.settings[k] = k ~= "low" end S.Data.touch(p, "settings") M.advance(1)
+do
+	G.Panels.open("Admin") M.advance(0.5)
+	local before = p.data.glory
+	for _, d in ipairs(screen:GetDescendants()) do
+		if d.Name == "Words" and string.find(d.Text, "+1.00B", 1, true) then M.signalOf(d:FindFirstAncestorWhichIsA("TextButton"), "Activated"):Fire() M.advance(1) break end
+	end
+	ok(p.data.glory >= before + 1e9, "the Give Glory button works")
+	G.Panels.close() M.advance(0.5)
+	H.errors("give glory")
+end
 H.section("Reveals and announcements")
 local Net = S.Net
 for _, g in ipairs({ { "poseidon", "Gilded" }, { "zeus", "None" }, { "kronos", "Astral" } }) do

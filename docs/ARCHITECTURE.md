@@ -120,7 +120,7 @@ In Studio, `_G.SFG` holds the services for the command bar.
 | `Event` (RemoteEvent) | server to client | named messages |
 | `Fx` (UnreliableRemoteEvent) | server to client | other players' tracers |
 
-**Actions:** `hello`, `place`, `unplace`, `placeBest`, `upgradeBase`, `theme`, `buyDecor`, `setDecor`, `like`, `inspect`, `upgrade`, `starUpgrade`, `buySniper`, `equipSniper`, `equipSkin`, `buyZone`, `travel`, `visit`, `lift`, `sell`, `lock`, `rebirth`, `charm`, `potion`, `setting`, `relic`, `claimQuest`, `claimAch`, `claimDaily`, `claimPlay`, `claimOffline`, `treasure`, `meteor`, `seasonBuy`, `buyRobux`, `tradeRequest`, `tradeAnswer`, `tradeOffer`, `tradeReady`, `tradeCancel`. Admin only: `adminEvent`, `adminSeason`, `adminStop`, `adminSay`, `adminLog`.
+**Actions:** `hello`, `place`, `unplace`, `placeBest`, `upgradeBase`, `theme`, `buyDecor`, `setDecor`, `like`, `inspect`, `upgrade`, `starUpgrade`, `buySniper`, `equipSniper`, `equipSkin`, `buyZone`, `travel`, `visit`, `lift`, `sell`, `lock`, `rebirth`, `charm`, `potion`, `setting`, `relic`, `claimQuest`, `claimAch`, `claimDaily`, `claimPlay`, `claimOffline`, `treasure`, `meteor`, `seasonBuy`, `buyRobux`, `tradeRequest`, `tradeAnswer`, `tradeOffer`, `tradeReady`, `tradeCancel`. Admin only: `adminEvent`, `adminSeason`, `adminStop`, `adminSay`, `adminLog`, `adminGlory` (test Glory, refused outside Studio).
 
 **Event names:** `state`, `gods`, `sight`, `gone`, `hit`, `shield`, `captured`, `slipped`, `base`, `events`, `season`, `zone`, `meteor`, `announce`, `toast`, `reward`, `arrived`, `trade`, `tradeAsk`, `tradeDone`, `tradeEnd`.
 

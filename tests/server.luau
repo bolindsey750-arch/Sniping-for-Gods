@@ -237,8 +237,23 @@ if boss then
 	ok(p.data.starsLeft > stars0, "boss pays out")
 end
 ok(H.act(kai, "adminStop"), "stop all") 
+do
+	local glory, total = p.data.glory, p.data.totalGlory
+	ok(H.act(kai, "adminGlory", 2) and p.data.glory >= glory + 1e9, "Studio admin can add test Glory")
+	ok(p.data.totalGlory < total + 1e9, "test Glory doesn't count toward lifetime Glory")
+	glory = p.data.glory
+	for _, bad in ipairs({ 0, 99, -1 }) do ok(H.act(kai, "adminGlory", bad) == false, "unknown test amount refused: " .. bad) end
+	ok(p.data.glory < glory + 1e5, "refused amounts give nothing")
+end
 M.studio = false
 local bob = H.join("Bob", 404)
+do
+	local b = S.Data.get(bob)
+	local glory = b.data.glory
+	ok(H.act(bob, "adminGlory", 3) == false and b.data.glory < glory + 1e5, "outside Studio, players get no test Glory")
+	glory = p.data.glory
+	ok(H.act(kai, "adminGlory", 3) == false and p.data.glory < glory + 1e16, "outside Studio, even an admin gets no test Glory")
+end
 ok(H.act(bob, "adminEvent", "luck10", "here") == false, "outside Studio, normal players are refused")
 ok(H.act(bob, "buyRobux", "VIP") == false, "unset products are off in the live game")
 M.studio = true

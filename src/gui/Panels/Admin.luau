@@ -2,6 +2,7 @@
 -- Only offered to admins, and the server checks again on every press.
 local P = require(script.Parent.Common)
 local Kit, C, make, label, State = P.Kit, P.C, P.make, P.label, P.State
+local Admins = require(game:GetService("ReplicatedStorage").Shared.Config.Admins)
 return { title = "🛠️ Admin Events", color = P.hex("4B3A86"), w = 900, h = 570, build = function(body, ctx)
 	local scope = "here"
 	local top = make("Frame", { BackgroundTransparency = 1, Size = UDim2.new(1, 0, 0, 44), Parent = body })
@@ -28,8 +29,20 @@ return { title = "🛠️ Admin Events", color = P.hex("4B3A86"), w = 900, h = 5
 	for i, s in ipairs({ { "auto", "By date" }, { "none", "None" }, { "winter", "❄️" }, { "christmas", "🎄" }, { "summer", "🌞" }, { "halloween", "🎃" }, { "easter", "🐣" } }) do
 		Kit.button({ parent = seasons, text = s[2], size = UDim2.fromOffset(if i < 3 then 110 else 72, 42), order = i, color = C.teal, textSize = if i < 3 then 16 else 22, onClick = function() P.buy("adminSeason", s[1]) end })
 	end
-	label({ Text = "Log (also saved)", TextSize = 16, TextColor3 = C.soft, Size = UDim2.fromOffset(300, 22), Position = UDim2.fromOffset(6, 334), Parent = body })
-	local logArea = Kit.scroller({ parent = body, size = UDim2.new(1, 0, 1, -360), pos = UDim2.fromOffset(0, 358) })
+	local logTop = 334
+	if State.studio then
+		-- free Glory so every zone and rifle can be tested quickly
+		label({ Text = "Give Glory", TextSize = 18, Size = UDim2.fromOffset(120, 40), Position = UDim2.fromOffset(6, 338), Parent = body })
+		local gifts = make("Frame", { BackgroundTransparency = 1, Size = UDim2.new(1, -130, 0, 44), Position = UDim2.fromOffset(124, 336), Parent = body })
+		Kit.list(gifts, 6, Enum.FillDirection.Horizontal)
+		for i, amount in ipairs(Admins.TestGlory) do
+			Kit.button({ parent = gifts, text = "💎 +" .. P.short(amount), size = UDim2.fromOffset(150, 42), order = i, color = C.green, textSize = 18, onClick = function() P.buy("adminGlory", i) end })
+		end
+		label({ Text = "Studio only", TextSize = 15, TextColor3 = C.soft, Size = UDim2.fromOffset(110, 42), LayoutOrder = 9, Parent = gifts })
+		logTop = 386
+	end
+	label({ Text = "Log (also saved)", TextSize = 16, TextColor3 = C.soft, Size = UDim2.fromOffset(300, 22), Position = UDim2.fromOffset(6, logTop), Parent = body })
+	local logArea = Kit.scroller({ parent = body, size = UDim2.new(1, 0, 1, -logTop - 26), pos = UDim2.fromOffset(0, logTop + 24) })
 	local text = label({ TextSize = 14, TextYAlignment = Enum.TextYAlignment.Top, AutomaticSize = Enum.AutomaticSize.Y, Size = UDim2.new(1, -8, 0, 0), Parent = logArea })
 	local n = 0
 	local function log()

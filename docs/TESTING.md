@@ -12,9 +12,9 @@ Run single suites **from inside `tests/`**, because paths are relative:
 | Command | What it does | Result on 2026-12-23 |
 |---|---|---|
 | `lune run rules.luau` | odds add up, content is complete, dates and bases are valid | 57 passed |
-| `lune run server.luau` | real server: joining, shot checks, requests, economy, trades, crash safety, events, purchases, saving | 141 passed |
-| `lune run client.luau` | real client against the real server on a PC screen: every window and button | 39 passed |
-| `lune run client.luau - touch` | the same on a phone-sized touch screen | 39 passed |
+| `lune run server.luau` | real server: joining, shot checks, requests, economy, trades, crash safety, events, purchases, saving | 149 passed |
+| `lune run client.luau` | real client against the real server on a PC screen: every window and button | 45 passed |
+| `lune run client.luau - touch` | the same on a phone-sized touch screen | 45 passed |
 | `lune run place_check.luau ../build/SnipingForGods.rbxl` | the built place contains every script | passes |
 | `lune run simulate.luau 7 100` | plays 100 hours of the economy with random seed 7 | prints milestones, no pass or fail |
 | `./check.sh` | checks code against Roblox's real API definitions | see below |
@@ -74,11 +74,7 @@ Build, open the place, press **Play**, and keep **Output** open. Red lines are b
 
 **Menus:** Shop, Gods, Upgrade, Quests, Ascend, Map, Base, Trade, Settings, Rewards, Admin, odds (click the luck counter)
 
-**World:** in each zone check lighting, gods, the relic, and lifts to the summit and sky. In Studio, give yourself Glory from the **server** command bar:
-
-```lua
-for _, p in pairs(_G.SFG.Data.all()) do _G.SFG.Data.addGlory(p, 1e15) end
-```
+**World:** in each zone check lighting, gods, the relic, and lifts to the summit and sky. To unlock things quickly, open **Admin** and use the **Give Glory** buttons. They exist only in Studio.
 
 **Events:** every button in the Admin window, each season, then "auto"
 

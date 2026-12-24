@@ -8,6 +8,7 @@ local Net = require(Shared.Net)
 local Admins = require(Shared.Config.Admins)
 local EventsCfg = require(Shared.Config.Events)
 local Seasons = require(Shared.Config.Seasons)
+local NumberFormat = require(Shared.NumberFormat)
 local Admin = {}
 local S: any
 local log = {}
@@ -101,6 +102,16 @@ function Admin.start()
 		if not clean then return false, "Text filter is busy, try again" end
 		Net.Event:FireAllClients("announce", { kind = "text", text = "📣 " .. clean })
 		return true
+	end)
+	-- For testing. `choice` picks an amount from the config, so no client can name its own number.
+	-- Lifetime Glory is left alone, so achievements and leaderboards aren't affected.
+	guard("adminGlory", { "int" }, function(p, choice)
+		if not RunService:IsStudio() then return false, "Only works in Studio" end
+		local amount = Admins.TestGlory[choice]
+		if not amount then return false, "Unknown amount" end
+		p.data.glory = math.min(p.data.glory + amount, 1e36)
+		S.Data.touch(p, "glory")
+		return true, "+" .. NumberFormat.short(amount) .. " Glory for testing!"
 	end)
 	guard("adminLog", {}, function() return true, log end)
 	task.spawn(function()

@@ -31,6 +31,7 @@ Last updated: 2026-12-23
 | Trading | yes | works between two players (Finn, 2026-12-23, Server & Clients). Cancel, changed offer and leaving halfway not confirmed yet |
 | Trade crash recovery | yes, simulated DataStore | no, saving was off |
 | Automatic and admin events | yes | no |
+| Studio-only "Give Glory" buttons (`finn` branch) | yes | no |
 | Seasons | yes | Christmas and Winter were active; not checked in detail |
 | Global leaderboards | runs in tests | board shows current players; saved scores not tested |
 | Robux shop | yes | no, and items have no ids yet |
