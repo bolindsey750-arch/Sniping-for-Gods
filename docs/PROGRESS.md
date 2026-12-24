@@ -2,7 +2,7 @@
 
 Last updated: 2026-12-23
 
-The game was rebuilt around the Passage. The rebuild is on `finn` and waits for Bo's and Ted's approval before it reaches `main`. Bo's branch `bo` now carries that rebuild plus aim, barrier, spawn, cursor and catch-reveal changes. Those changes have passed automated tests and have not been played in Studio yet.
+The game was rebuilt around the Passage. The rebuild is on `finn` and waits for Bo's and Ted's approval before it reaches `main`. Bo's branch `bo` now carries that rebuild plus aim, barrier, spawn, cursor and catch-reveal changes. Those changes have passed automated tests and have not been played in Studio yet. Buying a zone from Fortuna now lets that zone be shot. Locked zones are closed by a pulsing black barrier, and gods past it show no stats.
 
 ## Done
 

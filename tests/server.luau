@@ -30,8 +30,8 @@ ok(H.shoot(a, w) == "reload", "no shooting while reloading")
 p.reload = 0 ok(H.shoot(a, w, "head") == "hit" and p.data.stat.heads == 1, "head shots are recognised")
 w = fresh("desert", "bes") ok(H.shoot(a, w) == "locked", "locked zones are safe")
 p.data.zones.desert = true
-w = fresh("desert", "bes") ok(H.shoot(a, w) == "range", "the first rifle can't reach the desert")
-p.data.sniper = "military" w = fresh("desert", "bes") ok(H.shoot(a, w) == "hit", "a better rifle can")
+w = fresh("desert", "bes") ok(H.shoot(a, w) == "hit", "an open zone can be shot")
+p.data.sniper = "military" w = fresh("desert", "bes") ok(H.shoot(a, w) == "hit", "a better rifle can too")
 p.data.sniper = "wooden"
 H.section("Cheating")
 w = fresh("beach", "pan")

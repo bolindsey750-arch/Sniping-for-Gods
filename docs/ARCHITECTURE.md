@@ -83,7 +83,7 @@ AGENTS.md              rules for every AI agent; the tool folders (.agents .clau
 | `Walkers` | draws the walking gods; `pick` answers what is under the crosshair |
 | `Sniper` | shooting, scope, zoom, touch and gamepad. Mouse sniping hides the cursor and slows the look |
 | `gui/Reveal` + `Stage` | the reward show in the Loom, a small 3D room far away from the map |
-| `TempleView`, `Veils` | gods on pedestals; a half-transparent wall in front of locked zones and the shop prompts |
+| `TempleView`, `Veils` | gods on pedestals; a pulsing black wall in front of locked zones and the shop prompts |
 
 ## Client and server messages
 

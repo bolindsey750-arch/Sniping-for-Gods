@@ -111,9 +111,6 @@ end
 -- "ok", or why this god can't be caught right now
 function Walkers.status(view): string
 	if not State.data.zones[view.w.zone] then return "locked" end
-	local char = game:GetService("Players").LocalPlayer.Character
-	local root = char and char:FindFirstChild("HumanoidRootPart")
-	if root and (view.pos - root.Position).Magnitude > State.sniper().range then return "range" end
 	return "ok"
 end
 -- What is under this ray? `assist` widens gods for thumbs and sticks. Returns view, aim point, head?
@@ -133,7 +130,6 @@ function Walkers.pick(origin: Vector3, dir: Vector3, assist: number)
 	return best, bestPoint, bestHead
 end
 
-local NOTE = { locked = "🔒 Zone locked", range = "Out of range" }
 function Walkers.start(list)
 	folder = Instance.new("Folder")
 	folder.Name = "Walkers"
@@ -175,15 +171,16 @@ function Walkers.start(list)
 				local aimed = Walkers.target == view
 				-- names: the god in the crosshair, good ones in reach, and the great ones from anywhere on the balcony
 				local tier = view.info.tier
-				view.plate.Enabled = not State.revealing and not view.held and (aimed or (tier >= (if w.zone == "beach" then 3 elseif Zones.Info[w.zone].distance < 500 then 5 else 6) and Walkers.status(view) == "ok") or (tier >= 6 and workspace.CurrentCamera.CFrame.Z < 40))
+				local open = Walkers.status(view) == "ok"
+				-- stats only for gods this player can shoot
+				view.plate.Enabled = open and not State.revealing and not view.held and (aimed or (tier >= (if w.zone == "beach" then 3 elseif Zones.Info[w.zone].distance < 500 then 5 else 6)) or (tier >= 6 and workspace.CurrentCamera.CFrame.Z < 40))
 				if aimed ~= view.aimed then
 					view.aimed = aimed
-					view.note.Visible = aimed
+					view.note.Visible = aimed and open
 				end
-				if aimed then
-					local st = Walkers.status(view)
-					view.note.Text = NOTE[st] or NumberFormat.oneIn(view.god.spawn)
-					view.note.TextColor3 = if st == "ok" then Color3.new(1, 1, 1) else Color3.fromHex("FF8A8A")
+				if aimed and open then
+					view.note.Text = NumberFormat.oneIn(view.god.spawn)
+					view.note.TextColor3 = Color3.new(1, 1, 1)
 				end
 			end
 		end

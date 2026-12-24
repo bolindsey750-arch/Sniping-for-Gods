@@ -13,8 +13,7 @@ return { title = "🗺️ Hunting Zones", color = C.green, w = 760, h = 540, bui
 			local f = Kit.card({ parent = list, size = UDim2.new(1, -10, 0, 104), order = i, line = z.color, thick = 3 })
 			label({ Text = z.icon, TextSize = 52, Size = UDim2.fromOffset(84, 100), TextXAlignment = P.Center, Parent = f })
 			label({ Text = z.name, TextSize = 24, Size = UDim2.fromOffset(400, 28), Position = UDim2.fromOffset(88, 10), Parent = f })
-			local reach = State.sniper().range >= z.distance + P.Zones.Lanes
-			label({ Text = string.format("📏 %d studs away%s     💎 x%s income", z.distance, if reach then " ✓" else " (your range: " .. State.sniper().range .. ")", P.N.short(z.income)), TextSize = 16, TextColor3 = if reach then Kit.dark(C.green, 0.45) else Kit.dark(C.red, 0.3), Size = UDim2.fromOffset(460, 22), Position = UDim2.fromOffset(88, 40), Parent = f })
+			label({ Text = string.format("📏 %d studs away     💎 x%s income", z.distance, P.N.short(z.income)), TextSize = 16, TextColor3 = Kit.dark(C.green, 0.45), Size = UDim2.fromOffset(460, 22), Position = UDim2.fromOffset(88, 40), Parent = f })
 			local best = ""
 			for _, r in ipairs({ "Divine", "Godlike", "Secret" }) do
 				local p = 0

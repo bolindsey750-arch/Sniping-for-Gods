@@ -77,6 +77,11 @@ Add new entries at the top of the matching section. Don't delete old entries: ma
 **Why:** The scoped sniper was not locking the cursor, and the catch motion looked abrupt.
 **Cost:** Menus still need the cursor back, so the lock drops while a window or reveal is open.
 
+### 2026-12-23 — An open zone can be shot
+**Decision:** Once a zone is bought, its gods can be shot with the rifle in hand. Rifle range no longer blocks an open zone. Each locked zone is closed by a pulsing, half-transparent black wall, and gods behind that wall show no name, rarity or odds.
+**Why:** Bo bought the next zone from Fortuna and still saw "out of range". The barrier is the line that says where shooting stops.
+**Cost:** A cheap rifle can shoot a far zone as soon as that zone is open. Luck on better rifles still matters.
+
 These replace every entry under "Game decisions", "Gameplay systems" and "Money and policy" below that describes the island, shields, capture chance, sightings, Ascending, trading, seasons, events or Robux items. Those entries stay as history.
 
 ### Rebuild around the Passage

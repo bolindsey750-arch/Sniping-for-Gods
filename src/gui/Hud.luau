@@ -214,13 +214,12 @@ function Hud.build(gui, open)
 		local left = Sniper.readyAt - os.clock()
 		reload(if left <= 0 then 1 else 1 - left / Sniper.delay, nil, true)
 		local view = Walkers.target
-		aim.Visible = Sniper.scoped and view ~= nil and not State.revealing
+		aim.Visible = Sniper.scoped and view ~= nil and Walkers.status(view) == "ok" and not State.revealing
 		if aim.Visible then
-			local st = Walkers.status(view)
 			local char = player.Character
 			local far = if char and char.PrimaryPart and view.pos then math.floor((view.pos - char.PrimaryPart.Position).Magnitude) else 0
-			aim.Text = view.god.short .. "  •  " .. view.god.rarity .. "  •  " .. far .. " studs" .. (if st == "range" then "  (range " .. State.sniper().range .. ")" elseif st == "locked" then "  🔒" else "")
-			aim.TextColor3 = if st == "ok" then view.info.color else C.red
+			aim.Text = view.god.short .. "  •  " .. view.god.rarity .. "  •  " .. far .. " studs"
+			aim.TextColor3 = view.info.color
 		end
 	end)
 	task.spawn(function()

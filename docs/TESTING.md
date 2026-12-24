@@ -29,7 +29,7 @@ Single suites run **from inside `tests/`**:
 2. Shoot gods with and without the scope. The cursor stays free until the sniper is scoped or the shot button is held, then it locks and hides. Zoom with the mouse wheel. A catch should ease the camera onto that god, hide the others, and climb the odds only upward while the god grows smoothly and the effects build. Try a head shot, a miss, a god too far away and one behind a locked-zone wall.
 3. Watch an ordinary card and a big reveal. Admin > "Click a god: catch it" forces one.
 4. Temple: place best, go there, take a god down, expand.
-5. Buy a rifle and a zone. The half-transparent wall lifts. At most a few gods walk in each open zone.
+5. Buy a rifle and a zone from Fortuna. The black barrier lifts, and gods in the new zone can be shot. Gods still behind a barrier show no stats. At most a few gods walk in each open zone.
 6. Open every window, on PC and in the phone emulator.
 7. **Test > Server & Clients** with 2 players: shared gods, temples, announcements.
 8. With API access on: leave, rejoin, everything is still there.

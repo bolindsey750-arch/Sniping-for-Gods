@@ -97,7 +97,6 @@ function Hunt.shoot(player: Player, id: any, origin: any, dir: any, when: any): 
 	local at = Walk.position(w, t)
 	if math.abs(at.X) > Walk.Edge + 2 then return "gone" end
 	local distance = (at - root.Position).Magnitude
-	if distance > sniper.range + 6 then return "range" end
 	local hit, head = Walk.aim(w, t, origin, dir, Balance.AimTolerance, Balance.AimTolerance * 0.4)
 	if not hit then return "miss" end
 	local count = S.Data.godCount(p)
