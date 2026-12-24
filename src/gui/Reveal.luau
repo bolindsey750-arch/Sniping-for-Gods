@@ -13,6 +13,8 @@ local Client = Players.LocalPlayer:WaitForChild("PlayerScripts"):WaitForChild("C
 local State = require(Client.Controllers.State)
 local Sounds = require(Client.Controllers.Sounds)
 local Stage = require(Client.Controllers.Stage)
+local Walkers = require(Client.Controllers.Walkers)
+local PartKit = require(Shared.PartKit)
 local Reveal = { queue = {} }
 local C, make, label = Kit.C, Kit.make, Kit.label
 local CENTER = Enum.TextXAlignment.Center
@@ -170,6 +172,147 @@ local function loom(r, e)
 	State.emit("revealing")
 end
 
+-- Odds only climb. They start at the god's own chance and stop on the result that was rolled.
+function Reveal.climb(fromOdds: number, toOdds: number): { number }
+	local start = math.max(1, fromOdds)
+	local goal = math.max(start, toOdds)
+	local steps = { start }
+	for _, mark in ipairs({ 10, 25, 50, 100, 250, 500, 1000, 2500, 5000, 10000, 25000, 50000, 1e5, 2.5e5, 5e5, 1e6, 2.5e6, 5e6, 1e7, 2.5e7, 5e7, 1e8, 2.5e8, 5e8, 1e9, 2.5e9, 5e9, 1e10 }) do
+		if mark > start + 0.05 and mark < goal - 0.05 then table.insert(steps, mark) end
+	end
+	if goal > start + 0.05 then table.insert(steps, goal) end
+	return steps
+end
+
+local function beams(pos: Vector3, color: Color3, scale: number)
+	local made = {}
+	for i = 1, 7 do
+		local a = i / 7 * math.pi * 2
+		local at = pos + Vector3.new(math.cos(a) * 4 * scale, 0, math.sin(a) * 4 * scale)
+		local p = PartKit.part(workspace, { name = "SkyBeam", size = Vector3.new(1.4 * scale, 90 * scale, 1.4 * scale), cf = CFrame.new(at + Vector3.new(0, 45 * scale, 0)), color = color, mat = "Neon", alpha = 0.15 })
+		table.insert(made, p)
+	end
+	local core = PartKit.part(workspace, { name = "SkyBeam", size = Vector3.new(2.4 * scale, 110 * scale, 2.4 * scale), cf = CFrame.new(pos + Vector3.new(0, 55 * scale, 0)), color = Color3.new(1, 1, 1), mat = "Neon", alpha = 0.05 })
+	table.insert(made, core)
+	return made
+end
+
+local function spotlight(r, e): boolean
+	local view = r.walker and Walkers.views[r.walker]
+	if not view then return false end
+	local god = Registry.Info[r.god]
+	local info = Rarities.Info[god.rarity]
+	local grade = Reveal.grade(r.odds)
+	local startOdds = math.max(1, 1 / math.max(god.spawn, 1e-12))
+	local steps = Reveal.climb(startOdds, r.odds)
+	State.revealing = true
+	State.emit("revealing")
+	view = Walkers.alone(r.walker) or view
+	local cam = workspace.CurrentCamera
+	local saved = { type = cam.CameraType, cf = cam.CFrame, fov = cam.FieldOfView }
+	cam.CameraType = Enum.CameraType.Scriptable
+	local pos = view.held or view.pos
+	local scale = view.scale
+	local goal = CFrame.lookAt(pos + Vector3.new(-7 * scale, 3.2 * scale, 14 * scale), pos + Vector3.new(0, 1.4 * scale, 0))
+	local t0 = os.clock()
+	while os.clock() - t0 < 0.55 do
+		local f = math.min(1, (os.clock() - t0) / 0.55)
+		cam.CFrame = saved.cf:Lerp(goal, f * f * (3 - 2 * f))
+		cam.FieldOfView = saved.fov + (38 - saved.fov) * f
+		task.wait()
+	end
+	cam.CFrame, cam.FieldOfView = goal, 38
+
+	layer = make("Frame", { Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, Parent = root, ZIndex = 2 })
+	local k = if small then 0.62 else 1
+	local odds = big(0.16, 54 * k, C.white, "1 in " .. NumberFormat.short(steps[1]))
+	local note = big(0.24, 22 * k, info.color, string.upper(god.short))
+	local glow = Instance.new("Highlight")
+	glow.FillColor, glow.OutlineColor = info.color, info.color2
+	glow.FillTransparency, glow.OutlineTransparency = 0.82, 0.35
+	glow.DepthMode = Enum.HighlightDepthMode.AlwaysOnTop
+	glow.Parent = view.model
+	local lamp = PartKit.light(view.root, info.color, 10 * scale, 0.4)
+	local sky = nil
+	local skip = false
+	local taps = UserInputService.InputBegan:Connect(function(input)
+		local t = input.UserInputType
+		if t == Enum.UserInputType.MouseButton1 or t == Enum.UserInputType.Touch or input.KeyCode == Enum.KeyCode.Space or input.KeyCode == Enum.KeyCode.ButtonA then skip = true end
+	end)
+	local function wait(t)
+		local stop = os.clock() + (if skip then t * 0.25 else t)
+		while os.clock() < stop do task.wait() end
+	end
+	local grow = 1
+	local function showStep(value: number, step: number, total: number)
+		odds.Text = "1 in " .. NumberFormat.short(value)
+		odds.TextColor3 = C.white:Lerp(info.color, step / math.max(1, total))
+		pop(odds, 1.25)
+		if step > 1 then
+			grow *= 1.1
+			Walkers.grow(r.walker, grow)
+		end
+		local power = step / math.max(1, total)
+		glow.FillTransparency = 0.82 - power * 0.45
+		glow.OutlineTransparency = 0.35 - power * 0.25
+		lamp.Brightness = 0.4 + power * (1.2 + grade * 0.35)
+		lamp.Range = (10 + power * 18 + grade * 2) * scale
+		Sounds.play("coin", 0.75 + power * 0.5, 0.45)
+		wait(0.28)
+	end
+	for i, value in ipairs(steps) do showStep(value, i, #steps) end
+	-- size climbs the same way: each step is bigger, and the aura gets stronger
+	if r.size > 1 then
+		note.Text = "SIZE"
+		for step = 2, r.size do
+			local s = Rarities.Sizes[step]
+			note.Text, note.TextColor3 = string.upper(s.name), s.color
+			grow *= s.scale / Rarities.Sizes[step - 1].scale
+			Walkers.grow(r.walker, grow)
+			lamp.Brightness += 0.45
+			lamp.Color = s.color
+			glow.FillColor, glow.OutlineColor = s.color, s.color
+			Sounds.play("spawn", 0.7 + step * 0.15)
+			wait(0.32)
+		end
+	end
+	if r.variant > 1 then
+		local variant = Rarities.Variants[r.variant]
+		note.Text, note.TextColor3 = string.upper(variant.label ~= "" and variant.label or "VARIANT"), variant.color
+		grow *= 1.08
+		Walkers.grow(r.walker, grow)
+		lamp.Brightness += 0.8
+		lamp.Color = variant.color
+		glow.FillColor, glow.OutlineColor = variant.color, variant.color
+		wait(0.35)
+	end
+	if r.odds >= 10000 or grade >= 4 then
+		sky = beams(pos, info.color, scale * grow)
+		Sounds.play("boom", 0.85)
+		wait(0.7)
+	end
+	note.Text = string.upper(Odds.name(e))
+	big(0.86, 20 * k, C.gold, if r.sold then "Sold for 💎 " .. NumberFormat.short(r.sold) else "+💎 " .. NumberFormat.short(Odds.income(e)) .. " per second")
+	local hint = big(0.93, 16 * k, C.white, "Click to continue")
+	hint.TextTransparency = 0.35
+	skip = false
+	local stop = os.clock() + 1.8 + grade * 0.25
+	while os.clock() < stop and not skip do task.wait() end
+	taps:Disconnect()
+	if sky then for _, p in ipairs(sky) do p:Destroy() end end
+	glow:Destroy()
+	lamp:Destroy()
+	layer:Destroy()
+	layer = nil
+	Walkers.release()
+	cam.CameraType = saved.type
+	cam.CFrame = saved.cf
+	cam.FieldOfView = saved.fov
+	State.revealing = false
+	State.emit("revealing")
+	return true
+end
+
 local function run()
 	if busy then return end
 	busy = true
@@ -177,7 +320,16 @@ local function run()
 		local r = table.remove(Reveal.queue, 1)
 		local e = { g = r.god, s = r.size, v = r.variant }
 		local special = r.odds >= (if State.data.settings.quick then 2000 else 60) or (r.first and not State.data.settings.quick) or r.size >= 4 or r.variant >= 4
-		if special then
+		if r.walker and Walkers.views[r.walker] then
+			local ok, err = pcall(spotlight, r, e)
+			if not ok then
+				warn("[Reveal]", err)
+				State.revealing = false
+				State.emit("revealing")
+				pcall(Walkers.release)
+				if layer then layer:Destroy() end
+			end
+		elseif special then
 			local ok, err = pcall(loom, r, e)
 			if not ok then
 				warn("[Reveal]", err)

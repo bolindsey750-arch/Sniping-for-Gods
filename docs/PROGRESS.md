@@ -2,7 +2,7 @@
 
 Last updated: 2026-12-23
 
-The game was rebuilt around the Passage. The rebuild is on `finn` and waits for Bo's and Ted's approval before it reaches `main`. Bo's branch `bo` now carries that rebuild plus aim, barrier, spawn and sniper fixes. Those fixes have passed automated tests and have not been played in Studio yet.
+The game was rebuilt around the Passage. The rebuild is on `finn` and waits for Bo's and Ted's approval before it reaches `main`. Bo's branch `bo` now carries that rebuild plus aim, barrier, spawn, cursor and catch-reveal changes. Those changes have passed automated tests and have not been played in Studio yet.
 
 ## Done
 
@@ -29,7 +29,8 @@ The game was rebuilt around the Passage. The rebuild is on `finn` and waits for 
 4. The full path from the first shot to the second zone without admin tools. Is it fun, and does it take the right time?
 5. Every zone up close with the best rifle.
 6. Sound: volume and variety over ten minutes.
-7. Bo's aim fixes: body and head hits, half-transparent walls on locked zones, fewer gods at once, slower sniper look, and no cursor while sniping.
+7. Bo's aim fixes: body and head hits, half-transparent walls on locked zones, fewer gods at once, and a slower scoped look.
+8. Catch show: camera zoom, other gods hidden, odds climbing only upward, god growth, stronger aura, sky beams on very rare results, and a free cursor except while shooting.
 
 ## Known gaps
 

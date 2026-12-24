@@ -28,13 +28,13 @@ local function inputKind(): string
 end
 Sniper.inputKind = inputKind
 
--- Mouse sniping keeps the pointer locked to the middle, so the crosshair stays there too.
+-- The cursor stays free and visible. It locks to the middle only while the shot button is held.
 function Sniper.pointerFree(): boolean
-	return State.menuOpen or State.revealing or inputKind() ~= "mouse"
+	return State.menuOpen or State.revealing or inputKind() ~= "mouse" or not held
 end
 local function aimRay(): Ray
 	local cam = workspace.CurrentCamera
-	if Sniper.scoped or inputKind() ~= "mouse" or not Sniper.pointerFree() then
+	if Sniper.scoped or inputKind() ~= "mouse" then
 		local v = cam.ViewportSize
 		return cam:ViewportPointToRay(v.X / 2, v.Y / 2)
 	end
@@ -65,7 +65,8 @@ local function syncPointer()
 		if UserInputService.MouseBehavior == Enum.MouseBehavior.LockCenter then
 			UserInputService.MouseBehavior = Enum.MouseBehavior.Default
 		end
-		UserInputService.MouseDeltaSensitivity = 1
+		local zoom = if Sniper.scoped then math.max(1.8, State.sniper().zoom * wheel) else 1
+		UserInputService.MouseDeltaSensitivity = if Sniper.scoped then math.clamp(0.55 / zoom, 0.05, 0.28) else 1
 	else
 		UserInputService.MouseBehavior = Enum.MouseBehavior.LockCenter
 		local zoom = if Sniper.scoped then math.max(1.8, State.sniper().zoom * wheel) else 1
@@ -213,7 +214,7 @@ function Sniper.start()
 		else
 			Effects.kick = 0
 		end
-		-- sniping hides the cursor and slows the look; menus get the pointer back
+		-- the cursor hides only while a shot is held
 		syncPointer()
 		offset = CFrame.Angles(y, x, 0)
 		cam.CFrame = cam.CFrame * offset

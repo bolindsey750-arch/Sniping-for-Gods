@@ -38,7 +38,7 @@ function Hunt.list(p)
 end
 
 -- THE REWARD ---------------------------------------------------------------------------------------
-function Hunt.reward(p, god: string, head: boolean, distance: number)
+function Hunt.reward(p, god: string, head: boolean, distance: number, walker: number?)
 	local data = p.data
 	local luck = S.Data.luck(p) * (if head then Balance.HeadLuck else 1)
 	local thread, size, variant = Odds.roll(luck, rng:NextNumber(), rng:NextNumber(), rng:NextNumber())
@@ -67,7 +67,7 @@ function Hunt.reward(p, god: string, head: boolean, distance: number)
 		data.tut = 1
 		S.Data.touch(p, "tut")
 	end
-	Net.Event:FireClient(p.player, "reveal", { uid = uid, god = god, size = size, variant = variant, thread = thread, odds = odds, luck = luck, head = head, first = first, record = record, sold = sold, distance = math.floor(distance) })
+	Net.Event:FireClient(p.player, "reveal", { uid = uid, god = god, size = size, variant = variant, thread = thread, odds = odds, luck = luck, head = head, first = first, record = record, sold = sold, distance = math.floor(distance), walker = walker })
 	if record then S.Temple.sign(p) end
 	if odds >= Balance.FeatOdds then S.Fame.feat(p, entry) end
 	return entry
@@ -107,7 +107,7 @@ function Hunt.shoot(player: Player, id: any, origin: any, dir: any, when: any): 
 	end
 	w.taken[p.userId] = true
 	p.nextCatch = clock + Balance.RevealSeconds
-	Hunt.reward(p, w.god, head, distance)
+	Hunt.reward(p, w.god, head, distance, w.id)
 	return "hit"
 end
 

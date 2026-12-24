@@ -26,7 +26,7 @@ Single suites run **from inside `tests/`**:
 ## Studio playtest checklist
 
 1. Build, open and press **Play**. Everyone is an admin in Studio (🛠️ Admin).
-2. Shoot gods with and without the scope. The cursor stays hidden and the look is slower. Zoom with the mouse wheel. Try a head shot, a miss, a god too far away and one behind a locked-zone wall.
+2. Shoot gods with and without the scope. The cursor stays free until the shot button is held. Zoom with the mouse wheel. A catch should zoom onto that god, hide the others, and climb the odds only upward while the god and its aura grow. Try a head shot, a miss, a god too far away and one behind a locked-zone wall.
 3. Watch an ordinary card and a big reveal. Admin > "Click a god: catch it" forces one.
 4. Temple: place best, go there, take a god down, expand.
 5. Buy a rifle and a zone. The half-transparent wall lifts. At most a few gods walk in each open zone.

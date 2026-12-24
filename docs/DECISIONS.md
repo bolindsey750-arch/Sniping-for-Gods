@@ -67,6 +67,11 @@ Add new entries at the top of the matching section. Don't delete old entries: ma
 **Why:** The old sphere hitboxes sat beside the characters, the veil was too faint to read as a barrier, every zone kept filling the hall, and the mouse look was too quick for sniping.
 **Cost:** Far shots need a steadier aim. Spawn caps slow how often a rare god appears.
 
+### 2026-12-23 — Catch show climbs only upward
+**Decision:** After a hit, the camera zooms to the caught god and the other gods hide. The shown odds start at that god's chance and only rise until they reach the rolled result. Each step makes the god bigger and its aura stronger. Size and variant do the same. Results of 1 in 10,000 or rarer drop beams from the sky. The mouse cursor stays free except while the shot button is held.
+**Why:** Bo asked for a catch that stays on the god, odds that never jump around, and a cursor that is only locked while shooting.
+**Cost:** A very rare catch takes longer to show.
+
 These replace every entry under "Game decisions", "Gameplay systems" and "Money and policy" below that describes the island, shields, capture chance, sightings, Ascending, trading, seasons, events or Robux items. Those entries stay as history.
 
 ### Rebuild around the Passage

@@ -14,7 +14,7 @@ local Zones = require(Shared.Config.Zones)
 local State = require(script.Parent.State)
 local Effects = require(script.Parent.Effects)
 local Sounds = require(script.Parent.Sounds)
-local Walkers = { views = {}, target = nil :: any }
+local Walkers = { views = {}, target = nil :: any, spotlight = nil :: number? }
 local folder: Folder
 local INK = Color3.fromRGB(28, 24, 56)
 
@@ -78,6 +78,37 @@ function Walkers.remove(id: number)
 	view.model:Destroy()
 end
 
+-- Keep one caught god on stage and hide the others. The god stays where it was shot.
+function Walkers.alone(id: number)
+	local view = Walkers.views[id]
+	Walkers.spotlight = id
+	if not view then return nil end
+	view.held = view.pos or Walk.position(view.w, State.now())
+	view.baseScale = view.model:GetScale()
+	view.grow = 1
+	return view
+end
+function Walkers.grow(id: number, mult: number)
+	local view = Walkers.views[id]
+	if not view or not view.baseScale then return end
+	view.grow = mult
+	view.model:ScaleTo(view.baseScale * mult)
+end
+function Walkers.release()
+	Walkers.spotlight = nil
+	for _, view in pairs(Walkers.views) do
+		view.held = nil
+		if view.baseScale then
+			view.model:ScaleTo(view.baseScale)
+			view.baseScale = nil
+		end
+		if folder then
+			view.model.Parent = folder
+			if view.beam then view.beam.Parent = folder end
+		end
+	end
+end
+
 -- "ok", or why this god can't be caught right now
 function Walkers.status(view): string
 	if not State.data.zones[view.w.zone] then return "locked" end
@@ -122,18 +153,26 @@ function Walkers.start(list)
 		local now, clock = State.now(), os.clock()
 		for id, view in pairs(Walkers.views) do
 			local w = view.w
-			local pos = Walk.position(w, now)
+			local pos = view.held or Walk.position(w, now)
 			view.pos = pos
-			if pos.X > Walk.Edge then
+			if Walkers.spotlight and id ~= Walkers.spotlight then
+				view.model.Parent = nil
+				if view.beam then view.beam.Parent = nil end
+				view.plate.Enabled = false
+			elseif pos.X > Walk.Edge and not view.held then
 				Walkers.remove(id)
 			else
+				if folder and view.model.Parent ~= folder then view.model.Parent = folder end
 				view.root.CFrame = CFrame.lookAt(pos, pos + Vector3.new(1, 0, 0.55))
-				if frame % 2 == id % 2 or w.zone == "beach" then GodModel.walk(view.model, clock + id, (now - w.t) * w.v) end
-				if view.beam then view.beam.CFrame = CFrame.new(pos + Vector3.new(0, 200, 0)) * CFrame.Angles(0, 0, math.pi / 2) end
+				if not view.held and (frame % 2 == id % 2 or w.zone == "beach") then GodModel.walk(view.model, clock + id, (now - w.t) * w.v) end
+				if view.beam then
+					if folder and view.beam.Parent ~= folder then view.beam.Parent = folder end
+					view.beam.CFrame = CFrame.new(pos + Vector3.new(0, 200, 0)) * CFrame.Angles(0, 0, math.pi / 2)
+				end
 				local aimed = Walkers.target == view
 				-- names: the god in the crosshair, good ones in reach, and the great ones from anywhere on the balcony
 				local tier = view.info.tier
-				view.plate.Enabled = not State.revealing and (aimed or (tier >= (if w.zone == "beach" then 3 elseif Zones.Info[w.zone].distance < 500 then 5 else 6) and Walkers.status(view) == "ok") or (tier >= 6 and workspace.CurrentCamera.CFrame.Z < 40))
+				view.plate.Enabled = not State.revealing and not view.held and (aimed or (tier >= (if w.zone == "beach" then 3 elseif Zones.Info[w.zone].distance < 500 then 5 else 6) and Walkers.status(view) == "ok") or (tier >= 6 and workspace.CurrentCamera.CFrame.Z < 40))
 				if aimed ~= view.aimed then
 					view.aimed = aimed
 					view.note.Visible = aimed

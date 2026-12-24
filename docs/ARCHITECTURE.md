@@ -116,7 +116,7 @@ On the client: `local ok, result = State.act("myAction", id, count)`. A refusal 
 3. The client picks the target, plays effects and sends the shot. `Hunt.shoot` checks reload, origin, direction, time, zone, range and aim **at that time**. A hit is a ray against the body capsule or the head sphere in `Walk.aim`.
 4. `Odds.roll` spins the Thread of Fate (a luck multiplier), then size and variant. Luck = rifle x index x 2 for a head shot x thread.
 5. The displayed odds are `1 / (spawn chance in this zone x chance of this size and variant at the player's luck)`, over all threads. They are stored with the god.
-6. The client plays `Reveal`: a card for ordinary results, the Loom for first finds and anything from 1 in 60. The show grows with every power of ten.
+6. The client plays `Reveal`. A catch still in the hall zooms the camera onto that god, hides the others, and climbs the odds from the god's own chance up to the rolled result. The god grows and its aura strengthens on each step. A result of 1 in 10,000 or rarer adds beams from the sky. If that walker is gone, a card or the Loom is used instead.
 
 ## Saved data
 
