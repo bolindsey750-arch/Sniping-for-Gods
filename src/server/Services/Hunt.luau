@@ -94,12 +94,12 @@ function Hunt.shoot(player: Player, id: any, origin: any, dir: any, when: any): 
 	if not p.data.zones[w.zone] then return "locked" end
 	local now = Hunt.now()
 	local t = math.clamp(when, now - Balance.LagAllowance, now)
-	local at, scale = Walk.position(w, t), Walk.scale(w)
+	local at = Walk.position(w, t)
 	if math.abs(at.X) > Walk.Edge + 2 then return "gone" end
 	local distance = (at - root.Position).Magnitude
 	if distance > sniper.range + 6 then return "range" end
-	local head = Walk.miss(origin, dir, Walk.head(w, t)) <= Balance.HeadRadius * scale + Balance.AimTolerance * 0.4
-	if not head and Walk.miss(origin, dir, at) > Balance.BodyRadius * scale + Balance.AimTolerance then return "miss" end
+	local hit, head = Walk.aim(w, t, origin, dir, Balance.AimTolerance, Balance.AimTolerance * 0.4)
+	if not hit then return "miss" end
 	local count = S.Data.godCount(p)
 	if count >= Balance.Inventory then
 		S.Data.notify(p, "Your collection is full. Sell a few gods first!", "bad")
@@ -120,11 +120,22 @@ function Hunt.start()
 		local result = Hunt.shoot(player, ...)
 		if result ~= "hit" and result ~= "loading" then Net.Event:FireClient(player, "shot", result) end
 	end)
+	local function walking(zone: string?): (number, number)
+		local here, all, now = 0, 0, Hunt.now()
+		for _, w in pairs(Hunt.walkers) do
+			if now <= w.t + Walk.seconds(w) then
+				all += 1
+				if w.zone == zone then here += 1 end
+			end
+		end
+		return here, all
+	end
 	for i, id in ipairs(Zones.Order) do
 		task.spawn(function()
 			task.wait(i * 0.23)
 			while true do
-				Hunt.send(id)
+				local here, all = walking(id)
+				if here < Balance.ZoneWalkers and all < Balance.MaxWalkers then Hunt.send(id) end
 				task.wait(Zones.Info[id].every * rng:NextNumber(0.75, 1.25))
 			end
 		end)

@@ -28,9 +28,13 @@ local function inputKind(): string
 end
 Sniper.inputKind = inputKind
 
+-- Mouse sniping keeps the pointer locked to the middle, so the crosshair stays there too.
+function Sniper.pointerFree(): boolean
+	return State.menuOpen or State.revealing or inputKind() ~= "mouse"
+end
 local function aimRay(): Ray
 	local cam = workspace.CurrentCamera
-	if Sniper.scoped or inputKind() ~= "mouse" then
+	if Sniper.scoped or inputKind() ~= "mouse" or not Sniper.pointerFree() then
 		local v = cam.ViewportSize
 		return cam:ViewportPointToRay(v.X / 2, v.Y / 2)
 	end
@@ -52,8 +56,21 @@ function Sniper.blockScopeWhile(check: () -> boolean) table.insert(blockers, che
 local wheel = 1
 local function look(on: boolean)
 	local zoom = if on then math.max(1.8, State.sniper().zoom * wheel) else 1
-	UserInputService.MouseDeltaSensitivity = if on then math.clamp(1.3 / zoom, 0.1, 1) else 1
 	Effects.tween(workspace.CurrentCamera, 0.16, { FieldOfView = BASE_FOV / zoom })
+end
+local function syncPointer()
+	local free = Sniper.pointerFree()
+	UserInputService.MouseIconEnabled = free
+	if free then
+		if UserInputService.MouseBehavior == Enum.MouseBehavior.LockCenter then
+			UserInputService.MouseBehavior = Enum.MouseBehavior.Default
+		end
+		UserInputService.MouseDeltaSensitivity = 1
+	else
+		UserInputService.MouseBehavior = Enum.MouseBehavior.LockCenter
+		local zoom = if Sniper.scoped then math.max(1.8, State.sniper().zoom * wheel) else 1
+		UserInputService.MouseDeltaSensitivity = if Sniper.scoped then math.clamp(0.55 / zoom, 0.05, 0.28) else 0.42
+	end
 end
 
 function Sniper.setScope(on: boolean)
@@ -196,10 +213,8 @@ function Sniper.start()
 		else
 			Effects.kick = 0
 		end
-		-- the scope locks the pointer to the middle; always hand it back afterwards so menus can be clicked
-		if not Sniper.scoped and UserInputService.MouseBehavior == Enum.MouseBehavior.LockCenter then
-			UserInputService.MouseBehavior = Enum.MouseBehavior.Default
-		end
+		-- sniping hides the cursor and slows the look; menus get the pointer back
+		syncPointer()
 		offset = CFrame.Angles(y, x, 0)
 		cam.CFrame = cam.CFrame * offset
 

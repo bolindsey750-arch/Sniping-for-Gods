@@ -62,6 +62,11 @@ Add new entries at the top of the matching section. Don't delete old entries: ma
 
 ## The rebuild (2026-12-23)
 
+### 2026-12-23 — Capsule hits, locked-zone walls, fewer walkers
+**Decision:** A shot hits a body capsule from the feet to the shoulders, or a smaller head sphere. Each locked zone is closed by a half-transparent wall across the hall. At most 3 gods walk in one zone and 14 in the whole Passage. Mouse sniping hides the cursor and uses a slower look.
+**Why:** The old sphere hitboxes sat beside the characters, the veil was too faint to read as a barrier, every zone kept filling the hall, and the mouse look was too quick for sniping.
+**Cost:** Far shots need a steadier aim. Spawn caps slow how often a rare god appears.
+
 These replace every entry under "Game decisions", "Gameplay systems" and "Money and policy" below that describes the island, shields, capture chance, sightings, Ascending, trading, seasons, events or Robux items. Those entries stay as history.
 
 ### Rebuild around the Passage

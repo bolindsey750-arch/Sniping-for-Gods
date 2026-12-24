@@ -2,12 +2,14 @@
 -- Every other number of the game. Rarities, sizes and variants: Rarities.luau. Zones: Zones.luau. Rifles: Snipers.luau.
 return {
 	-- shooting
-	BodyRadius = 2.7, -- of a god of scale 1, for hits
-	HeadRadius = 1.2,
+	BodyRadius = 1.55, -- capsule radius of a god of scale 1, from the feet to the shoulders
+	HeadRadius = 0.95,
 	HeadLuck = 2, -- a head shot doubles the luck of that catch
 	LagAllowance = 0.7, -- seconds a shot may be old when it reaches the server
 	AimTolerance = 1.6, -- extra studs the server forgives
 	RevealSeconds = 1, -- the server's minimum pause between two catches
+	ZoneWalkers = 3, -- gods walking in one zone at once
+	MaxWalkers = 14, -- gods walking in the whole Passage at once
 
 	-- collection
 	Inventory = 200, -- gods a player can own

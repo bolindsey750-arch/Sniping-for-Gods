@@ -205,7 +205,7 @@ function Hud.build(gui, open)
 		glory.Text = NumberFormat.short(shown)
 		scope.Visible = Sniper.scoped and not State.revealing
 		cross.Visible = not Sniper.scoped and not State.menuOpen
-		if Sniper.inputKind() == "mouse" then
+		if Sniper.inputKind() == "mouse" and Sniper.pointerFree() then
 			local m = UserInputService:GetMouseLocation()
 			cross.Position = UDim2.fromOffset(m.X, m.Y)
 		else

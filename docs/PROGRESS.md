@@ -2,7 +2,7 @@
 
 Last updated: 2026-12-23
 
-The game was rebuilt around the Passage. The rebuild is on `finn` and waits for Bo's and Ted's approval before it reaches `main`.
+The game was rebuilt around the Passage. The rebuild is on `finn` and waits for Bo's and Ted's approval before it reaches `main`. Bo's branch `bo` now carries that rebuild plus aim, barrier, spawn and sniper fixes. Those fixes have passed automated tests and have not been played in Studio yet.
 
 ## Done
 
@@ -10,7 +10,7 @@ The game was rebuilt around the Passage. The rebuild is on `finn` and waits for 
 |---|---|---|
 | Registry with 117 preserved god models | yes | many gods, not all 111 in the new game |
 | Walking gods, portals, six zones | yes | yes; the far zones only from a distance |
-| Shooting, head shots, scope, wheel zoom | yes (zoom: no) | yes |
+| Shooting, head shots, scope, wheel zoom | yes (zoom: no) | yes, before the capsule hitboxes and hidden cursor |
 | Rolls, true odds, reveal | yes | yes, up to a 1 in 1.66M Secret |
 | Inventory, temple, income, travel | yes | yes |
 | Rifles, zones, expanding | yes | windows seen; buying with earned Glory only in tests |
@@ -29,6 +29,7 @@ The game was rebuilt around the Passage. The rebuild is on `finn` and waits for 
 4. The full path from the first shot to the second zone without admin tools. Is it fun, and does it take the right time?
 5. Every zone up close with the best rifle.
 6. Sound: volume and variety over ten minutes.
+7. Bo's aim fixes: body and head hits, half-transparent walls on locked zones, fewer gods at once, slower sniper look, and no cursor while sniping.
 
 ## Known gaps
 
@@ -38,7 +39,7 @@ The game was rebuilt around the Passage. The rebuild is on `finn` and waits for 
 
 ## Next steps
 
-1. Bo and Ted play the build and review the pull request.
+1. Play the `bo` build in Studio: hits, locked-zone walls, god count, sniper look and cursor. Then Bo and Ted review the pull request.
 2. The group decides the branch question in `DECISIONS.md` and splits up new work.
 3. Tune prices after a real playthrough (`tests/simulate.luau` helps).
 4. Pick which systems return: trading, bosses in the Passage, seasons, Robux items.

@@ -72,6 +72,23 @@ end
 ok(x.O.income({ g = "zeus", s = 5, v = 5 }) > x.O.income({ g = "zeus", s = 1, v = 1 }) * 1000, "Titanic Primordial is worth far more")
 for i = 2, #x.Ra.Order do ok(x.Ra.Info[x.Ra.Order[i]].weight < x.Ra.Info[x.Ra.Order[i - 1]].weight and x.Ra.Info[x.Ra.Order[i]].income > x.Ra.Info[x.Ra.Order[i - 1]].income, x.Ra.Order[i] .. " is rarer and better") end
 
+H.section("Aim")
+do
+	local V = require("@lune/roblox").Vector3
+	local w = { id = 1, god = x.R.ByZone.beach[1], zone = "beach", z = 0, t = 0, v = 11 }
+	local t = 6
+	local pos, head = x.W.position(w, t), x.W.head(w, t)
+	local origin = pos + V.new(0, 8, 50)
+	local bodyHit, bodyHead = x.W.aim(w, t, origin, (pos - origin).Unit, 0, 0)
+	local headHit, onHead = x.W.aim(w, t, origin, (head - origin).Unit, 0, 0)
+	local side = pos + V.new(x.B.BodyRadius * x.W.scale(w) + 2.5, 0, 0)
+	local sideHit = x.W.aim(w, t, origin, (side - origin).Unit, 0, 0)
+	ok(bodyHit and not bodyHead, "a shot through the body catches the god")
+	ok(headHit and onHead, "a shot through the head is a head shot")
+	ok(not sideHit, "a shot beside the body misses")
+	ok(x.W.segmentMiss(origin, (pos - origin).Unit, pos + V.new(0, -2, 0), pos + V.new(0, 2, 0)) < 0.05, "a ray through a body segment has almost no miss")
+end
+
 H.section("Progression")
 for i, id in ipairs(x.Sn.Order) do
 	local s, before = x.Sn.Info[id], x.Sn.Info[x.Sn.Order[i - 1]]

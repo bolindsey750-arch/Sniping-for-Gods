@@ -30,7 +30,7 @@ All in `src/shared/Config/Rarities.luau`. Sizes and variants are saved by positi
 
 ## Other numbers
 
-`src/shared/Config/Balance.luau`: hit sizes, head shot luck, inventory, selling, offline income, index rewards, temple levels, admins.
+`src/shared/Config/Balance.luau`: hit sizes, head shot luck, how many gods may walk at once, inventory, selling, offline income, index rewards, temple levels, admins.
 
 ## A window
 

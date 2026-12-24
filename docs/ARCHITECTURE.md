@@ -81,9 +81,9 @@ AGENTS.md              rules for every AI agent; the tool folders (.agents .clau
 |---|---|
 | `State` | the client's copy of the save, plus messages from the server |
 | `Walkers` | draws the walking gods; `pick` answers what is under the crosshair |
-| `Sniper` | shooting, scope, zoom, touch and gamepad |
+| `Sniper` | shooting, scope, zoom, touch and gamepad. Mouse sniping hides the cursor and slows the look |
 | `gui/Reveal` + `Stage` | the reward show in the Loom, a small 3D room far away from the map |
-| `TempleView`, `Veils` | gods on pedestals; the veil in front of locked zones and the shop prompts |
+| `TempleView`, `Veils` | gods on pedestals; a half-transparent wall in front of locked zones and the shop prompts |
 
 ## Client and server messages
 
@@ -111,9 +111,9 @@ On the client: `local ok, result = State.act("myAction", id, count)`. A refusal 
 
 ## From walking god to reward
 
-1. `Hunt.send` draws a god with `GodRegistry.pick(zone, r)` and tells every client its start time, lane and speed. Positions are never sent: `Walk.position` gives the same answer everywhere, so both sides use `workspace:GetServerTimeNow()` and `Walk` stays a pure function.
+1. `Hunt.send` draws a god with `GodRegistry.pick(zone, r)` and tells every client its start time, lane and speed. A zone keeps at most `Balance.ZoneWalkers` gods, and the hall at most `Balance.MaxWalkers`. Positions are never sent: `Walk.position` gives the same answer everywhere, so both sides use `workspace:GetServerTimeNow()` and `Walk` stays a pure function.
 2. All players see the same gods. Everyone can catch each of them once.
-3. The client picks the target, plays effects and sends the shot. `Hunt.shoot` checks reload, origin, direction, time, zone, range and aim against the god's position **at that time**.
+3. The client picks the target, plays effects and sends the shot. `Hunt.shoot` checks reload, origin, direction, time, zone, range and aim **at that time**. A hit is a ray against the body capsule or the head sphere in `Walk.aim`.
 4. `Odds.roll` spins the Thread of Fate (a luck multiplier), then size and variant. Luck = rifle x index x 2 for a head shot x thread.
 5. The displayed odds are `1 / (spawn chance in this zone x chance of this size and variant at the player's luck)`, over all threads. They are stored with the god.
 6. The client plays `Reveal`: a card for ordinary results, the Loom for first finds and anything from 1 in 60. The show grows with every power of ten.

@@ -1,5 +1,5 @@
 --!nonstrict
--- The shimmering veil in front of every zone this player hasn't opened yet, and the player's doors (prompts).
+-- A half-transparent wall in front of every zone this player hasn't opened yet, and the player's doors (prompts).
 local ProximityPromptService = game:GetService("ProximityPromptService")
 local TweenService = game:GetService("TweenService")
 local Shared = game:GetService("ReplicatedStorage"):WaitForChild("Shared")
@@ -13,14 +13,18 @@ local veils = {}
 
 local function refresh()
 	local nextOne = true
-	for i, id in ipairs(Zones.Order) do
+	for _, id in ipairs(Zones.Order) do
 		local v = veils[id]
 		if v and State.data.zones[id] then
 			veils[id] = nil
 			v.label:Destroy()
 			Sounds.play("big")
-			TweenService:Create(v.part, TweenInfo.new(1.4, Enum.EasingStyle.Quad), { Transparency = 1, CFrame = v.part.CFrame + Vector3.new(0, 60, 0) }):Play()
-			task.delay(1.5, function() v.part:Destroy() end)
+			for _, part in ipairs(v.parts) do
+				TweenService:Create(part, TweenInfo.new(1.4, Enum.EasingStyle.Quad), { Transparency = 1, CFrame = part.CFrame + Vector3.new(0, 60, 0) }):Play()
+			end
+			task.delay(1.5, function()
+				for _, part in ipairs(v.parts) do part:Destroy() end
+			end)
 		elseif v then
 			v.label.Enabled = nextOne -- only the next zone shows its price
 			nextOne = false
@@ -31,11 +35,15 @@ function Veils.start(open)
 	local folder = Instance.new("Folder")
 	folder.Name = "Veils"
 	folder.Parent = workspace
-	for i, id in ipairs(Zones.Order) do
+	local wide = 2 * (Zones.HalfWidth + 9) -- wall to wall across the hall
+	for _, id in ipairs(Zones.Order) do
 		if not State.data.zones[id] then
 			local z = Zones.Info[id]
-			local h = 13 * z.scale + 14
-			local part = PartKit.part(folder, { size = Vector3.new(2 * Zones.HalfWidth, h, 1), cf = CFrame.new(0, z.floor + h / 2, -z.distance + Zones.Lanes + 9 + z.scale * 3), color = z.color, mat = "ForceField", alpha = 0.1 })
+			local h = math.max(46, 16 * z.scale + 18)
+			local at = CFrame.new(0, z.floor + h / 2, -z.distance + Zones.Lanes + 9 + z.scale * 3)
+			local part = PartKit.part(folder, { size = Vector3.new(wide, h, 2.4), cf = at, color = z.color, mat = "ForceField", alpha = 0.5 })
+			local trim = PartKit.part(folder, { size = Vector3.new(wide + 1.2, 1.1, 2.8), cf = at * CFrame.new(0, h / 2, 0), color = z.color, mat = "Neon", alpha = 0.25 })
+			local sill = PartKit.part(folder, { size = Vector3.new(wide + 1.2, 0.8, 2.8), cf = at * CFrame.new(0, -h / 2, 0), color = z.color, mat = "Neon", alpha = 0.3 })
 			local bb = Instance.new("BillboardGui")
 			bb.Size, bb.LightInfluence, bb.AlwaysOnTop, bb.MaxDistance = UDim2.fromOffset(260, 60), 0, true, 1500
 			bb.StudsOffsetWorldSpace = Vector3.new(0, h * 0.62, 0)
@@ -45,7 +53,7 @@ function Veils.start(open)
 			l.TextStrokeTransparency = 0.2
 			l.Parent = bb
 			bb.Parent = part
-			veils[id] = { part = part, label = bb }
+			veils[id] = { parts = { part, trim, sill }, label = bb }
 		end
 	end
 	refresh()

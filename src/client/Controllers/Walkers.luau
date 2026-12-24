@@ -11,7 +11,6 @@ local NumberFormat = require(Shared.NumberFormat)
 local Registry = require(Shared.GodRegistry)
 local Rarities = require(Shared.Config.Rarities)
 local Zones = require(Shared.Config.Zones)
-local Balance = require(Shared.Config.Balance)
 local State = require(script.Parent.State)
 local Effects = require(script.Parent.Effects)
 local Sounds = require(script.Parent.Sounds)
@@ -94,13 +93,11 @@ function Walkers.pick(origin: Vector3, dir: Vector3, assist: number)
 	for _, view in pairs(Walkers.views) do
 		local pos = Walk.position(view.w, now)
 		local bonus = (pos - origin).Magnitude * assist
-		local head = Walk.head(view.w, now)
-		local dHead, dBody = Walk.miss(origin, dir, head), Walk.miss(origin, dir, pos)
-		local isHead = dHead <= Balance.HeadRadius * view.scale + bonus * 0.3
-		if isHead or dBody <= Balance.BodyRadius * view.scale + bonus then
-			-- the nearest zone wins, then the closest to the crosshair
-			local score = (pos - origin).Magnitude + math.min(dHead, dBody)
-			if score < bestScore then best, bestScore, bestPoint, bestHead = view, score, if isHead then head else pos, isHead end
+		local hit, isHead, miss, point = Walk.aim(view.w, now, origin, dir, bonus, bonus * 0.3)
+		if hit then
+			-- the god closest to the crosshair wins, then the nearer one
+			local score = miss * 40 + (pos - origin).Magnitude
+			if score < bestScore then best, bestScore, bestPoint, bestHead = view, score, point, isHead end
 		end
 	end
 	return best, bestPoint, bestHead

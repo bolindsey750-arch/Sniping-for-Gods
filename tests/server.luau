@@ -13,7 +13,7 @@ ok(p and p.ready, "player loads")
 a.Character:PivotTo(rbx.CFrame.new(0, 42, 4))
 M.advance(6)
 local n = 0 for _ in pairs(S.Hunt.walkers) do n += 1 end
-ok(n >= 12, n .. " gods are crossing")
+ok(n >= 4 and n <= S.Balance.MaxWalkers, n .. " gods are crossing, under the cap")
 ok(a.Character:FindFirstChildOfClass("Tool") ~= nil, "a rifle in hand")
 
 local function fresh(zone, god) p.reload, p.nextCatch = 0, 0 local w = S.Hunt.send(zone, god) M.advance(2.5) return w end
@@ -92,5 +92,10 @@ local a2 = H.join("Ada", 101) M.advance(2) local p2 = S.Data.get(a2)
 ok(p2 and S.Data.godCount(p2) == gods and p2.data.stat.best == best and p2.data.zones.frozen, "everything is still there after rejoining")
 ok(p2.data.glory > glory and p2.away ~= nil, "gods earned Glory while their owner was away")
 M.advance(60) H.errors("a minute of play")
-local walkers = 0 for _ in pairs(S.Hunt.walkers) do walkers += 1 end ok(walkers < 90, "old gods are forgotten (" .. walkers .. ")")
+local live, kept, now = 0, 0, S.Hunt.now()
+for _, w in pairs(S.Hunt.walkers) do
+	kept += 1
+	if now <= w.t + S.Walk.seconds(w) then live += 1 end
+end
+ok(live <= S.Balance.MaxWalkers and kept < 30, "old gods are forgotten and the hall stays under the cap (" .. live .. " walking)")
 H.finish()
