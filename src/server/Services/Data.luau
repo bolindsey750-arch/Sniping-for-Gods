@@ -6,8 +6,12 @@ local RunService = game:GetService("RunService")
 local HttpService = game:GetService("HttpService")
 local Shared = game:GetService("ReplicatedStorage"):WaitForChild("Shared")
 local Net = require(Shared.Net)
-local Formulas = require(Shared.Formulas)
-local Gods = require(Shared.Config.Gods)
+local Odds = require(Shared.Odds)
+local Registry = require(Shared.GodRegistry)
+local Rarities = require(Shared.Config.Rarities)
+local Snipers = require(Shared.Config.Snipers)
+local Zones = require(Shared.Config.Zones)
+local Balance = require(Shared.Config.Balance)
 
 local Data = {}
 local S: any
@@ -16,16 +20,14 @@ local LOCK_SECONDS, AUTOSAVE = 600, 150
 local store, memoryOnly = nil, false
 local shuttingDown = false
 
+-- gods: uid -> { g = god id, s = size, v = variant, o = 1 in N, t = when }     placed: pedestal -> uid
+-- index: god id -> { n = how many, best = rarest result, s = biggest size, v = best variant }
 local TEMPLATE = {
-	v = 1, glory = 0, totalGlory = 0, rebirths = 0, starsLeft = 0, stars = {}, upgrades = {},
-	snipers = { wooden = true }, sniper = "wooden", skin = "default", skins = { default = true },
-	gods = {}, placed = {}, baseLevel = 1, theme = "marble", themes = { marble = true }, decor = {}, decorOn = {},
-	zones = { beach = true }, index = {}, charms = {}, charmsOn = {}, boosts = {}, paidLuck = 0, potions = { luck = 0, glory = 0 },
-	stat = { captures = 0, halos = 0, legendaryPlus = 0, divinePlus = 0, secrets = 0, bestShot = 0, bestStreak = 0, trades = 0, minutes = 0 },
-	ach = {}, quests = { day = 0, daily = {}, week = 0, weekly = {}, season = "", seasonal = {} },
-	daily = { streak = 0, last = 0 }, play = { day = 0, seconds = 0, claimed = {} },
-	relics = {}, tokens = {}, sets = {}, likes = 0, liked = { day = 0, who = {} },
-	receipts = {}, trades = {}, destiny = 0, settings = { music = true, sfx = true, trades = true, shake = true, low = false }, tut = 0, last = 0,
+	v = 2, glory = 0, totalGlory = 0,
+	snipers = { wooden = true }, sniper = "wooden", zones = { beach = true }, baseLevel = 1,
+	gods = {}, placed = {}, index = {},
+	stat = { catches = 0, heads = 0, best = 0, bestName = "", farthest = 0 },
+	settings = { sfx = true, music = true, shake = true, low = false, quick = false, keep = 1 }, tut = 0, last = 0,
 }
 Data.Template = TEMPLATE
 
@@ -46,17 +48,18 @@ local function reconcile(data, template)
 end
 -- Drop anything the current config no longer knows, so an old save can never break the game.
 local function clean(data)
-	for uid, entry in pairs(data.gods) do
-		if type(entry) ~= "table" or not Gods.Info[entry.id] then data.gods[uid] = nil end
+	for uid, e in pairs(data.gods) do
+		if type(e) ~= "table" or not Registry.Info[e.g] or not Rarities.Sizes[e.s] or not Rarities.Variants[e.v] then data.gods[uid] = nil end
 	end
 	local seen = {}
 	for slot, uid in pairs(data.placed) do
 		if not data.gods[uid] or seen[uid] then data.placed[slot] = nil end
 		seen[uid] = true
 	end
-	for id in pairs(data.index) do
-		if not Gods.Info[id] then data.index[id] = nil end
-	end
+	for id in pairs(data.index) do if not Registry.Info[id] then data.index[id] = nil end end
+	for id in pairs(data.snipers) do if not Snipers.Info[id] then data.snipers[id] = nil end end
+	for id in pairs(data.zones) do if not Zones.Info[id] then data.zones[id] = nil end end
+	if not data.snipers[data.sniper] then data.sniper = "wooden" end
 	if data.glory ~= data.glory or data.glory < 0 then data.glory = 0 end
 end
 
@@ -131,22 +134,18 @@ end
 function Data.get(player) return profiles[player] end
 function Data.all() return profiles end
 
-function Data.ctx(p)
-	local mult = S.Events.multipliers()
-	return { luck = mult.luck, glory = mult.glory, passes = p.passes, now = os.time() }
+function Data.luck(p): number
+	local _, luck = Odds.collection(p.data.index)
+	return Snipers.Info[p.data.sniper].luck * luck * (p.testLuck or 1)
 end
-function Data.stats(p) return Formulas.stats(p.data, Data.ctx(p)) end
-function Data.income(p)
-	return Formulas.rawIncome(p.data) * Data.stats(p).passive
-end
--- What "one minute of Glory" is worth to this player. Used for every timed reward.
-function Data.minuteValue(p): number
-	local Zones = require(Shared.Config.Zones)
-	local best = 1
-	for id in pairs(p.data.zones) do
-		if Zones.Info[id] then best = math.max(best, Zones.Info[id].incomeMult) end
+function Data.income(p): number
+	local sum = 0
+	for _, uid in pairs(p.data.placed) do
+		local e = p.data.gods[uid]
+		if e then sum += Odds.income(e) end
 	end
-	return (Data.income(p) + best * 2 * Data.stats(p).glory) * 60
+	local _, _, bonus = Odds.collection(p.data.index)
+	return sum * bonus
 end
 
 -- CHANGES -------------------------------------------------------------------------------------
@@ -187,7 +186,7 @@ function Data.removeGod(p, uid: string)
 		if placed == uid then
 			p.data.placed[slot] = nil
 			Data.touch(p, "placed")
-			S.Base.refreshGods(p)
+			S.Temple.show(p)
 		end
 	end
 end
@@ -197,43 +196,17 @@ function Data.godCount(p): number
 	return n
 end
 
--- Rewards all use the same shape: { minutes, glory, stars, luckPotions, gloryPotions, tokens }
-function Data.reward(p, r, times: number?)
-	times = times or 1
-	local got = {}
-	if r.minutes then
-		got.glory = Data.minuteValue(p) * r.minutes * times
-	end
-	if r.glory then got.glory = (got.glory or 0) + r.glory * times end
-	if got.glory then Data.addGlory(p, got.glory) end
-	if r.stars then
-		p.data.starsLeft += r.stars * times
-		got.stars = r.stars * times
-		Data.touch(p, "starsLeft")
-	end
-	if r.luckPotions then p.data.potions.luck += r.luckPotions * times got.luckPotions = r.luckPotions * times end
-	if r.gloryPotions then p.data.potions.glory += r.gloryPotions * times got.gloryPotions = r.gloryPotions * times end
-	if r.luckPotions or r.gloryPotions then Data.touch(p, "potions") end
-	if r.tokens then
-		S.Season.addTokens(p, r.tokens * times)
-		got.tokens = r.tokens * times
-	end
-	return got
-end
-
 function Data.notify(p, text: string, kind: string?)
 	Net.Event:FireClient(p.player, "toast", { text = text, kind = kind or "info" })
 end
 
--- What the client is allowed to see of its own save. Receipts and trade ids stay on the server.
-local HIDDEN = { receipts = true, trades = true, last = true, v = true }
+-- What the client is allowed to see of its own save. 
+local HIDDEN = { last = true, v = true }
 local function view(p)
 	local out = {}
 	for k, v in pairs(p.data) do
 		if not HIDDEN[k] then out[k] = v end
 	end
-	out.passes = p.passes
-	out.canBuyLuck = p.canBuyLuck
 	return out
 end
 
@@ -243,7 +216,7 @@ local function flush()
 			if next(p.dirty) then
 				local patch = {}
 				for k in pairs(p.dirty) do
-					if k == "passes" or k == "canBuyLuck" then patch[k] = p[k] elseif not HIDDEN[k] then patch[k] = p.data[k] end
+					if not HIDDEN[k] then patch[k] = p.data[k] end
 				end
 				p.dirty = {}
 				Net.Event:FireClient(player, "state", patch)
@@ -267,7 +240,7 @@ end
 -- JOIN / LEAVE ----------------------------------------------------------------------------------
 local function onJoin(player: Player)
 	if profiles[player] then return end
-	local p = { player = player, userId = player.UserId, ready = false, dirty = {}, godSet = {}, godGone = {}, passes = {}, canBuyLuck = true, canTradePaid = true, joined = os.clock(), lastSave = os.clock(), busy = 0 }
+	local p = { player = player, userId = player.UserId, ready = false, dirty = {}, godSet = {}, godGone = {}, joined = os.clock(), lastSave = os.clock() }
 	profiles[player] = p
 	local data, err
 	if memoryOnly then
@@ -299,10 +272,15 @@ local function onJoin(player: Player)
 	reconcile(data, TEMPLATE)
 	clean(data)
 	p.data = data
-	S.Trade.recover(p)
-	S.Store.onJoin(p)
 	p.ready = true
-	for _, name in ipairs({ "Season", "Quests", "Rewards", "Base", "Sightings", "Progress", "Board" }) do
+	-- the gods kept earning a little while their owner was away
+	local away = if data.last > 0 then math.clamp(os.time() - data.last, 0, Balance.OfflineHours * 3600) else 0
+	local earned = Data.income(p) * away * Balance.OfflineRate
+	if away > 60 and earned > 0 then
+		Data.addGlory(p, earned)
+		p.away = { seconds = away, glory = earned }
+	end
+	for _, name in ipairs({ "Temple", "Rifle", "Fame" }) do
 		if S[name].onJoin then S[name].onJoin(p) end
 	end
 end
@@ -312,19 +290,16 @@ local function onLeave(player: Player)
 	if not p then return end
 	if not p.ready then return end
 	p.ready = false
-	for _, name in ipairs({ "Trade", "Sightings", "Base", "Board" }) do
+	for _, name in ipairs({ "Hunt", "Temple", "Fame" }) do
 		if S[name].onLeave then S[name].onLeave(p) end
 	end
-	-- a trade that is already being written has to finish before the final save
-	local waited = 0
-	while p.busy > 0 and waited < 20 do waited += task.wait(0.1) end
 	Data.save(p, true)
 	profiles[player] = nil
 end
 
 function Data.init(services)
 	S = services
-	local ok, result = pcall(function() return DataStoreService:GetDataStore("SFG_Players_v1") end)
+	local ok, result = pcall(function() return DataStoreService:GetDataStore("SFG_Passage_v1") end)
 	if ok then
 		store = result
 		if RunService:IsStudio() then

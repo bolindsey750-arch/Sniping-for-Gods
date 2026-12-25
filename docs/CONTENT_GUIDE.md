@@ -1,67 +1,41 @@
-# Adding and changing content
+# Adding content
 
-Everything here is in `src/shared/Config`. After any change run `tests/run_all.sh`. After a price or odds change, also run the economy simulator (see [TESTING.md](TESTING.md)).
+Run `tests/run_all.sh` after every change. `rules.luau` catches missing fields, duplicate looks and odds that don't add up.
 
-**Never rename or reuse an id.** Saves refer to ids, so a renamed god disappears from every player's collection.
+**Never rename or reuse the id of a god, rifle or zone.** Saves refer to them.
 
-## A new god: `Gods.luau`
+## A god
 
-Copy a line and change it:
+1. Copy a file in `src/shared/GodModels` and change it. It returns `{ id, name, pantheon, lore, look, recipe }`.
+   - `look`: `outfit` is an official Roblox outfit id; accessories, gear in the right and left hand (`r`, `l`), `pose`, `energy` colour.
+   - `recipe`: the simple part-built version, used while the character loads.
+2. Add a row to `ROWS` in `src/shared/GodRegistry.luau`: id, name, file, zone, rarity.
 
-```lua
-g("pan", "Pan", "beach", "Common", "Greek", "Plays the flute badly, but with great confidence.",
-	{ skin = "D9A066", main = "7A4E2B", trim = "8BC34A", glow = "C6FF8A", hair = "5B3718",
-	  hs = "curly", beard = "short", body = "beast", crown = "horns", r = "flute" })
-```
+Spawn chance and income follow from the rarity and zone. A new god slightly lowers the chance of the others with the same rarity in that zone. Use only Roblox-made catalog items; other gear can't be loaded.
 
-Order: id, name, zone id, rarity, mythology, one-line description, recipe. All recipe words are listed at the top of the file. `GodForge` builds the model, `Kit.godIcon` makes the icon, and the index, odds and income update by themselves.
+## A rifle
 
-- Seasonal gods use `sg("winter", ...)` near the end of the file.
-- Give rare gods more: `scale`, `wings`, `seat` and `x` extras. Stay under about 180 parts. Recipe `halo` values are kept for the configs, but models no longer draw a halo.
-- Each zone has one SECRET god, named in `Zones.luau` as `secret`. Boss and invasion events use it.
-- If the number of gods changes, review the top tier (72) in `Quests.Milestones` and in the "index" achievement.
-- Preview it with `npm run gods` in `tools/preview`.
+Add a line to `src/shared/Config/Snipers.luau`, in price order. Range and luck must rise. `style` holds its colours and parts.
 
-## A new rifle: `Snipers.luau`
+## A zone
 
-Add a line to `list` in price order, with a `style` (colours, material, barrel length, shape). Shapes are in `SniperForge.luau`. Add a sound under `shots` in `Sounds.luau`. Players must buy rifles in order.
+1. Add it to `Order` and `Info` in `src/shared/Config/Zones.luau`. `distance` must leave room for the zone before it.
+2. Give it gods, including exactly one Secret.
+3. Add its scenery as `Decor.<id>` and a statue in `src/server/World/Passage.luau`.
+4. Make sure a rifle reaches it around the time it opens. The tests check this.
 
-## A new zone
+## Rarities, threads, sizes, variants
 
-This needs code as well as data:
-1. `Zones.luau`: entry in `Order` and `Info` (centre, radius, price, multipliers, arrival point, secret god).
-2. `Gods.luau`: gods for it, including at least one low rarity.
-3. `Heightmap.luau`: its shape and ground material, plus a path in `PATHS`.
-4. `Scenery.luau`: a builder for landmarks, and its relic.
-5. `Quests.Relics`: the relic's name and hint. The Clover charm currently needs 6 relics (`UNLOCK` in `Progress.luau`).
-6. `Ambience.luau`: its mood in `MOOD`.
+All in `src/shared/Config/Rarities.luau`. Sizes and variants are saved by position: add new ones at the end. A new variant needs a look in `GodRig.bless`.
 
-## Quests, achievements and rewards: `Quests.luau`
+## Other numbers
 
-A quest's `event` must be one that a service reports with `S.Quests.report(p, event, amount)`. Events in use: `capture`, `rarePlus`, `epicPlus`, `legendaryPlus`, `halo`, `longshot`, `discover`, `seasonal`, `target`, `upgrade`, `treasure`, `sell`, `like`, `token`, `dailyDone`.
+`src/shared/Config/Balance.luau`: hit sizes, head shot luck, how many gods may walk at once, inventory, selling, offline income, index rewards, temple levels, admins.
 
-Rewards everywhere use the same fields: `minutes` (of the player's own income), `glory`, `stars`, `luckPotions`, `gloryPotions`, `tokens`.
+## A window
 
-## Events: `Events.luau`
+Add a module to `src/gui/Panels` that returns `{ title, color, w, h, build(body, ctx) }`, and a button in `Hud.luau`. Use `Common.live(ctx, keys, draw)` to redraw when the save changes, and `Kit` for every button and card.
 
-Simple events only need numbers: `luck`, `glory`, `sightings`, `seconds`. Set `auto = true` to let it happen by itself. Special behaviour (meteors, boss, invasion) lives in `Services/Events.luau`.
+## Sounds
 
-## Seasons: `Seasons.luau`
-
-Dates are `{ month, day }` in UTC. A season may set colours, weather, tokens, a rifle, a charm, a decoration and a target type. Test one early from the Admin window.
-
-## Upgrades: `Upgrades.luau`
-
-`value(level)` is used by both the game and the screen. A brand new kind of upgrade also has to be applied in `Formulas.stats`.
-
-## Robux items: `Store.luau`
-
-Create the pass or product on the Creator Dashboard, then paste its id. Mark anything that affects luck with `luck = true`, so odds and regional rules apply. A new pass also needs its effect coded: search for `passes.` to see the existing ones.
-
-## Sounds: `Sounds.luau`
-
-`name = { id, volume, pitch }`. Rifles can have a second layer: `{ id, volume, pitch, id2, volume2, pitch2 }`. For your own audio use `"rbxassetid://<number>"`. Don't assume older `rbxasset://sounds/...` files exist: many were removed.
-
-## A new window
-
-Add `src/gui/Panels/<Name>.luau` returning `{ title, color, w, h, build = function(body, ctx) end }`, then open it with `Panels.open("<Name>")`. Optional functions on `ctx`: `onOpen(arg)`, `onClose()`, `tick()` (when Glory changes) and `slow()` (twice a second). Use `Kit` for every element, and add the window to the panel checks in `tests/client.luau`.
+`src/shared/Config/Sounds.luau`. Play one with `Sounds.play("name", pitch, volume)`.

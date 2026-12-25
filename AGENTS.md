@@ -7,9 +7,9 @@ This file is the shared source of truth for agent behavior. Platform-specific fi
 ## Project snapshot
 
 - **Name:** Sniping for Gods (repository: Sniping-for-Gods)
-- **What it is:** A Roblox incremental collection game. Players capture mythology gods with sniper rifles and display them in a personal base.
+- **What it is:** A Roblox RNG sniping and collecting game. Mythology gods walk across a long hall, the Passage. Players shoot them from a balcony, every hit rolls luck, size and variant with true odds, and the gods earn Glory in a personal temple.
 - **Stack:** Luau, built with Rojo, tested with Lune. No uploaded assets and no secrets needed.
-- **State:** Complete first version. Automated tests pass. Only partly playtested in Roblox Studio, and not published. See `docs/PROGRESS.md`.
+- **State:** Rebuilt from scratch on 2026-12-23. Automated tests pass, checked in Roblox Studio by one player, not published. The earlier island game lives only in Git history: see `docs/ARCHIVE.md`. See `docs/PROGRESS.md`.
 - **Shared memory:** Git-tracked Markdown in this repo. Read it at the start of every session.
 
 ## Shared memory map
@@ -24,8 +24,9 @@ Read these files before coding:
 | `docs/ARCHITECTURE.md` | Architecture, dependencies, codebase structure |
 | `docs/DECISIONS.md` | Technical decisions and reasoning |
 | `docs/PROGRESS.md` | Completed work, current status, bugs, next tasks |
-| `docs/TESTING.md` | Automated tests, previews, and the Studio playtest checklist |
-| `docs/CONTENT_GUIDE.md` | How to add gods, rifles, zones, events, and windows |
+| `docs/TESTING.md` | Automated tests and the Studio playtest checklist |
+| `docs/CONTENT_GUIDE.md` | How to add gods, rifles, zones, and windows |
+| `docs/ARCHIVE.md` | Where the old island game and its features are in Git history |
 | `docs/SETUP_GUIDE.md` | Roblox Studio and publishing steps |
 | `docs/handoffs/` | Per-session summaries |
 | `docs/workflows/start-session.md` | Session start procedure |
@@ -67,9 +68,11 @@ Follow `docs/workflows/start-session.md`.
 ## Rules specific to this game
 
 - Edit files in `src/`. Script changes made only inside Roblox Studio are lost at the next build.
-- The server decides prices, odds, luck, captures, trades, and purchases. Never trust the client for these.
-- Never rename or reuse an id in `src/shared/Config`. Player saves refer to ids, so players would lose items.
-- Read the matching section of `docs/ARCHITECTURE.md` before changing saving, trading, or purchases, and keep the crash-safety tests passing.
+- The server decides spawns, prices, odds, luck, catches, rewards, inventory and Glory. Never trust the client for these.
+- Never delete a god model. All 117 live in `src/shared/GodModels`, one file each, and are listed in `src/shared/GodRegistry.luau`.
+- Odds shown to players must be the odds the server rolls with. Both come from `src/shared/Odds.luau` and `GodRegistry`. Never write a chance by hand.
+- Never rename or reuse the id of a god, rifle or zone. Player saves refer to ids, so players would lose items. Sizes and variants are saved by position, so add new ones only at the end.
+- Read the matching section of `docs/ARCHITECTURE.md` before changing saving, and keep the saving tests passing.
 - Passing tests does not prove something works in Roblox. Say which of the two you checked. Changes to input, camera, looks, or sound need a Studio playtest.
 
 ## After completing significant work

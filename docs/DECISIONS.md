@@ -60,6 +60,59 @@ Add new entries at the top of the matching section. Don't delete old entries: ma
 
 **Reason:** The repository is the shared team memory. Private or secret material does not belong there.
 
+## The rebuild (2026-12-23)
+
+### 2026-12-23 — Capsule hits, locked-zone walls, fewer walkers
+**Decision:** A shot hits a body capsule from the feet to the shoulders, or a smaller head sphere. Each locked zone is closed by a half-transparent wall across the hall. At most 3 gods walk in one zone and 14 in the whole Passage. Mouse sniping hides the cursor and uses a slower look.
+**Why:** The old sphere hitboxes sat beside the characters, the veil was too faint to read as a barrier, every zone kept filling the hall, and the mouse look was too quick for sniping.
+**Cost:** Far shots need a steadier aim. Spawn caps slow how often a rare god appears.
+
+### 2026-12-23 — Catch show climbs only upward
+**Decision:** After a hit, the camera zooms to the caught god and the other gods hide. The shown odds start at that god's chance and only rise until they reach the rolled result. Each step makes the god bigger and its aura stronger. Size and variant do the same. Results of 1 in 10,000 or rarer drop beams from the sky. The mouse cursor stays free except while the shot button is held.
+**Why:** Bo asked for a catch that stays on the god, odds that never jump around, and a cursor that is only locked while shooting.
+**Cost:** A very rare catch takes longer to show.
+
+### 2026-12-23 — Scoped sniper locks the cursor
+**Decision:** The mouse stays free while looking around. Scoping the sniper, or holding the shot button, locks the cursor to the middle and hides it. The catch camera and god growth ease instead of jumping, and each odds step throws a shockwave, burst and, later, a sky pillar.
+**Why:** The scoped sniper was not locking the cursor, and the catch motion looked abrupt.
+**Cost:** Menus still need the cursor back, so the lock drops while a window or reveal is open.
+
+### 2026-12-23 — An open zone can be shot
+**Decision:** Once a zone is bought, its gods can be shot with the rifle in hand. Rifle range no longer blocks an open zone. Each locked zone is closed by a pulsing, half-transparent black wall, and gods behind that wall show no name, rarity or odds.
+**Why:** Bo bought the next zone from Fortuna and still saw "out of range". The barrier is the line that says where shooting stops.
+**Cost:** A cheap rifle can shoot a far zone as soon as that zone is open. Luck on better rifles still matters.
+
+These replace every entry under "Game decisions", "Gameplay systems" and "Money and policy" below that describes the island, shields, capture chance, sightings, Ascending, trading, seasons, events or Robux items. Those entries stay as history.
+
+### Rebuild around the Passage
+**Decision:** gods cross one long hall from portal to portal, and players snipe them from a shared balcony. Requested by Finn.
+**Why:** one clear picture on the first screen, one simple action, and a random reward after every hit.
+
+### One hit catches; the roll decides how good it is
+Rarity comes from who walks out of the portal. A hit then rolls luck, size and variant. There is no failed capture.
+**Why:** missing should be the player's fault, and luck should only ever add something.
+
+### The Thread of Fate
+Each catch first spins a luck multiplier (x1 to x30), then size and variant are rolled with that luck. It is our own mythological take on the genre, not a copy of another game's dice or wheel.
+
+### Odds are computed, never written
+Shown odds use the same functions as the roll. The tests compare them with real draws.
+
+### Everyone sees the same gods, everyone can catch them
+**Why:** friends can point at the same Secret god, and nobody steals from anybody.
+
+### Head shots double luck
+This keeps the team's earlier decision that head shots matter. Gods still have no halos.
+
+### Gods are real Roblox characters
+Each look in `GodModels` uses an official Roblox catalog outfit plus accessories and gear, loaded at run time. The part-built recipe is the fallback. The Humanoid stays in the model with `EvaluateStateMachine = false`, because removing it breaks skin, faces and clothes.
+
+### New save store
+`SFG_Passage_v1`, because old saves have no meaning in the new game. The old store is untouched.
+
+### Left out on purpose
+Trading, seasons, admin events, lair bosses, quests, Ascending, base themes and the Robux shop. They can return on top of the new loop. `docs/ARCHIVE.md` says where the old code is.
+
 ## Game decisions
 
 ### 2026-12-23 — Head shots replace the halo weak spot
@@ -191,12 +244,13 @@ Minimum zoom is 5 and Shift Lock is off.
 ## Known trade-offs
 
 - Seasons and daily resets use UTC, not the player's local time.
-- Terrain is generated on every server start, which adds about two seconds.
-- Each player has their own sightings, so friends standing together see different ordinary gods.
-- Each server supports 12 bases. A 13th player can play but has no base.
+- Each server supports 8 temples. Set the server size to 8 on the Roblox website.
+- God characters load from the Roblox catalog, so a god can appear in its simple part-built form for a moment.
 
 ## Open questions
 
+- One branch or personal branches? Finn's rebuild brief asked for a single `main` with old branches removed. The same evening the group's approval rule was merged. The approval rule stands until the group decides otherwise. All old branches are safely in the history of `finn` (see `docs/ARCHIVE.md`), so they can be deleted if everybody agrees.
+- Which of the left-out systems should return first?
 - Which Roblox account or group will own the published game? This decides who is an admin.
 - Final Robux prices. The numbers in `Config/Store.luau` are suggestions and none are live.
 - Where will proper sound effects and music come from?

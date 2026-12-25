@@ -3,7 +3,8 @@
 local TweenService = game:GetService("TweenService")
 local Players = game:GetService("Players")
 local Shared = game:GetService("ReplicatedStorage"):WaitForChild("Shared")
-local GodForge = require(Shared.GodForge)
+local GodModel = require(Shared.GodModel)
+local GodRig = require(Shared.GodRig)
 local SniperForge = require(Shared.SniperForge)
 local SniperForgeConfig = require(Shared.Config.Snipers)
 local Client = Players.LocalPlayer:WaitForChild("PlayerScripts"):WaitForChild("Client")
@@ -13,7 +14,7 @@ local Kit = {}
 local hex = Color3.fromHex
 Kit.Font = Enum.Font.FredokaOne
 Kit.C = {
-	ink = hex("2B1B54"), soft = hex("6B5F8F"), paper = hex("F6F1FF"), card = hex("FFFFFF"), line = hex("DCD2F5"), white = Color3.new(1, 1, 1),
+	ink = hex("1C1838"), soft = hex("7A6E58"), paper = hex("F7F0DF"), card = hex("FFFBF0"), line = hex("DCCBA0"), gold = hex("E8B23A"), night = hex("241F4D"), white = Color3.new(1, 1, 1),
 	green = hex("35D16A"), blue = hex("3FA9FF"), purple = hex("9A5CFF"), pink = hex("FF5FA8"), orange = hex("FF9A2E"), red = hex("FF4F64"), yellow = hex("FFC92E"), teal = hex("20C9C0"), grey = hex("A9A1C4"),
 }
 local C = Kit.C
@@ -161,7 +162,7 @@ function Kit.card(props)
 end
 
 function Kit.bar(props)
-	local back = make("Frame", { BackgroundColor3 = props.back or hex("E4DBF7"), Size = props.size, Position = props.pos or UDim2.new(), AnchorPoint = props.anchor or Vector2.zero, Parent = props.parent, LayoutOrder = props.order or 0 })
+	local back = make("Frame", { BackgroundColor3 = props.back or hex("E3D7BB"), Size = props.size, Position = props.pos or UDim2.new(), AnchorPoint = props.anchor or Vector2.zero, Parent = props.parent, LayoutOrder = props.order or 0 })
 	Kit.round(back)
 	if props.outline then Kit.stroke(back, C.ink, 2.5) end
 	local fill = make("Frame", { BackgroundColor3 = C.white, Size = UDim2.fromScale(0, 1), Parent = back })
@@ -178,7 +179,7 @@ function Kit.bar(props)
 end
 
 function Kit.scroller(props)
-	local s = make("ScrollingFrame", { BackgroundTransparency = 1, Size = props.size, Position = props.pos or UDim2.new(), CanvasSize = UDim2.new(), AutomaticCanvasSize = Enum.AutomaticSize.Y, ScrollBarThickness = 8, ScrollBarImageColor3 = C.purple, ScrollingDirection = Enum.ScrollingDirection.Y, Parent = props.parent, Name = "Scroller" })
+	local s = make("ScrollingFrame", { BackgroundTransparency = 1, Size = props.size, Position = props.pos or UDim2.new(), CanvasSize = UDim2.new(), AutomaticCanvasSize = Enum.AutomaticSize.Y, ScrollBarThickness = 8, ScrollBarImageColor3 = C.gold, ScrollingDirection = Enum.ScrollingDirection.Y, Parent = props.parent, Name = "Scroller" })
 	Kit.pad(s, 6, 6)
 	return s
 end
@@ -215,21 +216,23 @@ local function viewport(parent, size, pos, model, camCf, props)
 	model.Parent = v
 	return v
 end
+-- blessed gods are lit in their own colour: { light, shade }
+local BLESS_LIGHT = { Gilded = { "FFD45E", "D9A02E" }, Astral = { "D6CBFF", "B5A3FF" }, Prismatic = { "FFB8E8", "9BD9F2" }, Primordial = { "FF8A5A", "8A3A2A" } }
 function Kit.godIcon(parent, godId: string, size: UDim2, pos: UDim2?, opts)
 	opts = opts or {}
-	local model = GodForge.build(godId, { still = true, detail = opts.detail or 1, blessing = opts.blessing })
+	local model = GodModel.build(godId, { still = true, detail = opts.detail or 1, blessing = opts.blessing, onReady = function(m)
+		if not opts.shadow then return end
+		-- undiscovered: a silhouette
+		GodRig.paint(m, { color = hex("4A3F73") })
+	end })
 	local k = model:GetAttribute("Scale")
 	local look = CFrame.lookAt(Vector3.new(-5 * k, 2.6 * k, -19 * k), Vector3.new(0, 0.7 * k, 0))
 	local v = viewport(parent, size, pos, model, look)
+	v.Name = godId
+	local tint = BLESS_LIGHT[opts.blessing]
+	if tint then v.LightColor, v.Ambient = hex(tint[1]), hex(tint[2]) end
 	if opts.shadow then
-		-- undiscovered: a silhouette
-		for _, p in ipairs(model:GetDescendants()) do
-			if p:IsA("BasePart") then
-				p.Color = hex("4A3F73")
-				p.Material = Enum.Material.SmoothPlastic
-				p.Reflectance = 0
-			end
-		end
+		GodRig.paint(model, { color = hex("4A3F73") })
 		v.Ambient, v.LightColor = hex("6E6496"), hex("6E6496")
 	end
 	return v, model
@@ -255,7 +258,7 @@ function Kit.window(gui, title: string, color: Color3, w: number, h: number, onC
 	local square = make("Frame", { Size = UDim2.new(1, 0, 0, 24), Position = UDim2.new(0, 0, 1, -24), BackgroundColor3 = color, Parent = head })
 	make("Frame", { Size = UDim2.new(1, 0, 0, 4), Position = UDim2.new(0, 0, 1, -4), BackgroundColor3 = C.ink, Parent = square })
 	local name = Kit.label({ Text = title, TextSize = 32, TextColor3 = C.white, Size = UDim2.new(1, -150, 1, -6), Position = UDim2.fromOffset(22, 0), Parent = head, ZIndex = 2, stroke = 3 })
-	Kit.button({ parent = head, text = "✕", size = UDim2.fromOffset(46, 44), pos = UDim2.new(1, -56, 0, 6), color = C.red, textSize = 24, onClick = onClose, z = 3 })
+	Kit.button({ parent = head, text = "X", size = UDim2.fromOffset(46, 44), pos = UDim2.new(1, -56, 0, 6), color = C.red, textSize = 24, onClick = onClose, z = 3 })
 	local body = make("Frame", { BackgroundTransparency = 1, Size = UDim2.new(1, -28, 1, -78), Position = UDim2.fromOffset(14, 66), Parent = frame, Name = "Body" })
 	return { frame = frame, body = body, title = name, scale = scale, w = w, h = h, head = head }
 end

@@ -1,57 +1,23 @@
 --!nonstrict
--- Hunting grounds. Positions are used by the island generator, the god spawner and the map.
+-- The hunting zones of the Passage, from the balcony outwards.
+--   distance  how far the gods walk from the balcony (studs)      floor  how high the ground is
+--   every     seconds between two gods                            speed  walking speed in studs per second
+--   scale     how big gods are here, so far ones can still be seen
+--   income    multiplies what every god from here earns           price  Glory to lift the veil
+--   fortune   makes everything above Uncommon this much more common than in the first zone
 local c = Color3.fromHex
 local Zones = {}
-
 Zones.Order = { "beach", "desert", "frozen", "underworld", "olympus", "celestial" }
-
 Zones.Info = {
-	beach = {
-		name = "Spawn Beach", icon = "🏖️", order = 1, price = 0, rebirths = 0,
-		center = Vector3.new(0, 8, 735), radius = 230, incomeMult = 1, resolveBase = 9,
-		color = c("FFD98A"), floatMin = 10, floatMax = 42,
-		blurb = "Warm sand, calm tides and friendly gods. Every legend starts here.",
-		arrive = Vector3.new(0, 0, 700), secret = "pontus",
-	},
-	desert = {
-		name = "Ancient Desert", icon = "🏜️", order = 2, price = 6000, rebirths = 0,
-		center = Vector3.new(610, 18, 330), radius = 240, incomeMult = 3.6, resolveBase = 55,
-		color = c("F2B25C"), floatMin = 12, floatMax = 55,
-		blurb = "Pyramids, buried ruins and the gods of the Nile.",
-		arrive = Vector3.new(420, 0, 300), secret = "apep",
-	},
-	frozen = {
-		name = "Frozen Kingdom", icon = "❄️", order = 3, price = 450000, rebirths = 0,
-		center = Vector3.new(590, 30, -300), radius = 250, incomeMult = 15, resolveBase = 380,
-		color = c("A9E4FF"), floatMin = 14, floatMax = 70,
-		blurb = "Ice castles on a frozen lake, guarded by the gods of the North.",
-		arrive = Vector3.new(400, 0, -190), secret = "ymir",
-	},
-	underworld = {
-		name = "Underworld", icon = "💀", order = 4, price = 40000000, rebirths = 0,
-		center = Vector3.new(-610, 14, -230), radius = 240, incomeMult = 65, resolveBase = 2800,
-		color = c("B03BFF"), floatMin = 10, floatMax = 60,
-		blurb = "Lava rivers and lost souls. The dead have very powerful friends.",
-		arrive = Vector3.new(-385, 0, -145), secret = "chaos",
-	},
-	olympus = {
-		name = "Olympus Mountain", icon = "⚡", order = 5, price = 6000000000, rebirths = 1,
-		center = Vector3.new(0, 150, -560), radius = 270, incomeMult = 300, resolveBase = 22000,
-		color = c("FFE27A"), floatMin = 14, floatMax = 60,
-		blurb = "The glowing temple at the summit, home of the Olympians.",
-		arrive = Vector3.new(0, 0, -335), secret = "kronos",
-	},
-	celestial = {
-		name = "Celestial Island", icon = "🌌", order = 6, price = 900000000000, rebirths = 2,
-		center = Vector3.new(-560, 330, 380), radius = 210, incomeMult = 1500, resolveBase = 180000,
-		color = c("9C8CFF"), floatMin = 8, floatMax = 70, sky = true,
-		blurb = "Islands above the clouds where the oldest powers drift.",
-		arrive = Vector3.new(-560, 0, 440), secret = "nameless",
-	},
+	beach = { name = "Siren Shore", icon = "🐚", distance = 135, floor = 0, every = 3.4, speed = 11, scale = 1.8, income = 1, price = 0, fortune = 1, color = c("35C6D9"), ground = "Sand", groundColor = c("E8D3A2") },
+	desert = { name = "Sands of the Pharaohs", icon = "☀️", distance = 275, floor = 10, every = 3.4, speed = 12.5, scale = 2.2, income = 9, price = 4000, fortune = 1.3, color = c("F2A93B"), ground = "Sandstone", groundColor = c("D9A860") },
+	frozen = { name = "Halls of Frost", icon = "❄️", distance = 420, floor = 21, every = 3.2, speed = 14, scale = 2.7, income = 90, price = 400000, fortune = 1.7, color = c("7FD4FF"), ground = "Snow", groundColor = c("E6F3FA") },
+	underworld = { name = "The Underworld", icon = "💀", distance = 580, floor = 33, every = 3.2, speed = 16, scale = 3.2, income = 1100, price = 45000000, fortune = 2.2, color = c("A34DFF"), ground = "Basalt", groundColor = c("3A2B48") },
+	olympus = { name = "Mount Olympus", icon = "⚡", distance = 750, floor = 46, every = 3.0, speed = 18, scale = 3.8, income = 15000, price = 7000000000, fortune = 3, color = c("FFD45E"), ground = "Marble", groundColor = c("F1ECDD") },
+	celestial = { name = "Realm of Stars", icon = "🌌", distance = 935, floor = 60, every = 3.0, speed = 20, scale = 4.5, income = 220000, price = 1200000000000, fortune = 4, color = c("8C7BFF"), ground = "Glacier", groundColor = c("5A4FA8") },
 }
-
-function Zones.get(id: string)
-	return Zones.Info[id]
-end
-
+Zones.HalfWidth = 72 -- the portals stand this far left and right of the middle
+Zones.Lanes = 15 -- gods walk up to this far in front of or behind the middle of their zone
+Zones.BalconyHeight = 38
+for i, id in ipairs(Zones.Order) do Zones.Info[id].order = i Zones.Info[id].id = id end
 return Zones

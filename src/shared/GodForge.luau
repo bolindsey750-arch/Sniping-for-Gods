@@ -1,8 +1,9 @@
 --!nocheck
--- Builds a unique 3D model for every god from its recipe in Config/Gods.
+-- Builds a unique 3D model for every god from the recipe in its GodModels file.
 -- No uploaded meshes are needed, so every god works the moment you open the place.
 local PartKit = require(script.Parent.PartKit)
-local Gods = require(script.Parent.Config.Gods)
+local Registry = require(script.Parent.GodRegistry)
+local HALOS = false -- the team decided against rings of light behind the gods (docs/DECISIONS.md); the recipes still have them
 local Rarities = require(script.Parent.Config.Rarities)
 
 local GodForge = {}
@@ -57,58 +58,103 @@ function Builder:spike(cf, len, width, color, mat, extra) self:ell(V(width, len,
 
 -- BODIES --------------------------------------------------------------------------------------
 local Bodies = {}
+local METAL = "SmoothPlastic" -- shiny through reflectance; the real Metal material turns gold a muddy olive
 local function torso(b, color)
-	b:ell(V(2.2, 2.2, 1.5), CF(0, 0.15, 0), color, nil, { shadow = true })
+	b:ell(V(2.25, 1.75, 1.5), CF(0, 0.42, 0), color, nil, { shadow = true }) -- chest
+	b:ell(V(1.75, 1.7, 1.3), CF(0, -0.35, 0), shade(color, -0.05)) -- waist
+	b:cyl(CF(0, 1.12, 0), 0.42, 0.6, shade(b.c.skin, -0.08)) -- neck
+end
+-- cloth that falls in soft folds: a smooth bell with ridges around it and a trimmed hem
+local function drape(b, color, trim, top, bottom, y0, y1)
+	local h, mid = y0 - y1, (y0 + y1) / 2
+	b:ell(V(top * 2.1, h * 1.15, top * 1.9), CF(0, y0 - h * 0.3, 0), color, nil, { shadow = true })
+	b:ell(V(bottom * 1.86, h * 0.9, bottom * 1.8), CF(0, y1 + h * 0.3, 0), shade(color, -0.12), nil, { shadow = true })
+	local n = 12
+	for i = 1, n do
+		local a = i / n * 2 * pi
+		local lean = math.atan2(bottom - top, h)
+		b:ell(V(bottom * 0.52, h * 1.26, 0.46), CF(math.sin(a) * (top + bottom) * 0.49, mid + 0.12, math.cos(a) * (top + bottom) * 0.47) * A(0, a, 0) * A(-lean, 0, 0), if i % 2 == 0 then shade(color, 0.07) else shade(color, -0.1), nil, { fine = i % 2 == 1 })
+	end
+	b:cyl(CF(0, y1 + 0.1, 0), bottom * 1.06, 0.2, trim, nil, { reflect = 0.06 })
+end
+local function belt(b, y, radius, color)
+	b:cyl(CF(0, y, 0), radius, 0.3, color, METAL, { reflect = 0.12 })
+	b:ell(V(0.5, 0.5, 0.25), CF(0, y, -radius * 0.98), b.c.glow, "Neon")
+end
+local function collar(b, color)
+	b:cyl(CF(0, 1.02, 0), 0.86, 0.16, color, METAL, { reflect = 0.12 })
+	b:cyl(CF(0, 0.9, 0), 1.02, 0.14, shade(color, -0.12), METAL, { reflect = 0.1, fine = true })
 end
 local function skirt(b, color, trim)
-	b:cyl(CF(0, -0.8, 0), 1.02, 0.9, color)
-	b:cyl(CF(0, -1.6, 0), 1.28, 0.9, shade(color, -0.06), nil, { shadow = true })
-	b:cyl(CF(0, -2.35, 0), 1.55, 0.7, shade(color, -0.12))
-	b:cyl(CF(0, -2.62, 0), 1.62, 0.2, trim)
+	drape(b, color, trim, 0.82, 1.42, -0.55, -2.75)
 end
 function Bodies.robe(b)
 	torso(b, b.c.main)
 	skirt(b, b.c.main, b.c.trim)
-	b:cyl(CF(0, -0.35, 0), 1.1, 0.28, b.c.trim)
-	b:box(V(0.55, 2.9, 0.2), CF(0.35, -0.5, -0.82) * A(0, 0, rad(-16)), b.c.trim, nil, { fine = true })
+	belt(b, -0.6, 0.92, b.c.trim)
+	collar(b, b.c.trim)
+	-- sash over one shoulder, falling down the front
+	b:ell(V(0.5, 2.3, 0.3), CF(0.28, 0.3, -0.68) * A(rad(-6), 0, rad(-34)), b.c.trim)
+	b:ell(V(0.5, 2.2, 0.26), CF(-0.42, -1.62, -1.12) * A(rad(15), 0, rad(4)), b.c.trim, nil, { fine = true })
 end
 function Bodies.dress(b)
 	torso(b, b.c.main)
-	b:cyl(CF(0, -0.45, 0), 0.82, 0.35, b.c.trim)
-	b:ell(V(3.3, 3.4, 3.1), CF(0, -1.75, 0), b.c.main, nil, { shadow = true })
-	b:cyl(CF(0, -1.9, 0), 1.68, 0.16, b.c.trim)
-	b:ell(V(0.5, 0.5, 0.3), CF(0, 0.55, -0.72), b.c.glow, "Neon", { fine = true })
+	drape(b, b.c.main, b.c.trim, 0.78, 1.78, -0.4, -2.8)
+	belt(b, -0.42, 0.88, b.c.trim)
+	collar(b, b.c.trim)
+	-- a lighter over-skirt that opens at the front
+	for _, s in ipairs({ -1, 1 }) do
+		b:ell(V(1.1, 2.0, 0.5), CF(s * 1.02, -1.3, -0.62) * A(rad(22), s * rad(-40), s * rad(18)), shade(b.c.main, 0.22))
+		b:ell(V(0.75, 0.55, 0.75), CF(s * 1.05, 0.85, 0), shade(b.c.main, 0.12), nil, { fine = true }) -- puffed shoulders
+	end
 end
 function Bodies.armor(b)
 	torso(b, b.c.main)
-	b:ell(V(2.0, 1.7, 0.9), CF(0, 0.3, -0.42), b.c.trim, nil, { reflect = 0.08 })
-	b:ell(V(0.55, 0.55, 0.3), CF(0, 0.35, -0.86), b.c.glow, "Neon")
-	b:cyl(CF(0, -0.75, 0), 1.0, 0.32, b.c.trim)
+	-- breastplate with chest plates, ribs and a glowing core
+	for _, s in ipairs({ -1, 1 }) do
+		b:ell(V(1.12, 0.95, 0.7), CF(s * 0.48, 0.6, -0.5) * A(0, s * rad(-14), 0), b.c.trim, METAL, { reflect = 0.14 })
+	end
+	b:ell(V(1.55, 1.1, 0.7), CF(0, -0.1, -0.42), shade(b.c.trim, -0.12), METAL, { reflect = 0.12 })
+	b:ell(V(0.48, 0.48, 0.3), CF(0, 0.42, -0.88), b.c.glow, "Neon")
+	collar(b, b.c.trim)
+	belt(b, -0.75, 1.0, b.c.trim)
 	for i = -2, 2 do
 		b:box(V(0.5, 1.15, 0.16), CF(i * 0.46, -1.4, -0.78 + math.abs(i) * 0.12) * A(rad(8), 0, 0), if i % 2 == 0 then b.c.main else b.c.trim, nil, { fine = i % 2 ~= 0 })
 	end
 	b:cyl(CF(0, -1.4, 0), 0.92, 1.1, shade(b.c.main, -0.2))
 	for _, x in ipairs({ -0.5, 0.5 }) do
-		b:cyl(CF(x, -2.25, 0), 0.4, 1.2, b.c.skin, nil, { shadow = true })
-		b:box(V(0.85, 0.5, 1.2), CF(x, -2.75, -0.15), b.c.trim)
+		b:ell(V(0.82, 1.5, 0.86), CF(x, -1.95, 0), b.c.skin, nil, { shadow = true })
+		b:ell(V(0.8, 1.15, 0.72), CF(x, -2.4, -0.1), b.c.trim, METAL, { reflect = 0.14 }) -- greaves
+		b:ell(V(0.78, 0.5, 1.25), CF(x, -2.85, -0.2), shade(b.c.trim, -0.25))
 	end
-	for _, x in ipairs({ -1.15, 1.15 }) do
-		b:ell(V(1.15, 0.9, 1.25), CF(x, 0.8, 0), b.c.trim, nil, { reflect = 0.08 })
+	for _, s in ipairs({ -1, 1 }) do -- layered shoulder plates
+		for i = 0, 2 do
+			b:ell(V(1.1 - i * 0.1, 0.6, 1.2 - i * 0.12), CF(s * (1.12 + i * 0.16), 0.98 - i * 0.26, 0) * A(0, 0, s * rad(-14 - i * 10)), if i == 1 then b.c.main else b.c.trim, METAL, { reflect = 0.14, fine = i == 2 })
+		end
 	end
 end
 function Bodies.beast(b)
 	b:ell(V(2.8, 2.7, 2.1), CF(0, 0, 0), b.c.skin, nil, { shadow = true })
-	b:ell(V(1.7, 1.7, 0.7), CF(0, 0.05, -0.85), shade(b.c.skin, 0.2))
+	b:cyl(CF(0, 1.12, 0), 0.55, 0.6, shade(b.c.skin, -0.08))
+	for _, s in ipairs({ -1, 1 }) do
+		b:ell(V(1.25, 0.95, 0.6), CF(s * 0.56, 0.52, -0.78) * A(0, s * rad(-18), 0), shade(b.c.skin, 0.1)) -- chest
+		b:ell(V(0.95, 0.85, 1.0), CF(s * 1.2, 0.72, 0), b.c.skin) -- shoulders
+	end
+	for i = 0, 2 do b:ell(V(1.2 - i * 0.12, 0.42, 0.4), CF(0, -0.02 - i * 0.36, -0.95 + i * 0.04), shade(b.c.skin, 0.06), nil, { fine = i == 1 }) end
 	b:cyl(CF(0, -1.05, 0), 1.2, 0.75, b.c.main)
-	b:cyl(CF(0, -0.75, 0), 1.25, 0.2, b.c.trim)
+	belt(b, -0.78, 1.27, b.c.trim)
+	b:ell(V(0.8, 1.5, 0.3), CF(0, -1.65, -1.05) * A(rad(8), 0, 0), b.c.trim, nil, { fine = true }) -- loincloth
 	for _, x in ipairs({ -0.7, 0.7 }) do
-		b:ell(V(1.1, 1.8, 1.1), CF(x, -1.9, 0), b.c.main, nil, { shadow = true })
-		b:box(V(0.95, 0.5, 1.2), CF(x, -2.7, -0.15), shade(b.c.main, -0.35))
+		b:ell(V(1.1, 1.55, 1.1), CF(x, -1.7, 0), b.c.main, nil, { shadow = true })
+		b:ell(V(0.85, 1.1, 0.85), CF(x * 1.05, -2.35, 0.05), shade(b.c.main, -0.15))
+		b:ell(V(0.85, 0.55, 1.25), CF(x * 1.05, -2.8, -0.2), shade(b.c.main, -0.35))
 	end
 end
 function Bodies.serpent(b)
 	torso(b, b.c.main)
-	b:ell(V(1.4, 1.7, 0.6), CF(0, 0.1, -0.6), b.c.trim)
+	b:ell(V(1.4, 1.3, 0.6), CF(0, 0.45, -0.56), b.c.trim)
+	for i = 0, 2 do b:ell(V(1.25 - i * 0.12, 0.36, 0.45), CF(0, -0.22 - i * 0.34, -0.52), shade(b.c.trim, -0.08 * i), nil, { fine = i == 1 }) end -- belly scales
+	collar(b, b.c.glow)
 	-- a coiling tail
 	local n = 9
 	for i = 1, n do
@@ -140,11 +186,13 @@ end
 function Bodies.kimono(b)
 	torso(b, b.c.main)
 	skirt(b, b.c.main, b.c.trim)
-	b:cyl(CF(0, -0.45, 0), 1.12, 0.7, b.c.trim)
-	b:box(V(1.5, 1.1, 0.5), CF(0, -0.45, 1.05), b.c.trim, nil, { fine = true })
+	b:cyl(CF(0, -0.45, 0), 1.02, 0.75, b.c.trim)
+	b:cyl(CF(0, -0.45, 0), 1.06, 0.16, b.c.glow)
+	b:ell(V(1.7, 1.0, 0.5), CF(0, -0.35, 1.05), b.c.trim, nil, { fine = true })
 	for _, s in ipairs({ -1, 1 }) do
 		b:box(V(0.32, 1.7, 0.16), CF(s * 0.35, 0.5, -0.78) * A(0, 0, rad(s * 24)), b.c.trim)
-		b:box(V(0.35, 1.5, 1.2), CF(s * 1.55, -0.55, -0.3) * A(0, 0, rad(s * 14)), shade(b.c.main, -0.08))
+		b:ell(V(0.62, 1.9, 1.35), CF(s * 1.62, -0.55, -0.35) * A(0, 0, rad(s * 14)), shade(b.c.main, -0.08)) -- hanging sleeves
+		b:ell(V(0.66, 0.3, 1.2), CF(s * 1.82, -1.3, -0.35) * A(0, 0, rad(s * 14)), b.c.trim, nil, { fine = true })
 	end
 end
 function Bodies.spirit(b)
@@ -168,13 +216,151 @@ function Bodies.void(b)
 	end
 end
 
+-- BOSS BODIES ---------------------------------------------------------------------------------
+-- a tapering limb made of overlapping segments; `bend(t)` returns the turn at each joint
+local function limb(b, cf, n, len, w0, w1, paint, bend, extra)
+	for i = 1, n do
+		local t = (i - 1) / math.max(n - 1, 1)
+		local w = w0 + (w1 - w0) * t
+		local color, mat = paint(i, t)
+		b:ell(V(w, len * 1.35, w), cf * CF(0, len / 2, 0), color, mat, extra)
+		cf = cf * CF(0, len, 0) * bend(t, i)
+	end
+	return cf
+end
+-- four-legged monster, seen from the front three-quarters: Ammit, Fenrir, Cerberus
+function Bodies.beast4(b)
+	local main, skin, trim = b.c.main, b.c.skin, b.c.trim
+	b:ell(V(3.0, 3.0, 3.4), CF(0, -0.35, 0.2), main, nil, { shadow = true }) -- chest
+	b:ell(V(2.6, 2.6, 3.6), CF(0, -0.45, 2.3), shade(main, -0.08), nil, { shadow = true }) -- belly
+	b:ell(V(2.9, 2.9, 2.8), CF(0, -0.4, 4.2), main, nil, { shadow = true }) -- hips
+	b:ell(V(1.9, 1.9, 1.2), CF(0, -0.35, -1.25), shade(skin, 0.12))
+	for i = 0, 8 do -- mane
+		local a = i / 9 * 2 * pi
+		b:ell(V(1.15, 2.0, 1.1), CF(math.sin(a) * 1.35, 0.7 + math.cos(a) * 1.35, -0.55) * A(rad(-24), 0, 0) * A(0, 0, -a), if i % 2 == 0 then trim else shade(trim, -0.18), if b.r.back == "flame" and i % 2 == 0 then "Neon" else nil)
+	end
+	for _, s in ipairs({ -1, 1 }) do
+		for _, leg in ipairs({ { 1.25, -0.2, 1.0 }, { 1.3, 4.3, 1.12 } }) do
+			local x, z, k = s * leg[1], leg[2], leg[3]
+			b:ell(V(1.3 * k, 2.1 * k, 1.5 * k), CF(x, -1.2, z), main, nil, { shadow = true })
+			b:ell(V(0.92, 1.7, 0.95), CF(x * 1.06, -2.2, z - 0.1), skin)
+			b:ell(V(1.35, 0.75, 1.7), CF(x * 1.08, -2.85, z - 0.4), skin, nil, { shadow = true })
+			for c = -1, 1 do b:spike(CF(x * 1.08 + c * 0.4, -2.95, z - 1.05) * A(rad(-100), 0, 0), 0.6, 0.24, WHITE) end
+			b:cyl(CF(x * 1.06, -2.05, z - 0.1), 0.56, 0.3, if b.r.back then STEEL else GOLD, METAL, { reflect = 0.12 })
+		end
+	end
+	limb(b, CF(0, 0.2, 5.3) * A(rad(62), 0, 0), 6, 0.9, 0.95, 0.45, function(i) return if i > 4 then trim else main, if i > 4 and b.r.back then "Neon" else nil end, function() return A(rad(-17), 0, rad(9)) end)
+	-- spikes along the back
+	if b.r.back then
+		for i = 0, 5 do
+			b:spike(CF((i % 2 - 0.5) * 0.7, 0.7, 0.6 + i * 0.85) * A(rad(24), 0, rad((i % 2 - 0.5) * -30)), 2.3 - i * 0.18, 0.7, if i % 2 == 0 then b.c.glow else trim, if b.r.back == "ice" then "Ice" else "Neon")
+		end
+	end
+	-- broken chain around the neck
+	if b.r.back then
+		b:ring(CF(0, 0.55, -0.5) * A(rad(66), 0, 0), 1.75, 14, 0.34, STEEL, METAL, { reflect = 0.12 })
+		for i = 0, 3 do b:box(V(0.3, 0.6, 0.45), CF(0.9, -0.9 - i * 0.5, -1.5) * A(0, i % 2 * pi / 2, 0.1), STEEL, METAL, { reflect = 0.12 }) end
+	end
+end
+function Bodies.kraken(b)
+	local skin, main, trim, glow = b.c.skin, b.c.main, b.c.trim, b.c.glow
+	b:ell(V(4.6, 5.4, 4.4), CF(0, 1.9, 0.7) * A(rad(14), 0, 0), skin, nil, { shadow = true }) -- mantle
+	b:ell(V(3.2, 3.4, 3.2), CF(0, 4.1, 1.4) * A(rad(22), 0, 0), shade(skin, 0.08))
+	b:ell(V(4.9, 2.6, 4.6), CF(0, -0.5, 0), main, nil, { shadow = true })
+	for _, s in ipairs({ -1, 1 }) do
+		b:ell(V(1.7, 1.9, 0.9), CF(s * 1.15, 0.75, -1.75) * A(0, s * rad(-24), s * rad(12)), shade(skin, 0.15))
+		b:ell(V(1.35, 1.5, 0.9), CF(s * 1.18, 0.72, -1.95) * A(0, s * rad(-24), s * rad(12)), glow, "Neon")
+		b:ell(V(0.4, 1.25, 0.95), CF(s * 1.12, 0.72, -2.05) * A(0, s * rad(-24), s * rad(12)), BLACK)
+		b:ell(V(2.0, 0.7, 1.0), CF(s * 1.2, 1.75, -1.75) * A(0, s * rad(-20), s * rad(20)), main) -- angry brows
+		b:ell(V(0.4, 3.0, 2.6), CF(s * 2.3, 3.6, 1.6) * A(rad(20), 0, s * rad(-28)), trim) -- fins
+	end
+	b:ell(V(1.3, 1.1, 1.2), CF(0, -0.75, -2.1), BLACK) -- beak
+	for i = 0, 5 do b:spike(CF(math.sin(i) * 0.5, -0.75 + math.cos(i) * 0.4, -2.55) * A(rad(-90), 0, 0), 0.5, 0.22, WHITE, nil, { fine = true }) end
+	for i = 0, 6 do b:ell(V(0.7, 0.7, 0.4), CF(math.sin(i * 1.7) * 1.7, 2.2 + i * 0.42, -1.1 + i * 0.22), glow, "Neon", { alpha = 0.1 }) end
+	-- tentacles: the front pair is raised, the rest curl over the floor
+	for i = 0, 7 do
+		local a = (i + 0.5) / 8 * 2 * pi
+		local front = i == 0 or i == 7
+		b.group = if front then (if i == 0 then "armL" else "armR") elseif i % 2 == 0 then "wingL" else "wingR"
+		local start = A(0, a, 0) * CF(0, -1.4, -1.9)
+		local at = CF(start.Position) * A(0, a, 0) * A(rad(if front then -48 else -98), 0, 0)
+		limb(b, at, 8, 0.95, 1.25, 0.34, function(k) return if k % 2 == 0 then skin else main, nil end, function(t)
+			return A(rad(if front then -4 + t * 34 else 20 - t * 8), 0, rad(math.sin(i * 2.1) * 9))
+		end, { shadow = i % 2 == 0 })
+		limb(b, at * CF(0, 0, -0.42), 6, 0.95, 0.55, 0.2, function() return trim, nil end, function(t)
+			return A(rad(if front then -4 + t * 34 else 20 - t * 8), 0, rad(math.sin(i * 2.1) * 9))
+		end)
+	end
+	b.group = "body"
+end
+function Bodies.typhon(b)
+	torso(b, b.c.skin)
+	for _, s in ipairs({ -1, 1 }) do
+		b:ell(V(1.25, 0.95, 0.6), CF(s * 0.56, 0.55, -0.62) * A(0, s * rad(-18), 0), shade(b.c.skin, 0.1))
+		b:ell(V(1.15, 0.8, 1.2), CF(s * 1.18, 0.86, 0), b.c.trim, METAL, { reflect = 0.14 })
+	end
+	belt(b, -0.62, 1.05, b.c.trim)
+	-- two great serpents instead of legs
+	for i = 0, 3 do
+		local s = if i % 2 == 0 then -1 else 1
+		local back = i > 1
+		local at = CF(s * 0.5, -0.8, if back then 0.4 else 0) * A(pi, 0, 0) * A(rad(if back then -20 else 10), 0, s * rad(if back then 40 else 18))
+		local tip = limb(b, at, 7, 0.72, 1.25, 0.6, function(k) return if k % 2 == 0 then b.c.main else shade(b.c.main, 0.14), nil end, function(t) return A(rad(if back then 10 else 17), 0, s * rad(14 - t * 34)) end, { shadow = true })
+		b:ell(V(0.95, 1.2, 0.8), tip * CF(0, 0.3, 0), b.c.main)
+		for _, e in ipairs({ -1, 1 }) do b:ell(V(0.24, 0.24, 0.24), tip * CF(e * 0.3, 0.45, 0.3), b.c.glow, "Neon") end
+	end
+	-- snake heads rising from the shoulders
+	for i = 0, 5 do
+		local s = if i % 2 == 0 then -1 else 1
+		local k = i // 2
+		b.group = if s > 0 then "wingR" else "wingL"
+		local tip = limb(b, CF(s * (0.7 + k * 0.35), 0.9, 0.7) * A(rad(12), 0, -s * rad(24 + k * 26)), 5, 0.62, 0.62, 0.42, function(n) return if n % 2 == 0 then b.c.main else shade(b.c.main, 0.16), nil end, function(t) return A(rad(-16), 0, s * rad(t * 26)) end)
+		b:ell(V(0.78, 1.15, 0.7), tip * CF(0, 0.3, 0), b.c.main)
+		for _, e in ipairs({ -1, 1 }) do b:ell(V(0.2, 0.2, 0.2), tip * CF(e * 0.26, 0.42, -0.24), b.c.glow, "Neon") end
+	end
+	b.group = "body"
+end
+function Bodies.wyrm(b)
+	local main, skin, trim, glow = b.c.main, b.c.skin, b.c.trim, b.c.glow
+	-- a long body that hangs in a loop behind the head, with the stolen moon in its coils
+	local n = 22
+	for i = 0, n do
+		local t = i / n
+		local a = t * 2.35 * pi
+		local rr = 1.0 + t * 2.5
+		local w = 1.95 * (1 - t * 0.8)
+		local at = CF(math.sin(a) * rr, 0.9 - t * 3.6 + math.cos(a) * 0.6, 0.5 + (1 - math.cos(a)) * rr * 0.55) * A(0, a, 0)
+		b:ell(V(w, w, w * 1.25), at, if i % 2 == 0 then main else skin, nil, { shadow = i % 3 == 0 })
+		b:wedge(V(0.16, w * 0.55, w * 0.7), at * CF(0, w * 0.62, 0), if i % 3 == 0 then glow else trim, if i % 3 == 0 then "Neon" else nil, { fine = i % 2 == 1 })
+	end
+	b:ell(V(1.5, 1.5, 0.6), CF(0, 0.6, -0.7), trim)
+	b:ell(V(2.7, 2.7, 2.7), CF(0, -1.7, -0.6), Color3.fromHex("F7F3FF"), "Neon")
+	b:ell(V(0.7, 0.7, 0.4), CF(-0.6, -1.3, -1.72), Color3.fromHex("D2CDEE"))
+	b:ell(V(0.5, 0.5, 0.4), CF(0.5, -2.1, -1.75), Color3.fromHex("D2CDEE"))
+	for _, s in ipairs({ -1, 1 }) do
+		limb(b, CF(s * 0.7, 0.2, -0.3) * A(rad(-150), 0, s * rad(34)), 4, 0.62, 0.62, 0.4, function() return skin, nil end, function() return A(rad(20), 0, s * rad(-8)) end)
+		for c = -1, 1 do b:spike(CF(s * 1.35, -1.25 + c * 0.3, -1.35) * A(rad(-70), 0, s * rad(40)), 0.7, 0.24, WHITE) end
+	end
+end
+
 -- HEADS ---------------------------------------------------------------------------------------
 local Heads = {}
-local function eyes(b, y, z, gap, color, mat)
+-- Eyes with a lid line, white, coloured iris, pupil and two sparkles. `color` + Neon = glowing animal eyes.
+local function eyes(b, y, z, gap, color, mat, brow)
 	for _, s in ipairs({ -1, 1 }) do
-		b:ell(V(0.36, 0.56, 0.2), CF(s * gap, y, z), color or BLACK, mat)
-		if not mat then
-			b:ell(V(0.14, 0.18, 0.12), CF(s * gap - 0.07, y + 0.13, z - 0.08), WHITE, "Neon", { fine = true })
+		local face = CF(s * gap, y, z) * A(0, s * rad(-20), 0)
+		if mat then
+			b:ell(V(0.6, 0.58, 0.2), face * A(0, 0, s * rad(14)), BLACK)
+			b:ell(V(0.46, 0.44, 0.24), face * CF(0, -0.01, -0.03) * A(0, 0, s * rad(14)), color, mat)
+			b:ell(V(0.13, 0.4, 0.28), face * CF(0, 0, -0.05), BLACK)
+		else
+			b:ell(V(0.62, 0.72, 0.16), face * CF(0, 0.03, 0.02), Color3.fromHex("2A1B22")) -- lashes
+			b:ell(V(0.54, 0.62, 0.18), face * CF(0, -0.02, -0.01), WHITE)
+			b:ell(V(0.4, 0.5, 0.2), face * CF(-s * 0.03, -0.02, -0.03), shade(b.c.glow, -0.35))
+			b:ell(V(0.22, 0.32, 0.22), face * CF(-s * 0.03, -0.02, -0.045), BLACK)
+			b:ell(V(0.17, 0.19, 0.12), face * CF(-0.11, 0.13, -0.12), WHITE, "Neon")
+			b:ell(V(0.09, 0.1, 0.1), face * CF(0.08, -0.13, -0.125), WHITE, "Neon", { fine = true })
+			b:ell(V(0.58, 0.13, 0.2), face * CF(s * 0.02, 0.53, 0.02) * A(0, 0, s * rad(brow or 8)), shade(b.c.hair or b.c.skin, -0.25))
 		end
 	end
 end
@@ -192,12 +378,31 @@ local function pointEars(b, h, w, spread, inner)
 	end
 end
 function Heads.human(b)
-	skull(b, b.c.skin)
-	eyes(b, 2.08, -1.05, 0.46)
-	b:ell(V(0.5, 0.12, 0.12), CF(0, 1.55, -1.08), shade(b.c.skin, -0.45), nil, { fine = true })
-	for _, s in ipairs({ -1, 1 }) do
-		b:ell(V(0.38, 0.22, 0.12), CF(s * 0.78, 1.72, -0.94), b.c.skin:Lerp(Color3.fromHex("FF6F7D"), 0.45), nil, { fine = true })
+	b:ell(V(2.3, 2.2, 2.2), CF(0, 2.12, 0), b.c.skin, nil, { shadow = true })
+	b:ell(V(1.55, 1.05, 1.4), CF(0, 1.42, -0.28), b.c.skin) -- jaw
+	-- stern gods frown, gentle ones don't
+	eyes(b, 2.12, -1.0, 0.45, nil, nil, if b.r.body == "armor" or b.r.body == "cloak" then 13 else -9)
+	b:ell(V(0.22, 0.3, 0.3), CF(0, 1.78, -1.1), shade(b.c.skin, -0.06)) -- nose
+	local stern = b.r.body == "armor" or b.r.body == "cloak"
+	b:ell(V(0.3, 0.12, 0.12), CF(0, 1.41, -0.99), shade(b.c.skin, -0.5))
+	for _, s in ipairs({ -1, 1 }) do -- corners of the mouth: a smile, or a straight face for warriors
+		b:ell(V(0.26, 0.11, 0.12), CF(s * 0.2, if stern then 1.41 else 1.46, -0.96) * A(0, 0, s * rad(if stern then -8 else 30)), shade(b.c.skin, -0.5), nil, { fine = true })
 	end
+	for _, s in ipairs({ -1, 1 }) do
+		b:ell(V(0.42, 0.24, 0.12), CF(s * 0.8, 1.72, -0.86) * A(0, s * rad(-30), 0), b.c.skin:Lerp(Color3.fromHex("FF6F7D"), 0.4), nil, { fine = true })
+		b:ell(V(0.26, 0.52, 0.4), CF(s * 1.16, 2.0, 0.02), shade(b.c.skin, -0.05)) -- ears
+	end
+end
+-- a giant's face: glowing eyes under heavy brows
+function Heads.titan(b)
+	b:ell(V(2.3, 2.2, 2.2), CF(0, 2.12, 0), b.c.skin, nil, { shadow = true })
+	b:ell(V(1.7, 1.1, 1.5), CF(0, 1.4, -0.28), b.c.skin)
+	for _, s in ipairs({ -1, 1 }) do
+		b:ell(V(0.66, 0.4, 0.24), CF(s * 0.47, 2.12, -1.0) * A(0, s * rad(-20), s * rad(20)), BLACK)
+		b:ell(V(0.5, 0.26, 0.28), CF(s * 0.47, 2.11, -1.03) * A(0, s * rad(-20), s * rad(20)), b.c.glow, "Neon")
+		b:ell(V(0.95, 0.32, 0.55), CF(s * 0.46, 2.44, -0.96) * A(0, s * rad(-16), s * rad(20)), shade(b.c.skin, -0.25))
+	end
+	b:ell(V(0.34, 0.55, 0.42), CF(0, 1.85, -1.1), shade(b.c.skin, -0.08))
 end
 function Heads.jackal(b)
 	skull(b, b.c.skin)
@@ -285,6 +490,59 @@ function Heads.dragon(b)
 	for i = 0, 2 do
 		b:wedge(V(0.25, 0.7, 0.8), CF(0, 3.1 - i * 0.55, 0.5 + i * 0.5) * A(rad(i * 28), 0, 0), b.c.glow, "Neon", { fine = i == 2 })
 	end
+end
+function Heads.none() end
+local function wolfHead(b, at, k)
+	b.at = at
+	b:ell(V(2.1 * k, 2.0 * k, 2.1 * k), CF(0, 0, 0), b.c.main, nil, { shadow = true })
+	b:ell(V(1.05 * k, 0.8 * k, 1.9 * k), CF(0, -0.15 * k, -1.3 * k), b.c.skin)
+	b:ell(V(0.85 * k, 0.42 * k, 1.6 * k), CF(0, -0.68 * k, -1.1 * k) * A(rad(14), 0, 0), shade(b.c.skin, -0.15)) -- jaw
+	b:ell(V(0.7 * k, 0.24 * k, 1.3 * k), CF(0, -0.48 * k, -1.15 * k) * A(rad(8), 0, 0), Color3.fromHex("B3203A"))
+	b:ell(V(0.5 * k, 0.4 * k, 0.4 * k), CF(0, 0.12 * k, -2.15 * k), BLACK)
+	for _, s in ipairs({ -1, 1 }) do
+		b:ell(V(0.62 * k, 0.34 * k, 0.3 * k), CF(s * 0.6 * k, 0.32 * k, -0.86 * k) * A(0, s * rad(-20), s * rad(24)), b.c.glow, "Neon")
+		b:ell(V(0.95 * k, 0.36 * k, 0.6 * k), CF(s * 0.58 * k, 0.62 * k, -0.78 * k) * A(0, 0, s * rad(24)), shade(b.c.main, -0.2))
+		b:ell(V(0.72 * k, 1.65 * k, 0.45 * k), CF(s * 0.72 * k, 1.2 * k, 0.15 * k) * A(rad(10), 0, s * rad(-14)), b.c.main)
+		b:ell(V(0.36 * k, 1.1 * k, 0.4 * k), CF(s * 0.72 * k, 1.15 * k, 0.0) * A(rad(10), 0, s * rad(-14)), b.c.trim)
+		b:ell(V(0.9 * k, 1.3 * k, 1.2 * k), CF(s * 0.95 * k, -0.3 * k, 0.1 * k), b.c.trim, nil, { fine = true })
+		for i = 0, 2 do
+			b:spike(CF(s * (0.36 - i * 0.03) * k, -0.3 * k, (-1.95 + i * 0.42) * k) * A(pi, 0, 0), (0.62 - i * 0.12) * k, 0.2 * k, WHITE)
+			if i < 2 then b:spike(CF(s * 0.32 * k, -0.62 * k, (-1.75 + i * 0.45) * k), 0.44 * k, 0.17 * k, WHITE, nil, { fine = true }) end
+		end
+	end
+	b.at = CF()
+end
+function Heads.wolf(b) wolfHead(b, CF(0, 2.0, -1.0), 1.15) end
+function Heads.cerberus(b)
+	for _, s in ipairs({ -1, 1 }) do
+		b:ell(V(1.3, 2.0, 1.3), CF(s * 1.1, 1.3, -0.3) * A(rad(-24), 0, s * rad(-38)), b.c.main)
+		wolfHead(b, CF(s * 2.15, 2.0, -0.7) * A(0, s * rad(-26), s * rad(-10)), 0.92)
+	end
+	wolfHead(b, CF(0, 2.75, -1.1), 1.08)
+	b:ell(V(1.4, 2.0, 1.4), CF(0, 1.6, -0.5) * A(rad(-20), 0, 0), b.c.main)
+end
+function Heads.ammit(b)
+	b:ell(V(2.3, 2.0, 2.3), CF(0, 1.95, -0.7), b.c.skin, nil, { shadow = true })
+	b:box(V(1.45, 0.62, 2.9), CF(0, 1.85, -2.6), b.c.skin, nil, { shadow = true })
+	b:ell(V(1.5, 0.8, 1.0), CF(0, 1.95, -3.95), b.c.skin)
+	b:box(V(1.3, 0.42, 2.8), CF(0, 1.0, -2.35) * A(rad(-14), 0, 0), shade(b.c.skin, 0.22))
+	b:box(V(1.0, 0.14, 2.4), CF(0, 1.28, -2.35) * A(rad(-14), 0, 0), Color3.fromHex("B3203A"))
+	for _, s in ipairs({ -1, 1 }) do
+		for i = 0, 4 do
+			b:spike(CF(s * 0.62, 1.6, -1.6 - i * 0.52) * A(pi, 0, 0), 0.62, 0.24, WHITE)
+			b:spike(CF(s * 0.55, 1.1 - i * 0.12, -1.7 - i * 0.48), 0.45, 0.2, WHITE, nil, { fine = true })
+		end
+		b:ell(V(0.85, 0.85, 0.85), CF(s * 0.68, 2.85, -1.25), b.c.skin)
+		b:ell(V(0.5, 0.62, 0.3), CF(s * 0.72, 2.9, -1.6), b.c.glow, "Neon")
+		b:ell(V(0.14, 0.56, 0.34), CF(s * 0.72, 2.9, -1.64), BLACK)
+		b:ell(V(0.24, 0.2, 0.24), CF(s * 0.34, 2.34, -4.2), BLACK)
+		b:box(V(0.42, 2.1, 1.1), CF(s * 1.3, 1.8, 0.1) * A(0, 0, s * rad(9)), Color3.fromHex("2F7FBF")) -- striped headcloth
+		b:box(V(0.46, 0.4, 1.14), CF(s * 1.32, 1.5, 0.1) * A(0, 0, s * rad(9)), GOLD)
+		b:box(V(0.46, 0.4, 1.14), CF(s * 1.28, 2.3, 0.1) * A(0, 0, s * rad(9)), GOLD)
+	end
+	b:ell(V(2.5, 1.2, 2.0), CF(0, 2.75, 0.0), Color3.fromHex("2F7FBF"))
+	b:cyl(CF(0, 2.72, -0.35), 1.18, 0.3, GOLD, METAL, { reflect = 0.12 })
+	b:put("Cylinder", V(0.25, 1.7, 1.7), CF(0, 3.9, 0) * A(0, pi / 2, 0), b.c.glow, "Neon")
 end
 function Heads.pumpkin(b)
 	for i = -1, 1 do
@@ -657,7 +915,7 @@ end
 local function scythe(b, k)
 	pole(b, 5 * k, 0.14 * k, WOOD, 0.5 * k)
 	for i = 0, 4 do
-		b:ell(V(0.95 * k, (0.72 - i * 0.1) * k, 0.2), CF((-0.35 - i * 0.62) * k, (3.0 - i * i * 0.13) * k, 0) * A(0, 0, rad(8 + i * 13)), if i == 0 then b.c.trim else b.c.glow, if i == 0 then nil else "Neon")
+		b:ell(V(0.95 * k, (0.72 - i * 0.1) * k, 0.2), CF((0.35 + i * 0.62) * k, (3.0 - i * i * 0.13) * k, 0) * A(0, 0, -rad(8 + i * 13)), if i == 0 then b.c.trim else b.c.glow, if i == 0 then nil else "Neon")
 	end
 end
 function Items.scythe(b) scythe(b, 1) end
@@ -1160,17 +1418,45 @@ function Extras.gifts(b)
 	b.at = CF()
 end
 
+local HEAD = 0.88
+local PIVOTS = { head = V(0, 1.2, 0), armR = V(1.2, 0.7, 0), armL = V(-1.2, 0.7, 0), wingR = V(0.4, 0.8, 0.9), wingL = V(-0.4, 0.8, 0.9), halo = V(0, 0.5, 0), body = V(0, 0, 0), itemR = V(1.9, -0.5, -0.95), itemL = V(-1.9, -0.5, -0.95) }
 -- ASSEMBLY --------------------------------------------------------------------------------------
 -- detail 2 = full, 1 = reduced (phones, far away)
+-- kit = only what goes with a real character (see GodRig): held items, halo and glowing extras
+local KIT_EXTRAS = { rings = true, eyes = true, shards = true, eclipse = true, chains = true, gears = true, spires = true, stormring = true, stardust = true, ribbons = true, ravens = true }
+local function assembleKit(recipe, detail, energy)
+	local b = newBuilder(recipe, detail)
+	for _, side in ipairs({ "R", "L" }) do
+		local item = recipe[string.lower(side)]
+		if item then
+			b.group = "item" .. side
+			b.at = CF(PIVOTS[b.group])
+			Items[item](b)
+			b.at = CF()
+		end
+	end
+	b.group = "body"
+	if energy then Wings.energy(b) end
+	if recipe.halo and HALOS then
+		b.group = "halo"
+		Halos[recipe.halo](b)
+		b.group = "body"
+	end
+	for _, x in ipairs(recipe.x or {}) do if KIT_EXTRAS[x] then Extras[x](b) end end
+	return b
+end
 local function assemble(recipe, detail)
 	local b = newBuilder(recipe, detail)
 	Bodies[recipe.body or "robe"](b)
 	-- arms; each hand holds its item
 	local sleeve = if recipe.body == "beast" or recipe.body == "armor" then b.c.skin else b.c.main
-	for _, s in ipairs({ 1, -1 }) do
+	for _, s in ipairs(if recipe.noarms then {} else { 1, -1 }) do
 		b.group = if s > 0 then "armR" else "armL"
-		b:ell(V(0.75, 1.7, 0.75), CF(s * 1.42, 0.2, -0.25) * A(rad(-28), 0, rad(s * 22)), sleeve)
-		b:ell(V(0.68, 0.68, 0.68), CF(s * 1.78, -0.5, -0.78), b.c.skin)
+		b:ell(V(0.72, 1.25, 0.76), CF(s * 1.34, 0.48, -0.1) * A(rad(-14), 0, rad(s * 24)), sleeve, nil, { shadow = true }) -- upper arm
+		b:ell(V(0.58, 1.1, 0.6), CF(s * 1.68, -0.16, -0.52) * A(rad(-46), 0, rad(s * 12)), if recipe.body == "beast" or recipe.body == "armor" or recipe.body == "dress" then b.c.skin else sleeve)
+		b:cyl(CF(s * 1.75, -0.32, -0.68) * A(rad(-46), 0, rad(s * 12)), 0.34, 0.3, b.c.trim, METAL, { reflect = 0.14 }) -- bracelet
+		b:ell(V(0.6, 0.62, 0.62), CF(s * 1.8, -0.5, -0.86), b.c.skin)
+		b:ell(V(0.2, 0.36, 0.24), CF(s * 1.56, -0.4, -1.02) * A(0, 0, s * rad(30)), b.c.skin, nil, { fine = true }) -- thumb
 		local item = if s > 0 then recipe.r else recipe.l
 		if item then
 			b.at = CF(s * 1.9, -0.5, -0.95) * A(0, 0, rad(-s * 7))
@@ -1183,39 +1469,68 @@ local function assemble(recipe, detail)
 	if recipe.hs and Hair[recipe.hs] then Hair[recipe.hs](b) end
 	if recipe.beard then Beards[recipe.beard](b) end
 	if recipe.crown then Crowns[recipe.crown](b) end
+	-- a slightly smaller head makes gods look tall and proud instead of toy-like
+	for _, p in ipairs(if recipe.noarms then {} else b.groups.head) do
+		p.cf = CF(0, 1.15, 0) * CF((p.cf.Position - V(0, 1.2, 0)) * HEAD) * p.cf.Rotation
+		p.size *= HEAD
+	end
 	b.group = "body"
 	if recipe.wings then Wings[recipe.wings](b) end
 	if recipe.seat then Seats[recipe.seat](b) end
+	if recipe.halo and HALOS then
+		b.group = "halo"
+		Halos[recipe.halo](b)
+		b.group = "body"
+	end
 	for _, x in ipairs(recipe.x or {}) do Extras[x](b) end
 	return b
 end
 GodForge.assemble = assemble
 
-local PIVOTS = { head = V(0, 1.2, 0), armR = V(1.2, 0.7, 0), armL = V(-1.2, 0.7, 0), wingR = V(0.4, 0.8, 0.9), wingL = V(-0.4, 0.8, 0.9), halo = V(0, 0.5, 0), body = V(0, 0, 0) }
 local TINT = { Gilded = Color3.fromHex("FFC93C"), Astral = Color3.fromHex("7A6BFF") }
 
 -- options: detail, blessing, still (true = no joints, for icons)
 function GodForge.build(godId: string, options): Model
-	return GodForge.buildRecipe(Gods.Info[godId], options, godId)
+	return GodForge.buildRecipe(Registry.Info[godId], options, godId)
 end
 
 -- god = { name, recipe, rarity }. Also used for shopkeepers and guides.
+-- kit = true leaves out the body, so GodRig can put a real character in its place
 function GodForge.buildRecipe(god, options, godId: string?): Model
 	options = options or {}
-	local b = assemble(god.recipe, options.detail or 2)
 	local scale = (god.recipe.scale or 1) * (options.scale or 1)
-	local blessing = options.blessing
 	local model = Instance.new("Model")
 	model.Name = god.name
-
 	local root = PartKit.part(model, { name = "Root", size = V(1, 1, 1), alpha = 1 })
 	model.PrimaryPart = root
+	if not options.still then
+		local info = Rarities.Info[god.rarity]
+		local glow = Color3.fromHex(god.recipe.glow)
+		if info.tier >= 3 and (options.detail or 2) >= 2 then
+			PartKit.emitter(root, { color = glow, color2 = info.color, rate = 2 + info.tier * 1.3, size = 0.3 + info.tier * 0.05, speed = 1.5 + info.tier * 0.15, life = 1.1 })
+		end
+		if info.tier >= 5 then
+			PartKit.light(root, glow, 10 + info.tier * 2, if options.kit then 0.45 + info.tier * 0.05 else 1 + info.tier * 0.12)
+		end
+	end
+	if godId then model:SetAttribute("GodId", godId) end
+	if god.boss then model:SetAttribute("Boss", true) end
+	model:SetAttribute("Scale", scale)
+	GodForge.fill(model, god, options)
+	return model
+end
+
+-- Puts the parts of a recipe on a model that has only its root.
+function GodForge.fill(model: Model, god, options)
+	local b = if options.kit then assembleKit(god.recipe, options.detail or 2, options.energy) else assemble(god.recipe, options.detail or 2)
+	local scale, blessing, root = model:GetAttribute("Scale"), options.blessing, model.PrimaryPart
+	local origin = root.CFrame
 	local hue = 0
 	for groupName, parts in pairs(b.groups) do
 		local pivot = PIVOTS[groupName] * scale
 		local joint = root
 		if groupName ~= "body" and not options.still then
-			joint = PartKit.part(model, { name = groupName, size = V(0.2, 0.2, 0.2), alpha = 1, anchored = false, pos = pivot })
+			joint = PartKit.part(model, { name = groupName, size = V(0.2, 0.2, 0.2), alpha = 1, anchored = false, cf = origin * CF(pivot) })
 			joint.Massless = true
 			local weld = Instance.new("Weld")
 			weld.Name = "Joint"
@@ -1225,9 +1540,14 @@ function GodForge.buildRecipe(god, options, godId: string?): Model
 		end
 		for _, p in ipairs(parts) do
 			local pos = p.cf.Position * scale
-			local cf = CF(pos) * p.cf.Rotation
+			local cf = origin * CF(pos) * p.cf.Rotation
 			local color = p.color
 			local reflect = p.reflect
+			if options.kit and p.mat == "Neon" then
+				-- deeper glow colours, so the light doesn't wash out the character
+				local h, s, v = color:ToHSV()
+				color = Color3.fromHSV(h, math.min(1, s * 1.35), v * 0.8)
+			end
 			if TINT[blessing] then
 				color = color:Lerp(TINT[blessing], if p.mat == "Neon" then 0.35 else 0.62)
 				reflect = (reflect or 0) + 0.12
@@ -1236,7 +1556,7 @@ function GodForge.buildRecipe(god, options, godId: string?): Model
 				color = color:Lerp(Color3.fromHSV(hue, 0.55, 1), 0.65)
 				reflect = (reflect or 0) + 0.08
 			end
-			local part = PartKit.part(model, { shape = p.shape, size = p.size * scale, cf = cf, color = color, mat = p.mat, alpha = p.alpha, reflect = reflect, shadow = p.shadow and not options.still, anchored = options.still == true })
+			local part = PartKit.part(model, { name = groupName .. "Part", shape = p.shape, size = p.size * scale, cf = cf, color = color, mat = p.mat, alpha = p.alpha, reflect = reflect, shadow = p.shadow and not options.still, anchored = options.still == true })
 			if not options.still then
 				part.Massless = true
 				local weld = Instance.new("Weld")
@@ -1246,21 +1566,14 @@ function GodForge.buildRecipe(god, options, godId: string?): Model
 			end
 		end
 	end
-
-	if not options.still then
-		local info = Rarities.Info[god.rarity]
-		local glow = Color3.fromHex(god.recipe.glow)
-		if info.tier >= 3 and (options.detail or 2) >= 2 then
-			PartKit.emitter(root, { color = glow, color2 = info.color, rate = 2 + info.tier * 1.3, size = 0.3 + info.tier * 0.05, speed = 1.5 + info.tier * 0.15, life = 1.1 })
-		end
-		if info.tier >= 5 then
-			PartKit.light(root, glow, 10 + info.tier * 2, 1 + info.tier * 0.12)
-		end
-	end
-	if godId then model:SetAttribute("GodId", godId) end
-	model:SetAttribute("Scale", scale)
-	return model
 end
+-- Takes everything off again except the root and what hangs on it (light, name plate, outline).
+function GodForge.clear(model: Model)
+	for _, c in ipairs(model:GetChildren()) do
+		if c ~= model.PrimaryPart and c.Name ~= "Lamp" and (c:IsA("BasePart") or c:IsA("Model")) then c:Destroy() end
+	end
+end
+GodForge.PIVOTS = PIVOTS
 
 -- Gentle idle animation. Call every frame for models near the camera.
 function GodForge.animate(model: Model, t: number)
@@ -1274,6 +1587,7 @@ function GodForge.animate(model: Model, t: number)
 	if armR then armR.C0 = CF(PIVOTS.armR * scale) * A(math.sin(t * 2.1) * 0.1, 0, math.sin(t * 1.6) * 0.07) end
 	if armL then armL.C0 = CF(PIVOTS.armL * scale) * A(math.sin(t * 2.1 + 1) * 0.1, 0, -math.sin(t * 1.6) * 0.07) end
 	local flap = math.sin(t * 3.4) * 0.28
+	if model:GetAttribute("Boss") then flap *= 0.35 end
 	if wR then wR.C0 = CF(PIVOTS.wingR * scale) * A(0, flap, 0) end
 	if wL then wL.C0 = CF(PIVOTS.wingL * scale) * A(0, -flap, 0) end
 	if halo then halo.C0 = CF(PIVOTS.halo * scale) * A(0, math.sin(t * 0.8) * 0.12, math.sin(t * 0.6) * 0.1) * CF(0, math.sin(t * 1.4) * 0.12, 0) end

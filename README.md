@@ -1,8 +1,8 @@
 # Sniping for Gods
 
-A Roblox incremental collection game. Explore an island, capture mythology gods with sniper rifles, show them off in your base, and hunt for rarer ones.
+A Roblox RNG sniping and collecting game. Gods from every mythology stride through the Passage, from portal to portal. Snipe them from the balcony, let the Fates roll their size and variant, and show them off in your own temple.
 
-**Status:** complete first version. Automated tests pass, but it is only partly playtested in Roblox Studio and is not published. See [`docs/PROGRESS.md`](docs/PROGRESS.md).
+**Status:** rebuilt from scratch on 2026-12-23. Automated tests pass and one player has checked it in Roblox Studio. It is not published. See [`docs/PROGRESS.md`](docs/PROGRESS.md).
 
 ## Build and play
 
@@ -16,8 +16,9 @@ Run all tests with `tests/run_all.sh` (use Git Bash on Windows). No secrets or e
 
 | Guide | For |
 | --- | --- |
-| [`docs/SETUP_GUIDE.md`](docs/SETUP_GUIDE.md) | Studio, Robux items, and publishing |
-| [`docs/CONTENT_GUIDE.md`](docs/CONTENT_GUIDE.md) | Adding gods, rifles, zones, and events |
+| [`docs/SETUP_GUIDE.md`](docs/SETUP_GUIDE.md) | Studio and publishing |
+| [`docs/CONTENT_GUIDE.md`](docs/CONTENT_GUIDE.md) | Adding gods, rifles, and zones |
+| [`docs/ARCHIVE.md`](docs/ARCHIVE.md) | The earlier island game in Git history |
 | [`docs/TESTING.md`](docs/TESTING.md) | Tests and the playtest checklist |
 
 ## Working together
